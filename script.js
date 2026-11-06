@@ -1746,7 +1746,7 @@
       const prompts = heroGuide.querySelector('.hero-ai-guide__prompts');
       const promptsBox = prompts.getBoundingClientRect();
       const gap = promptsBox.top - composerBox.bottom;
-      const obstacles = [...document.querySelectorAll('.hero-finder, .hero-value, .hero-showcase, main > section')]
+      const obstacles = [...document.querySelectorAll('.hero-finder, .home-film, .hero-value, .hero-showcase, main > section')]
         .filter(element => !element.contains(heroGuide))
         .map(element => element.getBoundingClientRect())
         .filter(box => box.height > 0 && box.top >= promptsBox.bottom - 1 && box.left < composerBox.right && box.right > composerBox.left);
@@ -4220,7 +4220,7 @@
     const homeIntro = document.querySelector('.home-intro');
     const hero = document.querySelector('.hero');
 
-    if (!homeIntro || !hero) return;
+    if (!homeIntro || !hero || document.body.classList.contains('home-page')) return;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const revealSelectors = [
@@ -4401,6 +4401,7 @@
   };
 
   const initLuxuryScroll = () => {
+    if (document.body.matches('.home-page, .plans-studio-page, .jamfor-page, .surf-page, .about-page')) return;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const finePointer = window.matchMedia('(any-hover: hover) and (any-pointer: fine)');
     const main = document.querySelector('body > main');

@@ -11973,3 +11973,129 @@ html body:has(.home-intro) .gift-logo {
 html body:has(.home-intro) .gift-logo span {
   color: var(--home-ink);
 }
+
+html body:is(.package-page, .legal-document-page, .account-page:not(.login-page)) {
+  --studio-paper: #faf8f3;
+  --studio-ink: #202820;
+  --studio-orange: #ad5226;
+  --studio-line: #dedfd5;
+  background: var(--studio-paper) !important;
+}
+
+html body.account-page .account-main {
+  padding: 116px 0 60px !important;
+  background: var(--studio-paper) !important;
+}
+
+html body.account-page .account-main section {
+  padding: 0 0 28px !important;
+  background: transparent !important;
+}
+
+html body.account-page .account-main .account-shell {
+  width: min(1240px, calc(100% - 40px)) !important;
+  min-width: 0;
+}
+
+html body.account-page .account-shell:not(.account-layout) {
+  display: block !important;
+}
+
+html body.account-page .account-main .account-hero,
+html body.account-page .account-hero .account-shell {
+  min-height: 0 !important;
+}
+
+html body.account-page .account-hero .account-hero-card {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, .8fr) !important;
+  gap: 32px;
+  align-items: center;
+  padding: clamp(24px, 4vw, 54px) !important;
+  background: #e7ecdf !important;
+  border: 1px solid var(--studio-line) !important;
+  border-radius: 24px !important;
+  box-shadow: none !important;
+}
+
+html body.account-page .account-hero .account-hero-card :is(h1, p, strong, span) {
+  color: var(--studio-ink) !important;
+}
+
+html body.account-page .account-hero .account-hero-card h1 {
+  font: 600 clamp(36px, 4vw, 60px)/1.06 'General Sans', Inter, sans-serif !important;
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+}
+
+html body.account-page .account-hero .account-hero-card #userName {
+  color: var(--studio-orange) !important;
+}
+
+html body.account-page .account-main :is(.account-card, .account-status-grid > div) {
+  min-width: 0;
+  background: #fffdf8 !important;
+  border: 1px solid var(--studio-line) !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+}
+
+html body.account-page .account-main .primary-btn,
+html body.package-page .package-hero .primary-btn {
+  border-radius: 999px !important;
+  background: var(--studio-orange) !important;
+  color: white !important;
+  box-shadow: none !important;
+}
+
+html body.account-page .account-hero .account-ghost-btn {
+  border: 1px solid #a9b39e !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: var(--studio-ink) !important;
+}
+
+html body.package-page :is(.package-hero, .package-options) {
+  background: var(--studio-paper) !important;
+  border: 0 !important;
+}
+
+html body.package-page .package-card {
+  min-height: 0 !important;
+  padding: clamp(22px, 3vw, 36px) !important;
+  border: 1px solid var(--studio-line) !important;
+  border-radius: 22px !important;
+  background: #f3e4d3 !important;
+  box-shadow: none !important;
+}
+
+html body.package-page .package-card--blue { background: #e7ecdf !important; }
+html body.package-page .package-card--lime { background: #eee8f1 !important; }
+html body.package-page .package-card h3 {
+  margin-top: 32px !important;
+  font-size: clamp(28px, 3vw, 40px) !important;
+}
+
+html body.legal-document-page .legal-document-shell {
+  width: min(920px, calc(100% - 32px)) !important;
+  margin-inline: auto;
+  padding: clamp(20px, 5vw, 60px) !important;
+  border: 1px solid var(--studio-line) !important;
+  border-radius: 22px !important;
+  background: #fffdf8 !important;
+  box-shadow: none !important;
+  overflow-wrap: anywhere;
+}
+
+html body.legal-document-page .legal-document-header h1 {
+  font-size: clamp(30px, 4.5vw, 62px) !important;
+  color: var(--studio-ink) !important;
+  hyphens: auto;
+}
+
+@media (max-width: 760px) {
+  html body.account-page .account-hero .account-hero-card,
+  html body.account-page .account-main .account-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}

@@ -1,6 +1,8 @@
 {
   "private": true,
   "scripts": {
+    "render:home-film": "node scripts/render-home-film.js",
+    "test:home-studio": "node scripts/home-studio-functional-test.js",
     "test:subscriptions": "node scripts/subscription-design-functional-test.js",
     "test:featured-offers": "node scripts/featured-offers-functional-test.js",
     "check": "npm run check:js && npm run check:json && npm run check:whitespace",
@@ -14,5 +16,9 @@
     "test:chat": "node scripts/home-chat-functional-test.js && node scripts/multi-chat-functional-test.js && npm run test:chat-network",
     "test:chat-network": "node --test scripts/chat-network.test.js",
     "test:chat-stream": "node scripts/chat-stream-functional-test.js"
+  },
+  "devDependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "@napi-rs/canvas": "^1.1.0"
   }
 }

@@ -27,17 +27,18 @@
     <link rel="stylesheet" href="./assets/streaming-step.css?v=20260923-1" />
     <link rel="stylesheet" href="./assets/travel-step.css?v=20260923-1" />
     <link rel="stylesheet" href="./assets/information-rotator.css?v=20260916-1" />
-    <link rel="stylesheet" href="./assets/home-section-fades.css" />
     <link rel="stylesheet" href="./assets/newsletter-design.css?v=20260923-1" />
+    <link rel="stylesheet" href="./assets/home-studio.css?v=20261105-1" />
   </head>
-  <body>
+  <body class="home-page">
     <div data-include="header"></div>
 
     <main>
       <section class="hero">
         <div class="hero-bottom">
           <div class="hero-ai-guide">
-            <h1>Vad behöver du<br />från ditt abonnemang?</h1>
+            <p class="home-eyebrow">Din vardag. Dina villkor.</p>
+            <h1 id="homeHeroTitle">Din vardag.<br /><em>En bättre deal.</em></h1>
             <p class="hero-ai-guide__intro">Berätta med egna ord. Vi hjälper dig jämföra alternativen.</p>
 
             <div class="hero-ai-guide__composer">
@@ -135,6 +136,36 @@
             <div class="hero-operator"><img src="images/tre.jpg" alt="Tre" /></div>
           </div>
         </form>
+
+        <section class="home-film home-shell" id="dealett-filmen" aria-labelledby="homeFilmTitle">
+          <div class="home-film__heading">
+            <div><p class="home-eyebrow">Dealett / i korthet</p><h2 id="homeFilmTitle">Mindre letande. <span>Mer värde.</span></h2></div>
+            <span class="home-film__duration">En berättelse på 18 sekunder <span aria-hidden="true">↙</span></span>
+          </div>
+          <figure class="home-film__player">
+            <video id="home-film" width="1280" height="720" muted playsinline loop preload="none" controls poster="./assets/home-film/poster.jpg" aria-label="Dealett: mindre letande, mer värde" aria-describedby="homeFilmDescription">
+              <source src="./assets/home-film/dealett-story.mp4" type="video/mp4" />
+              Din webbläsare kan inte spela filmen. Läs Filmen i text nedan.
+            </video>
+            <div class="home-film__controls" hidden>
+              <button type="button" data-film-toggle aria-label="Spela introduktionen"><span data-film-icon aria-hidden="true">▶</span><span data-film-label>Spela</span></button>
+              <span data-film-clock aria-hidden="true">00:00 / 00:18</span>
+              <input type="range" data-film-seek min="0" max="18" step="0.1" value="0" aria-label="Spola introduktionsfilmen" />
+              <button type="button" data-film-restart aria-label="Spela filmen från början">↺</button>
+              <span class="home-film__silent">Utan ljud</span>
+            </div>
+            <figcaption id="homeFilmDescription">Från dina behov till ditt nästa abonnemang. En introduktion till hur Dealett fungerar.</figcaption>
+            <p class="home-film__error" data-film-error role="status" hidden>Filmen kunde inte laddas. Du hittar samma innehåll under Filmen i text.</p>
+          </figure>
+          <div class="home-film__chapters" aria-label="Välj kapitel i filmen" hidden>
+            <button type="button" data-film-time="0" aria-pressed="true"><span>01</span>Mindre letande</button>
+            <button type="button" data-film-time="3.4" aria-pressed="false"><span>02</span>Dina behov</button>
+            <button type="button" data-film-time="7" aria-pressed="false"><span>03</span>Hela bilden</button>
+            <button type="button" data-film-time="11" aria-pressed="false"><span>04</span>Mer värde</button>
+            <button type="button" data-film-time="14.5" aria-pressed="false"><span>05</span>Ditt val</button>
+          </div>
+          <details class="home-film__transcript"><summary>Filmen i text</summary><p>Mindre letande börjar med dina behov. Berätta hur många ni är och hur ni använder surf, streaming och mobilen på resan. Dealett hjälper dig jämföra pris, villkor och täckning, och se värdet av presentkort och andra förmåner. Välj det abonnemang som passar din vardag. Filmen visar hur tjänsten fungerar, inte ett specifikt erbjudande.</p></details>
+        </section>
 
         <section class="hero-value" aria-labelledby="heroValueTitle">
           <div class="hero-value__intro">
@@ -741,7 +772,6 @@
           </div>
         </section>
       </section>
-
       <dialog class="information-dialog" data-information-dialog aria-labelledby="informationDialogTitle">
         <div class="information-dialog__surface">
           <form method="dialog">
@@ -791,17 +821,16 @@
       <div class="home-intro" hidden aria-hidden="true"></div>
 
       <section class="home-how section-space">
-        <span class="home-section-fade home-section-fade--top" aria-hidden="true"></span>
-        <span class="home-section-fade home-section-fade--bottom" aria-hidden="true"></span>
         <div class="home-how__copy">
-          <h2><span>Osäker på vilket abonnemang</span><span>som passar dig?</span></h2>
-          <p>* Svar direkt * Tar cirka 2 minuter </p>
+          <p class="home-eyebrow">Från frågetecken till en bättre deal</p>
+          <h2>Tre steg.<br /><span>Ett enklare val.</span></h2>
+          <p>En kort behovsanalys. En tydligare bild.</p>
           <a href="#quiz-steps-wrapper" class="button button--primary primary-btn" data-home-quiz-link data-analysis-start-action><span data-analysis-start-label>Starta analysen</span><span aria-hidden="true">→</span></a>
         </div>
         <ol class="home-how__steps">
-          <li><span>1</span><div><h3>Berätta vad du behöver</h3><p>Surf, antal personer och ungefärlig budget.</p></div></li>
-          <li><span>2</span><div><h3>Vi jämför åt dig</h3><p>Pris, villkor, täckning och värdet på bonusen.</p></div></li>
-          <li><span>3</span><div><h3>Välj din bästa match</h3><p>Se allt tydligt och byt när det passar dig.</p></div></li>
+          <li><span>01 / Berätta</span><div class="home-scene home-scene--needs" aria-hidden="true"><div class="home-scene__orbit"></div><div class="home-scene__phone"><span>Din vardag</span><i class="fa-solid fa-signal"></i><strong>På ditt sätt.</strong><small>Surf · Samtal · Streaming</small></div><span class="home-scene__chip">Hela familjen ✓</span><span class="home-scene__chip home-scene__chip--second">Mer surf ✓</span></div><div><h3>Berätta vad du behöver</h3><p>Surf, antal personer och ungefärlig budget.</p></div></li>
+          <li><span>02 / Jämför</span><div class="home-scene home-scene--compare" aria-hidden="true"><strong>Se hela<br /><em>bilden.</em></strong><div class="home-scene__row"><span>Pris &amp; villkor</span><span>✓</span></div><div class="home-scene__row"><span>Täckning &amp; förmåner</span><span>✓</span></div></div><div><h3>Vi jämför åt dig</h3><p>Pris, villkor, täckning och värdet på bonusen.</p></div></li>
+          <li><span>03 / Välj</span><div class="home-scene home-scene--choice" aria-hidden="true"><span class="home-scene__flower">✳</span><strong>Din bästa match.</strong><div class="home-scene__proof"><span>Dina behov</span><span>Ditt val</span></div></div><div><h3>Välj din bästa match</h3><p>Se allt tydligt och byt när det passar dig.</p></div></li>
         </ol>
       </section>
 
@@ -848,8 +877,6 @@
       </section>
 
       <section class="gift-card-section section-space">
-        <span class="home-section-fade home-section-fade--top" aria-hidden="true"></span>
-        <span class="home-section-fade home-section-fade--bottom" aria-hidden="true"></span>
         <div class="page-shell">
           <div class="gift-card-content">
             <div class="gift-card-copy">
@@ -969,19 +996,12 @@
       </div>
 
       <section class="newsletter-section section-space" aria-labelledby="newsletterTitle">
-        <span class="home-section-fade home-section-fade--top" aria-hidden="true"></span>
-        <span class="home-section-fade home-section-fade--bottom" aria-hidden="true"></span>
         <div class="newsletter-intro">
-          <div class="newsletter-note newsletter-note--left" aria-hidden="true">Bättre deals<br />för en smartare<br />vardag
-            <svg viewBox="0 0 80 90" fill="none"><path d="M12 8Q58 26 62 77m-13-12 13 14 7-19" /></svg>
-          </div>
           <p class="newsletter-eyebrow">Håll dig uppdaterad</p>
           <h2>Fler deals. <span>Mindre letande.</span></h2>
           <p class="newsletter-intro-text">Få de bästa kampanjerna, smarta tipsen och viktiga uppdateringarna<br class="newsletter-intro-break" /> direkt i din inkorg. Så att du aldrig missar ett bra deal.</p>
-          <div class="newsletter-note newsletter-note--right" aria-hidden="true"><svg viewBox="0 0 100 110" fill="none"><path d="m20 50 58-8 6 43-58 8Zm1 2 33 22 23-30M15 25l-9-8m34 0-3-13m27 11 4-12m14 24 10-9" /></svg><span>Smarta tips.<br />Riktiga besparingar.<br />Direkt till dig.</span></div>
         </div>
         <div class="newsletter-panel">
-          <canvas class="codex-bg-canvas" data-codex-newsletter-bg aria-hidden="true"></canvas>
           <div class="newsletter-copy">
             <p class="section-label">Nyhetsbrev</p>
             <h2 id="newsletterTitle">Få nya deals <span>först.</span></h2>
@@ -1002,18 +1022,10 @@
             <p class="newsletter-reassurance">Inget spam. Bara relevanta uppdateringar.</p>
             <p class="newsletter-status" data-newsletter-status role="status" aria-live="polite"></p>
           </form>
-          <div class="newsletter-art" aria-hidden="true">
-            <img class="newsletter-phone-image" src="./images/newsletter-phone.png" alt="" width="1024" height="1536" loading="lazy" decoding="async" />
-          </div>
         </div>
-        <div class="newsletter-flourish" aria-hidden="true">
-          <svg class="newsletter-ribbons" viewBox="0 0 1600 130" preserveAspectRatio="none" fill="none"><defs><linearGradient id="newsletterRibbon"><stop stop-color="#ffab6b"/><stop offset=".35" stop-color="#ff6800"/><stop offset=".5" stop-color="#ffdab9"/><stop offset=".7" stop-color="#ff6800"/><stop offset="1" stop-color="#ffbf8a"/></linearGradient></defs><path d="M-20 45C140-35 195 150 365 70S550 35 690 82 865 15 1010 53 1170 139 1320 67 1500 16 1620 51" stroke="url(#newsletterRibbon)" stroke-width="2.5"/><path d="M-20 78C140 6 210 125 370 83S550 65 700 101 865 39 1010 74 1170 117 1330 88 1500 39 1620 77" stroke="#ffe1c5" stroke-width="6" opacity=".45"/></svg>
-          <span class="newsletter-glass"><i class="fa-solid fa-shield-halved"></i></span>
-          <span class="newsletter-glass"><i class="fa-regular fa-envelope"></i></span>
-          <span class="newsletter-glass"><i class="fa-regular fa-heart"></i></span>
-          <span class="newsletter-pearl newsletter-pearl--one"></span><span class="newsletter-pearl newsletter-pearl--two"></span><span class="newsletter-pearl newsletter-pearl--three"></span><span class="newsletter-pearl newsletter-pearl--four"></span><span class="newsletter-pearl newsletter-pearl--five"></span><span class="newsletter-pearl newsletter-pearl--six"></span>
-        </div>
-        <p class="newsletter-punchline">Don't think it's not your thing — it's ours.</p>
+        <p class="newsletter-punchline">Don't think!</p>
+        <p class="newsletter-punchline">it's not your thing</p>
+        <p class="newsletter-punchline">it's ours.</p>
       </section>
     </main>
 
@@ -1025,9 +1037,9 @@
     <script src="./assets/offer-compare.js"></script>
     <script src="script.js?v=20260916-1"></script>
     <script src="./assets/coverage-loader.js"></script>
-    <script src="./assets/newsletter-codex-background.js"></script>
     <script src="./assets/gift-logo-switcher.js"></script>
     <script src="./assets/information-rotator.js?v=20260916-1"></script>
     <script src="assets/indexbehovsanalys.js?v=20260923-3"></script>
+    <script src="./assets/home-studio.js?v=20261105-1"></script>
   </body>
 </html>

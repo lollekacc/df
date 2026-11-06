@@ -15,10 +15,10 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-    <link rel="stylesheet" href="./assets/om-oss.css?v=20260923-7" />
     <link rel="stylesheet" href="styles-redesign.css" />
     <link rel="stylesheet" href="styles-editorial.css" />
     <link rel="stylesheet" href="./assets/dealett-ui.css" />
+    <link rel="stylesheet" href="./assets/om-oss.css?v=20261105" />
   </head>
   <body class="about-page">
     <div data-include="header"></div>
@@ -28,12 +28,19 @@
         <div class="about-hero-inner">
           <div class="about-hero-copy">
             <span class="about-kicker">Om Dealett</span>
-            <h1>R&auml;tt abonnemang. B&auml;ttre deal.</h1>
+            <h1>R&auml;tt abonnemang.<br><em>B&auml;ttre deal.</em></h1>
             <p>
               Dealett hj&auml;lper dig att j&auml;mf&ouml;ra mobil- och familjeabonnemang samt 5G-bredband
               fr&aring;n Telia, Tele2, Telenor och Tre. Vi samlar pris, surf och bindningstid
               p&aring; ett st&auml;lle &ndash; s&aring; att du kan v&auml;lja med b&auml;ttre koll och mindre kr&aring;ngel.
             </p>
+            <a class="about-link" href="#sa-fungerar-det">Så fungerar Dealett <span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="about-art" aria-hidden="true">
+            <span class="about-art-caption">EN LITE ENKLARE VARDAG</span>
+            <div class="about-art-card"><span>01 / JÄMFÖR</span><strong>Mer koll.</strong><div class="about-art-bars"><i></i><i></i><i></i></div></div>
+            <div class="about-art-note"><span>02 / VÄLJ</span><strong>På dina villkor.</strong><b>✓</b></div>
+            <span class="about-art-signature">Det är din deal.</span>
           </div>
         </div>
       </section>
@@ -91,9 +98,13 @@
         </div>
       </section>
 
-      <div class="about-logo-reveal">
-        <p class="about-logo-tagline">B&auml;ttre deals, helt enkelt.</p>
-      </div>
+      <section class="about-film about-container" aria-labelledby="aboutFilmTitle">
+        <div><span class="about-kicker">Dealett på 18 sekunder</span><h2 id="aboutFilmTitle">B&auml;ttre deals,<br>helt enkelt.</h2></div>
+        <video controls playsinline preload="metadata" poster="assets/home-film/poster.jpg" aria-label="Dealett – bättre deals, helt enkelt">
+          <source src="assets/home-film/dealett-story.mp4" type="video/mp4">
+          Din webbläsare kan inte spela filmen.
+        </video>
+      </section>
 
       <section class="about-section about-section-soft">
         <div class="about-container about-clarity-grid">
@@ -120,6 +131,6 @@
     <script src="./assets/cart-helpers.js"></script>
     <script src="./assets/network-utils.js"></script>
     <script src="script.js?v=20260825-3"></script>
-    <script src="./assets/om-oss.js?v=20260923-3"></script>
+    <script src="./assets/om-oss.js?v=20261105"></script>
   </body>
 </html>

@@ -22,9 +22,6 @@
   <link rel="stylesheet" href="./assets/foretag.css?v=20260923-10" />
 </head>
 <body class="business-page">
-  <video class="company-background-video" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1" disablepictureinpicture>
-    <source src="./assets/foretag-background.mp4" type="video/mp4" />
-  </video>
   <div data-include="header"></div>
 
   <main class="company-main">
@@ -32,13 +29,15 @@
       <div class="company-shell">
         <header class="company-section-head">
           <div>
-            <span class="company-eyebrow">Jämför erbjudanden</span>
-            <h2 id="companyPlansTitle">Välj det som passar ert sätt att jobba.</h2>
+            <span class="company-eyebrow">Dealett för företag</span>
+            <h1 id="companyPlansTitle">Ert företag.<br><em>En bättre deal.</em></h1>
+            <p>Välj det som passar ert sätt att jobba. Priser per abonnemang och månad, exklusive moms. Företagsstorleken hjälper oss anpassa din offert.</p>
+            <a class="company-intro-link" href="#companyFilters">Jämför företagsabonnemang <span aria-hidden="true">↓</span></a>
           </div>
-          <p>Priser per abonnemang och månad, exklusive moms. Företagsstorleken hjälper oss anpassa din offert.</p>
+          <div class="company-film"><video controls muted playsinline preload="metadata" aria-label="Dealett för företag"><source src="./assets/foretag-background.mp4" type="video/mp4"></video><span>För vardagen på jobbet.</span></div>
         </header>
 
-        <div class="company-filter-bar" aria-label="Filtrera företagsabonnemang">
+        <div class="company-filter-bar" id="companyFilters" aria-label="Filtrera företagsabonnemang">
           <fieldset class="company-filter-group company-filter-group--size">
             <legend>Företagsstorlek</legend>
             <div class="company-segmented-control">

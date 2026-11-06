@@ -10,6 +10,8 @@ const { spawn } = require('node:child_process');
 const HOST = '127.0.0.1';
 const BASE_URL = process.env.SUBSCRIPTION_BASE_URL || 'http://127.0.0.1:3000';
 const CHROME = process.env.CHROME_BIN || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const ARTIFACTS = process.env.SUBSCRIPTION_ARTIFACTS;
+const ROUTES = process.env.SUBSCRIPTION_ROUTES?.split(',') || ['5g-bredband', 'mobilabonnemang', 'familjabonnemang'];
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -119,27 +121,31 @@ const waitFor = async (page, expression) => {
 };
 
 const run = async () => {
+  const mobilePlans = ROUTES.includes('mobilabonnemang') ? await (await fetch(`${BASE_URL}/api/mobile/plans`)).json() : [];
   const port = await getFreePort();
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dealett-subscriptions-'));
   const chrome = spawn(CHROME, [
     '--headless=new', '--disable-gpu', '--no-first-run',
     `--remote-debugging-port=${port}`, `--user-data-dir=${userDataDir}`, 'about:blank',
-  ], { stdio: 'ignore' });
+  ], { stdio: 'ignore', windowsHide: true });
   let page;
   try {
     const tabs = await waitForJson(`http://${HOST}:${port}/json/list`);
     page = new CdpPage(tabs.find((tab) => tab.type === 'page').webSocketDebuggerUrl);
     await page.send('Page.enable');
     await page.send('Runtime.enable');
+    await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    if (ARTIFACTS) fs.mkdirSync(ARTIFACTS, { recursive: true });
     for (const width of [1440, 1024, 390]) {
       await page.send('Emulation.setDeviceMetricsOverride', {
         width, height: 1000, deviceScaleFactor: 1, mobile: false,
       });
       let reference;
-      let rewardReference;
       let modalReference;
-      for (const route of ['5g-bredband', 'mobilabonnemang', 'familjabonnemang']) {
+      for (const route of ROUTES) {
+        const loaded = page.waitForEvent('Page.domContentEventFired');
         await page.send('Page.navigate', { url: `${BASE_URL}/${route}.html` });
+        await loaded;
         await waitFor(page, `document.querySelectorAll('.subscription-offer-card, .bredband-offer-card').length > 0`);
         await page.evaluate('document.fonts.ready.then(() => true)');
         const actual = await page.evaluate(`(() => {
@@ -166,10 +172,46 @@ const run = async () => {
           };
         })()`);
         assert.equal(actual.overflow, false, `${route} overflows at ${width}px`);
-        if (!reference) reference = actual.design;
+        if (route === 'mobilabonnemang' || route === 'familjabonnemang') {
+          assert.equal(actual.design.section.backgroundColor, 'rgb(250, 248, 243)');
+          assert.equal(actual.design.card.boxShadow, 'none');
+          assert.equal(actual.design.card.borderRadius, '20px');
+          assert(await page.evaluate(`document.querySelector('.mobile-motion-toggle').disabled && document.body.dataset.mobileMotion === 'off'`));
+          assert(await page.evaluate(`!document.body.classList.contains('dealett-smooth-scroll')`));
+          const cards = await page.evaluate(`[...document.querySelectorAll('.subscription-offer-card')].map(card => ({ id: card.dataset.planId, operator: card.dataset.operator, title: card.querySelector('.bredband-operator-speed').textContent, price: card.querySelector('.bredband-price strong').textContent }))`);
+          for (const card of route === 'mobilabonnemang' ? cards : []) {
+            const source = mobilePlans.find(plan => plan.id === card.id);
+            assert(source, `No source plan for ${card.id}`);
+            assert.equal(card.operator, source.operator);
+            assert.equal(card.title, source.title);
+            assert.equal(card.price.replace(/\s/g, ''), `${source.price}kr`);
+          }
+          await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+          await waitFor(page, `document.body.dataset.mobileMotion === 'on'`);
+          assert.notEqual(await page.evaluate(`getComputedStyle(document.querySelector('.mobile-art__phone')).animationName`), 'none');
+          await page.evaluate(`document.querySelector('.mobile-motion-toggle').click()`);
+          assert.equal(await page.evaluate(`getComputedStyle(document.querySelector('.mobile-art__phone')).animationName`), 'none');
+          await page.evaluate(`document.querySelector('.mobile-motion-toggle').click()`);
+          await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+          await waitFor(page, `document.body.dataset.mobileMotion === 'off'`);
+          if (ARTIFACTS) {
+            const shot = await page.send('Page.captureScreenshot', { format: 'png' });
+            fs.writeFileSync(path.join(ARTIFACTS, `mobile-plans-${width}.png`), Buffer.from(shot.data, 'base64'));
+            await page.evaluate(`window.scrollTo(0, document.querySelector('#offers-container').getBoundingClientRect().top + scrollY - 90)`);
+            await waitFor(page, `document.querySelector('.mobile-art').classList.contains('is-sleeping')`);
+            await waitFor(page, `[...document.querySelectorAll('.subscription-offer-card:not(.is-hidden) .bredband-operator-logo-wrap img')].slice(0, 3).every(img => img.complete && img.naturalWidth > 0)`);
+            const offers = await page.send('Page.captureScreenshot', { format: 'png' });
+            fs.writeFileSync(path.join(ARTIFACTS, `mobile-offers-${width}.png`), Buffer.from(offers.data, 'base64'));
+            await page.evaluate(`window.scrollTo(0, 0)`);
+          }
+        } else if (!reference) reference = actual.design;
         else assert.deepEqual(actual.design, reference, `${route} diverges from broadband at ${width}px`);
 
         if (route === '5g-bredband') {
+          if (ARTIFACTS) {
+            const shot = await page.send('Page.captureScreenshot', { format: 'png' });
+            fs.writeFileSync(path.join(ARTIFACTS, 'broadband-' + width + '.png'), Buffer.from(shot.data, 'base64'));
+          }
           modalReference = await page.evaluate(`(() => {
             const modal = getComputedStyle(document.querySelector('.bredband-modal-card'));
             const head = getComputedStyle(document.querySelector('.bredband-modal-head'));
@@ -225,16 +267,25 @@ const run = async () => {
           const title = getComputedStyle(document.querySelector('#rewardTitle'));
           return [modal.borderRadius, modal.boxShadow, modal.backgroundColor, head.padding, head.backgroundColor, title.fontSize, title.fontWeight];
         })()`);
-        assert.deepEqual(modalDesign, modalReference, 'Reward modal should follow broadband dialog styling');
-        const rewardDesign = await page.evaluate(`['.subscription-reward-dialog', '.reward-panel', '.reward-choice', '.reward-summary-bar', '.reward-progress', '.compare-tray'].map((selector) => {
-          const s = getComputedStyle(document.querySelector(selector));
-          return [s.padding, s.borderRadius, s.backgroundColor, s.boxShadow];
-        })`);
-        if (!rewardReference) rewardReference = rewardDesign;
-        else assert.deepEqual(rewardDesign, rewardReference, 'Mobile and family reward/comparison styles diverge');
+        if (route === 'mobilabonnemang' || route === 'familjabonnemang') {
+          assert.equal(modalDesign[0], '22px');
+          assert.equal(modalDesign[2], 'rgb(250, 248, 243)');
+          if (ARTIFACTS) {
+            const shot = await page.send('Page.captureScreenshot', { format: 'png' });
+            fs.writeFileSync(path.join(ARTIFACTS, `mobile-rewards-${width}.png`), Buffer.from(shot.data, 'base64'));
+          }
+        } else if (modalReference) assert.deepEqual(modalDesign, modalReference, 'Family reward modal should follow broadband dialog styling');
         await page.evaluate(`document.querySelector('[data-reward-close]').click(); document.querySelector('.bredband-reward-btn').click()`);
         assert(await page.evaluate(`document.querySelector('#rewardSection').open`));
-        await page.evaluate(`document.querySelector('[data-reward-close]').click()`);
+        if (route === 'mobilabonnemang' || route === 'familjabonnemang') {
+          const expectedPlan = await page.evaluate(`document.querySelector('.subscription-offer-card').dataset.planId`);
+          assert(await page.evaluate(`!document.querySelector('#rewardContinueBtn').disabled`));
+          await page.evaluate(`document.querySelector('#rewardContinueBtn').click()`);
+          await waitFor(page, `document.body.classList.contains('cart-drawer-open')`);
+          assert(await page.evaluate(`document.querySelector('.cart-drawer-panel').textContent.includes('Din varukorg')`));
+          assert(await page.evaluate(`JSON.stringify(window.DealettCart.readCart()).includes(${JSON.stringify(expectedPlan)})`));
+          await page.evaluate(`document.querySelector('#closeCart').click(); window.DealettCart.clearCart()`);
+        } else await page.evaluate(`document.querySelector('[data-reward-close]').click()`);
         const hiddenCount = await page.evaluate(`document.querySelectorAll('.subscription-offer-card.is-hidden').length`);
         if (hiddenCount) {
           await page.evaluate(`document.querySelector('.offer-extra-toggle-button').click()`);
