@@ -59,7 +59,7 @@
         observer.disconnect();
         void load();
       }, {
-        root: document.querySelector('.dealett-smooth-wrapper'),
+        root: null,
         rootMargin: '1200px 0px',
       });
       observer.observe(app);

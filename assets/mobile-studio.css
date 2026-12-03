@@ -1,111 +1,99 @@
 html body.plans-studio-page {
-  --mobile-paper: #faf8f3;
-  --mobile-ink: #202820;
-  --mobile-muted: #666b60;
-  --mobile-line: #dedfd5;
-  --mobile-peach: #f3dac2;
-  --subscription-accent: #ad5226;
-  --subscription-card-radius: 20px;
-  --subscription-control-radius: 10px;
-  --subscription-gap: 22px;
-  --dui-text: var(--mobile-ink);
-  --dui-muted: var(--mobile-muted);
-  --dui-line: var(--mobile-line);
-  background: var(--mobile-paper) !important;
-  color: var(--mobile-ink);
+  background: var(--color-paper) !important;
+  color: var(--color-ink);
 }
-html body.plans-studio-page .site-header { background: #faf8f3f5 !important; border-bottom: 1px solid var(--mobile-line) !important; box-shadow: none !important; }
-html body.plans-studio-page #offersSection { padding: 140px 0 88px !important; background: var(--mobile-paper) !important; }
+html body.plans-studio-page .site-header { background: var(--color-header) !important; border-bottom: 1px solid var(--color-border) !important; box-shadow: none !important; }
+html body.plans-studio-page #offersSection { padding: 140px 0 88px !important; background: var(--color-paper) !important; }
 html body.plans-studio-page #offersSection > .result-shell { width: min(1240px, calc(100% - 80px)) !important; }
 html body.plans-studio-page #offersSection .shop-hero { position: relative; display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: 64px; padding: 0 0 64px !important; }
 html body.plans-studio-page #offersSection .shop-hero-content { width: 100% !important; min-width: 0; }
-html body.plans-studio-page .shop-hero .mobile-eyebrow, .plans-studio-page .mobile-eyebrow { margin: 0 0 22px; color: var(--subscription-accent) !important; font: 600 10px/1.5 'Inter', sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+html body.plans-studio-page .shop-hero .mobile-eyebrow, .plans-studio-page .mobile-eyebrow { margin: 0 0 22px; color: var(--accent) !important; font: 600 10px/1.5 var(--font-body); letter-spacing: .14em; text-transform: uppercase; }
 .mobile-eyebrow::before { content: ''; display: inline-block; width: 22px; height: 1px; margin-right: 10px; vertical-align: middle; background: currentColor; }
-html body.plans-studio-page #offersSection .shop-hero h1 { margin: 0 0 26px !important; font: 600 clamp(46px, 4.9vw, 72px)/1.04 'General Sans', 'Inter', sans-serif !important; letter-spacing: -.06em !important; color: var(--mobile-ink) !important; }
-html body.plans-studio-page #plansTitle em { position: relative; display: inline-block; font: inherit; color: var(--subscription-accent); }
-html body.plans-studio-page #plansTitle em::after { content: '' !important; position: absolute !important; inset: auto 0 -8px !important; width: 100% !important; height: 9px !important; background: none !important; border: 0 !important; border-top: 2px solid #d6ab75 !important; border-radius: 50% !important; transform-origin: left; }
-html body.plans-studio-page #offersSection .shop-hero-lead { max-width: 445px !important; margin: 0 !important; color: var(--mobile-muted) !important; font-size: 16px !important; line-height: 1.7 !important; }
+html body.plans-studio-page #offersSection .shop-hero h1 { margin: 0 0 26px !important; font: 600 clamp(46px, 4.9vw, 72px)/1.04 var(--font-heading) !important; letter-spacing: -.06em !important; color: var(--color-ink) !important; }
+html body.plans-studio-page #plansTitle em { position: relative; display: inline-block; font: inherit; color: var(--accent); }
+html body.plans-studio-page #plansTitle em::after { content: '' !important; position: absolute !important; inset: auto 0 -8px !important; width: 100% !important; height: 9px !important; background: none !important; border: 0 !important; border-top: 2px solid var(--accent) !important; border-radius: 50% !important; transform-origin: left; }
+html body.plans-studio-page #offersSection .shop-hero-lead { max-width: 445px !important; margin: 0 !important; color: var(--color-muted-text) !important; font-size: 16px !important; line-height: 1.7 !important; }
 .mobile-hero-links { display: flex; align-items: center; flex-wrap: wrap; gap: 20px 26px; margin-top: 30px; }
-.mobile-browse { display: inline-flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 48px; padding: 12px 20px; background: var(--subscription-accent); color: #fff; border-radius: 30px; text-decoration: none; font-size: 13px; font-weight: 600; }
-.mobile-browse:hover { background: #90421f; color: #fff; }
-.mobile-film-link { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--mobile-ink); font-size: 12px; text-decoration: none; border-bottom: 1px solid var(--mobile-line); }
-.mobile-film-link > span { font-size: 22px; color: var(--subscription-accent); }
+.mobile-browse { display: inline-flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 48px; padding: 12px 20px; background: var(--accent); color: var(--color-white); border-radius: 30px; text-decoration: none; font-size: 13px; font-weight: 600; }
+.mobile-browse:hover { background: var(--color-action-hover); color: var(--color-white); }
+.mobile-film-link { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--color-ink); font-size: 12px; text-decoration: none; border-bottom: 1px solid var(--color-border); }
+.mobile-film-link > span { font-size: 22px; color: var(--accent); }
 .mobile-art { position: relative; height: 360px; overflow: hidden; border-radius: 24px; background: #edcfb2; isolation: isolate; }
 .mobile-art__index, .mobile-art__caption { position: absolute; z-index: 2; left: 25px; top: 22px; color: #6b553e; font-size: 9px; letter-spacing: .13em; }
 .mobile-art__caption { inset: auto 25px 20px; text-align: center; }
 .mobile-art__orbit { position: absolute; inset: 40px 52px; border: 1px solid #bd976e; border-radius: 50%; transform: rotate(-25deg); }
-.mobile-art__orbit::after { content: ''; position: absolute; width: 9px; height: 9px; left: 11%; top: 15%; border-radius: 50%; background: var(--subscription-accent); }
+.mobile-art__orbit::after { content: ''; position: absolute; width: 9px; height: 9px; left: 11%; top: 15%; border-radius: 50%; background: var(--accent); }
 .mobile-art__phone { position: absolute; left: calc(50% - 80px); top: 47px; display: flex; flex-direction: column; align-items: center; width: 160px; height: 265px; padding: 25px 12px 16px; border: 7px solid #303b30; border-radius: 30px; background: #fffcf7; box-shadow: 0 20px 30px #714d2820; transform: rotate(-8deg); }
-.mobile-art__phone > span:first-child { color: var(--mobile-muted); font-size: 10px; }
-.mobile-art__phone strong { margin-top: 18px; color: var(--mobile-ink); font: 600 23px/1.1 'General Sans', 'Inter', sans-serif; letter-spacing: -.04em; text-align: center; }
-.mobile-art__phone small { margin-top: 12px; color: var(--mobile-muted); font-size: 7px; white-space: nowrap; }
+.mobile-art__phone > span:first-child { color: var(--color-muted-text); font-size: 10px; }
+.mobile-art__phone strong { margin-top: 18px; color: var(--color-ink); font: 600 23px/1.1 var(--font-heading); letter-spacing: -.04em; text-align: center; }
+.mobile-art__phone small { margin-top: 12px; color: var(--color-muted-text); font-size: 7px; white-space: nowrap; }
 .mobile-art__signal { display: flex; align-items: end; gap: 5px; height: 39px; margin-top: 24px; }
-.mobile-art__signal i { width: 9px; height: 12px; border-radius: 3px; background: var(--subscription-accent); transform-origin: bottom; }
+.mobile-art__signal i { width: 9px; height: 12px; border-radius: 3px; background: var(--accent); transform-origin: bottom; }
 .mobile-art__signal i:nth-child(2) { height: 20px; }
 .mobile-art__signal i:nth-child(3) { height: 28px; }
 .mobile-art__signal i:nth-child(4) { height: 36px; }
-.mobile-art__home { width: 42px; height: 3px; margin-top: auto; border-radius: 8px; background: var(--mobile-ink); }
-.mobile-art__chip { position: absolute; z-index: 2; display: flex; align-items: center; gap: 18px; padding: 13px 16px; border: 1px solid #dfc2a1; border-radius: 30px; background: #fffcf7; font-size: 11px; color: var(--mobile-ink); }
+.mobile-art__home { width: 42px; height: 3px; margin-top: auto; border-radius: 8px; background: var(--color-ink); }
+.mobile-art__chip { position: absolute; z-index: 2; display: flex; align-items: center; gap: 18px; padding: 13px 16px; border: 1px solid #dfc2a1; border-radius: 30px; background: #fffcf7; font-size: 11px; color: var(--color-ink); }
 .mobile-art__chip--surf { top: 92px; right: 18px; transform: rotate(7deg); }
-.mobile-art__chip i { color: var(--subscription-accent); font-style: normal; }
+.mobile-art__chip i { color: var(--accent); font-style: normal; }
 .mobile-art__chip--choice { bottom: 76px; left: 18px; background: #e2dced; transform: rotate(-7deg); }
 .mobile-art__chip--choice > span { font-size: 22px; }
-.mobile-motion-toggle { position: absolute; right: 0; bottom: 17px; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 8px 13px; border: 1px solid var(--mobile-line); border-radius: 30px; background: transparent; color: var(--mobile-muted); font: 500 10px/1 'Inter', sans-serif; cursor: pointer; }
-.mobile-motion-toggle > span:first-child { color: var(--subscription-accent); }
+.mobile-motion-toggle { position: absolute; right: 0; bottom: 17px; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 8px 13px; border: 1px solid var(--color-border); border-radius: 30px; background: transparent; color: var(--color-muted-text); font: 500 10px/1 var(--font-body); cursor: pointer; }
+.mobile-motion-toggle > span:first-child { color: var(--accent); }
 .plans-studio-page [hidden] { display: none !important; }
-.plans-studio-page :is(a, button, select, input):focus-visible { outline: 3px solid var(--subscription-accent); outline-offset: 4px; }
+.plans-studio-page :is(a, button, select, input):focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 html body.plans-studio-page #offersStrip { scroll-margin-top: 88px; opacity: 1; transform: none; }
-.mobile-catalog-heading { display: flex; align-items: end; justify-content: space-between; gap: 30px; padding-top: 36px; margin-bottom: 26px; border-top: 1px solid var(--mobile-line); }
+.mobile-catalog-heading { display: flex; align-items: end; justify-content: space-between; gap: 30px; padding-top: 36px; margin-bottom: 26px; border-top: 1px solid var(--color-border); }
 .mobile-catalog-heading .mobile-eyebrow { margin-bottom: 12px; }
-.mobile-catalog-heading h2 { margin: 0; color: var(--mobile-ink); font: 600 clamp(28px, 3vw, 40px)/1.15 'General Sans', 'Inter', sans-serif; letter-spacing: -.045em; }
-.mobile-catalog-heading > p { margin: 0; color: var(--mobile-muted); font-size: 12px; line-height: 1.7; }
-html body.plans-studio-page .bredband-filters { grid-template-columns: 1fr 1fr !important; gap: 24px !important; margin-bottom: 28px !important; padding: 22px !important; border: 1px solid var(--mobile-line) !important; border-radius: 18px !important; background: #f0f0e8 !important; }
+.mobile-catalog-heading h2 { margin: 0; color: var(--color-ink); font: 600 clamp(28px, 3vw, 40px)/1.15 var(--font-heading); letter-spacing: -.045em; }
+.mobile-catalog-heading > p { margin: 0; color: var(--color-muted-text); font-size: 12px; line-height: 1.7; }
+html body.plans-studio-page .bredband-filters { grid-template-columns: 1fr 1fr !important; gap: 24px !important; margin-bottom: 28px !important; padding: 22px !important; border: 1px solid var(--color-border) !important; border-radius: 18px !important; background: var(--color-sage) !important; }
 html body.plans-studio-page #offersStrip .bredband-filter-group { display: flex; flex-direction: column; gap: 10px; padding: 0 !important; background: transparent !important; box-shadow: none !important; }
-html body.plans-studio-page .bredband-filter-group label { color: var(--mobile-muted) !important; font-size: 10px !important; font-weight: 600 !important; letter-spacing: .1em; }
-html body.plans-studio-page .bredband-filter-group select { min-height: 46px; border: 1px solid #d2d4c7 !important; border-radius: 10px !important; background-color: #fffefa !important; color: var(--mobile-ink) !important; font-size: 14px; font-weight: 500; }
-html body.plans-studio-page .surf-trigger { align-self: start; min-height: 34px; margin: 0; padding: 0; border: 0; background: none; color: var(--subscription-accent); font-size: 12px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+html body.plans-studio-page .bredband-filter-group label { color: var(--color-muted-text) !important; font-size: 10px !important; font-weight: 600 !important; letter-spacing: .1em; }
+html body.plans-studio-page .bredband-filter-group select { min-height: 46px; border: 1px solid #d2d4c7 !important; border-radius: 10px !important; background-color: var(--color-surface) !important; color: var(--color-ink) !important; font-size: 14px; font-weight: 500; }
+html body.plans-studio-page .surf-trigger { align-self: start; min-height: 34px; margin: 0; padding: 0; border: 0; background: none; color: var(--accent); font-size: 12px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
 html body.plans-studio-page .surf-trigger:hover { box-shadow: none; transform: none; }
 html body.plans-studio-page .offers-track { overflow: visible; }
 html body.plans-studio-page .offers-container { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 22px !important; }
-html body.plans-studio-page :is(.subscription-offer-card, .bredband-offer-card) { position: relative; display: flex; flex-direction: column; gap: 22px; min-height: 380px; padding: 26px; border: 1px solid var(--mobile-line) !important; border-radius: 20px !important; background: #fffdf8 !important; box-shadow: none !important; transition: transform .3s cubic-bezier(.16,1,.3,1), border-color .2s; }
+html body.plans-studio-page :is(.subscription-offer-card, .bredband-offer-card) { position: relative; display: flex; flex-direction: column; gap: 22px; min-height: 380px; padding: 26px; border: 1px solid var(--color-border) !important; border-radius: var(--radius-card) !important; background: var(--color-surface) !important; box-shadow: none !important; transition: transform .3s cubic-bezier(.16,1,.3,1), border-color .2s; }
 html body.plans-studio-page :is(.subscription-offer-card, .bredband-offer-card)[data-operator='Telia'] { --mobile-card-tint: #eee8f2; }
 html body.plans-studio-page :is(.subscription-offer-card, .bredband-offer-card)[data-operator='Tele2'] { --mobile-card-tint: #efeee6; }
 html body.plans-studio-page :is(.subscription-offer-card, .bredband-offer-card)[data-operator='Tre'] { --mobile-card-tint: #f5e5d6; }
 html body.plans-studio-page :is(.subscription-offer-card, .bredband-offer-card)[data-operator='Telenor'] { --mobile-card-tint: #e5ece4; }
 html body.plans-studio-page :is(.subscription-offer-card, .bredband-offer-card)::before { content: none !important; }
-html body.plans-studio-page :is(.subscription-offer-card, .bredband-offer-card):hover { border-color: #b7baaa !important; transform: translateY(-3px); }
-html body.plans-studio-page :is(.subscription-offer-card, .bredband-offer-card):is(.active, .is-selected) { border-color: var(--subscription-accent) !important; box-shadow: inset 0 0 0 1px var(--subscription-accent) !important; transform: none; }
-html body.plans-studio-page .bredband-offer-selected { inset: -10px -10px auto auto; background: var(--subscription-accent); border: 3px solid var(--mobile-paper); z-index: 2; }
+html body.plans-studio-page :is(.subscription-offer-card, .bredband-offer-card):hover { border-color: #b7baaa !important; transform: translateY(var(--hover-lift)); }
+html body.plans-studio-page :is(.subscription-offer-card, .bredband-offer-card):is(.active, .is-selected) { border-color: var(--accent) !important; box-shadow: inset 0 0 0 1px var(--accent) !important; transform: none; }
+html body.plans-studio-page .bredband-offer-selected { inset: -10px -10px auto auto; background: var(--accent); border: 3px solid var(--color-paper); z-index: 2; }
 html body.plans-studio-page .bredband-offer-top { display: flex; align-items: start; justify-content: space-between; gap: 14px; padding: 0; }
 html body.plans-studio-page .bredband-offer-brand { display: flex; flex: 1; flex-direction: column; align-items: start; gap: 18px; min-width: 0; }
 html body.plans-studio-page .bredband-operator-logo-wrap { display: flex; align-items: center; justify-content: start; width: 100px; height: 36px; min-height: 36px; border: 0; border-radius: 0; background: transparent !important; }
 html body.plans-studio-page .bredband-operator-logo-wrap img { width: auto; max-width: 100%; height: auto; max-height: 34px; object-fit: contain; }
-html body.plans-studio-page .bredband-operator-name { margin: 0 0 6px; color: var(--mobile-muted); font-size: 10px; font-weight: 500; letter-spacing: .04em; }
-html body.plans-studio-page .bredband-operator-speed { margin: 0; color: var(--mobile-ink); font: 600 20px/1.25 'General Sans', 'Inter', sans-serif; letter-spacing: -.03em; }
-html body.plans-studio-page .bredband-reward-btn { display: flex; flex-direction: column; flex: 0 0 auto; width: auto; padding: 10px 12px; border: 0; border-radius: 12px; background: var(--mobile-card-tint, #f0f0e8); color: var(--mobile-ink); font-size: 10px; font-weight: 500; box-shadow: none; }
+html body.plans-studio-page .bredband-operator-name { margin: 0 0 6px; color: var(--color-muted-text); font-size: 10px; font-weight: 500; letter-spacing: .04em; }
+html body.plans-studio-page .bredband-operator-speed { margin: 0; color: var(--color-ink); font: 600 20px/1.25 var(--font-heading); letter-spacing: -.03em; }
+html body.plans-studio-page .bredband-reward-btn { display: flex; flex-direction: column; flex: 0 0 auto; width: auto; padding: 10px 12px; border: 0; border-radius: 12px; background: var(--mobile-card-tint, var(--color-sage)); color: var(--color-ink); font-size: 10px; font-weight: 500; box-shadow: none; }
 html body.plans-studio-page .bredband-reward-btn strong { margin-top: 4px; font-size: 15px; font-weight: 600; }
-html body.plans-studio-page .bredband-price-row { margin: auto 0 0; padding-top: 20px; border-top: 1px solid var(--mobile-line); }
-html body.plans-studio-page .bredband-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; margin: 0; color: var(--mobile-ink); font: 600 36px/1.1 'General Sans', 'Inter', sans-serif; letter-spacing: -.045em; }
-html body.plans-studio-page .bredband-price > span { color: var(--mobile-muted); font: 400 12px/1.5 'Inter', sans-serif; letter-spacing: 0; }
-html body.plans-studio-page .bredband-binding { margin-top: 8px; color: var(--mobile-muted); font-size: 11px; }
-html body.plans-studio-page .bredband-feature-list { display: grid; gap: 10px; min-height: 38px; margin: 0; padding: 0; border: 0 !important; color: var(--mobile-muted); font-size: 12px; }
-html body.plans-studio-page .bredband-feature-list li { grid-template-columns: 16px 1fr; gap: 8px; color: var(--mobile-muted); font-size: 12px; }
-html body.plans-studio-page .bredband-feature-list i { width: 16px; height: 16px; background: none; color: var(--subscription-accent); }
+html body.plans-studio-page .bredband-price-row { margin: auto 0 0; padding-top: 20px; border-top: 1px solid var(--color-border); }
+html body.plans-studio-page .bredband-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; margin: 0; color: var(--color-ink); font: 600 36px/1.1 var(--font-heading); letter-spacing: -.045em; }
+html body.plans-studio-page .bredband-price > span { color: var(--color-muted-text); font: 400 12px/1.5 var(--font-body); letter-spacing: 0; }
+html body.plans-studio-page .bredband-binding { margin-top: 8px; color: var(--color-muted-text); font-size: 11px; }
+html body.plans-studio-page .bredband-feature-list { display: grid; gap: 10px; min-height: 38px; margin: 0; padding: 0; border: 0 !important; color: var(--color-muted-text); font-size: 12px; }
+html body.plans-studio-page .bredband-feature-list li { grid-template-columns: 16px 1fr; gap: 8px; color: var(--color-muted-text); font-size: 12px; }
+html body.plans-studio-page .bredband-feature-list i { width: 16px; height: 16px; background: none; color: var(--accent); }
 html body.plans-studio-page .bredband-offer-footer { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 0; }
-html body.plans-studio-page .bredband-offer-footer .offer-compare-button { justify-content: center; min-height: 42px !important; padding: 0 16px; border: 1px solid var(--mobile-line) !important; border-radius: 10px !important; background: transparent !important; color: var(--mobile-ink) !important; font: 500 12px/1.3 'Inter', sans-serif !important; }
-html body.plans-studio-page .bredband-offer-footer .offer-compare-button.is-selected { background: var(--mobile-card-tint) !important; box-shadow: inset 0 0 0 1px var(--mobile-ink) !important; }
+html body.plans-studio-page .bredband-offer-footer .offer-compare-button { justify-content: center; min-height: 42px !important; padding: 0 16px; border: 1px solid var(--color-border) !important; border-radius: 10px !important; background: transparent !important; color: var(--color-ink) !important; font: 500 12px/1.3 var(--font-body) !important; }
+html body.plans-studio-page .bredband-offer-footer .offer-compare-button.is-selected { background: var(--mobile-card-tint) !important; box-shadow: inset 0 0 0 1px var(--color-ink) !important; }
 html body.plans-studio-page .bredband-choose-btn { min-height: 46px; border: 0 !important; font-weight: 600; }
-html body.plans-studio-page .offer-extra-toggle-button { border: 1px solid var(--mobile-line); background: #f0f0e8; color: var(--mobile-ink); font-size: 12px; }
-html body.plans-studio-page :is(.subscription-reward-dialog, .surf-calculator, .compare-modal-panel) { border-radius: 22px !important; border-color: var(--mobile-line) !important; background: var(--mobile-paper) !important; box-shadow: 0 24px 80px #20282030 !important; }
-html body.plans-studio-page :is(.subscription-reward-dialog .section-head, .compare-modal-head, .surf-header) { padding: 24px !important; border-radius: 14px !important; background: #27362e !important; }
+html body.plans-studio-page .offer-extra-toggle-button { border: 1px solid var(--color-border); background: var(--color-sage); color: var(--color-ink); font-size: 12px; }
+html body.plans-studio-page :is(.subscription-reward-dialog, .surf-calculator, .compare-modal-panel) { border-radius: 22px !important; border-color: var(--color-border) !important; background: var(--color-paper) !important; box-shadow: 0 24px 80px rgba(var(--color-ink-rgb), 0.188) !important; }
+html body.plans-studio-page :is(.subscription-reward-dialog .section-head, .compare-modal-head, .surf-header) { padding: 24px !important; border-radius: 14px !important; background: var(--color-dark) !important; }
 html body.plans-studio-page :is(.section-kicker, .surf-eyebrow, .compare-modal-kicker) { color: #efc59b !important; font-weight: 500 !important; letter-spacing: .12em; }
-html body.plans-studio-page :is(.subscription-reward-dialog h2, .surf-header h2, .compare-modal-head h2) { color: #fffaf1 !important; font-family: 'General Sans', 'Inter', sans-serif; letter-spacing: -.035em !important; }
-html body.plans-studio-page :is(.reward-summary-bar, .reward-choice, .surf-result) { border: 1px solid var(--mobile-line) !important; border-radius: 12px !important; background: #fffdf8 !important; }
-html body.plans-studio-page :is(.compare-modal-close, .surf-close, .subscription-reward-dialog > .modal-close-btn) { z-index: 2; width: 38px; height: 38px; border: 1px solid var(--mobile-line) !important; border-radius: 50% !important; background: #fffdf8; color: var(--mobile-ink); }
-html body.plans-studio-page :is(.surf-apply, #rewardContinueBtn, .compare-open-button, #subscriptionContinue) { border-radius: 10px !important; background: var(--subscription-accent) !important; color: #fff !important; }
-html body.plans-studio-page .compare-tray { border-color: var(--mobile-line) !important; background: #f0f0e8 !important; box-shadow: 0 -4px 24px #2028200a !important; }
-html body.plans-studio-page #subscriptionSelection { border-top: 1px solid var(--mobile-line); background: #fffdf8; box-shadow: 0 -4px 24px #2028200a; }
-html body.plans-studio-page .footer { background: #27362e !important; border-top: 0; }
+html body.plans-studio-page :is(.subscription-reward-dialog h2, .surf-header h2, .compare-modal-head h2) { color: #fffaf1 !important; font-family: var(--font-heading); letter-spacing: -.035em !important; }
+html body.plans-studio-page :is(.reward-summary-bar, .reward-choice, .surf-result) { border: 1px solid var(--color-border) !important; border-radius: 12px !important; background: var(--color-surface) !important; }
+html body.plans-studio-page :is(.compare-modal-close, .surf-close, .subscription-reward-dialog > .modal-close-btn) { z-index: 2; width: 38px; height: 38px; border: 1px solid var(--color-border) !important; border-radius: 50% !important; background: var(--color-surface); color: var(--color-ink); }
+html body.plans-studio-page :is(.surf-apply, #rewardContinueBtn, .compare-open-button, #subscriptionContinue) { border-radius: 10px !important; background: var(--accent) !important; color: var(--color-white) !important; }
+html body.plans-studio-page .compare-tray { border-color: var(--color-border) !important; background: var(--color-sage) !important; box-shadow: 0 -4px 24px rgba(var(--color-ink-rgb), 0.039) !important; }
+html body.plans-studio-page #subscriptionSelection { border-top: 1px solid var(--color-border); background: var(--color-surface); box-shadow: 0 -4px 24px rgba(var(--color-ink-rgb), 0.039); }
+html body.plans-studio-page .footer { background: var(--color-dark) !important; border-top: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
   .plans-studio-page[data-mobile-motion='on'] .mobile-art__phone { animation: mobile-phone 7s ease-in-out infinite; }
@@ -162,8 +150,8 @@ html body.plans-studio-page .footer { background: #27362e !important; border-top
 
 html body.family-page.plans-studio-page .bredband-filters { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 .family-page .mobile-art { background: #e4eadc; }
-.family-page .mobile-art__chip--choice { background: #f3dac2; }
+.family-page .mobile-art__chip--choice { background: var(--color-peach); }
 .family-page .mobile-art__orbit { border-color: #a5b29c; }
 .family-page .mobile-art__index, .family-page .mobile-art__caption { color: #52634c; }
-html body.family-page.plans-studio-page .plan-description { color: var(--mobile-muted); font-size: 12px; }
+html body.family-page.plans-studio-page .plan-description { color: var(--color-muted-text); font-size: 12px; }
 @media (max-width: 760px) { html body.family-page.plans-studio-page .bredband-filters { grid-template-columns: 1fr !important; } }

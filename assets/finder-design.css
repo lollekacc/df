@@ -4,7 +4,7 @@ html body:has(.home-intro) .hero:not(.quiz-in-hero) .hero-finder[data-hero-finde
   max-height: none !important;
   gap: 14px !important;
   padding-bottom: 58px !important;
-  color: #071b32;
+  color: var(--color-ink);
 }
 
 html body:has(.home-intro) .hero-finder[data-hero-finder] .hero-finder__title {

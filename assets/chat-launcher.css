@@ -13,7 +13,7 @@ html body:has(.home-intro) .hero-ai-guide.has-inline-chat .hero-ai-guide__compos
   max-height: none !important;
   margin: 0 !important;
   grid-template-rows: minmax(0, 1fr) auto !important;
-  border-color: #c96d34 !important;
+  border-color: var(--accent) !important;
   box-shadow: 0 0 0 3px rgba(201, 109, 52, .12) !important;
 }
 
@@ -33,7 +33,6 @@ html body:has(.home-intro) .hero-ai-guide.has-inline-chat .hero-ai-guide__prompt
 
 html body:has(.home-intro) .hero-ai-guide.has-inline-chat .hero-ai-guide__form {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 30px;
   align-items: center;
   gap: 8px;
   padding: 3px 10px;
@@ -92,7 +91,7 @@ html body #dealettChat.dealett-chat--inline .dealett-chat-inline-controls button
   padding: 6px 0;
   border: 0;
   background: transparent;
-  color: #9c4d21;
+  color: var(--accent);
   font: inherit;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -111,12 +110,12 @@ html body .hero-ai-guide__composer-footer > button:disabled {
     overflow: hidden;
     border: 1px solid #d8d7d3;
     border-radius: 12px;
-    background: #fff;
+    background: var(--color-surface);
     box-shadow: 0 10px 28px rgba(49, 34, 21, .045);
   }
 
   html body .hero-ai-guide__composer:focus-within {
-    border-color: #c96d34;
+    border-color: var(--accent);
     box-shadow: 0 0 0 3px rgba(201, 109, 52, .12);
   }
 
@@ -128,7 +127,7 @@ html body .hero-ai-guide__composer-footer > button:disabled {
     border: 0;
     outline: 0;
     background: transparent;
-    color: #071b32;
+    color: var(--color-ink);
     font: inherit;
     font-size: 16px;
     line-height: 1.5;
@@ -146,7 +145,7 @@ html body .hero-ai-guide__composer-footer > button:disabled {
     display: inline-flex;
     align-items: center;
     gap: 12px;
-    color: #071b32;
+    color: var(--color-ink);
     font-size: 14px;
   }
 
@@ -157,8 +156,8 @@ html body .hero-ai-guide__composer-footer > button:disabled {
     height: 44px;
     border: 0;
     border-radius: 50%;
-    background: #c96d34;
-    color: #fff;
+    background: var(--accent);
+    color: var(--color-white);
     font-size: 22px;
   }
 
@@ -177,15 +176,15 @@ html body .hero-ai-guide__composer-footer > button:disabled {
     padding: 8px 12px;
     border: 1px solid #d8d7d3;
     border-radius: 8px;
-    background: #fff;
-    color: #071b32;
+    background: var(--color-surface);
+    color: var(--color-ink);
     font: inherit;
     font-size: 13px;
   }
 
   html body .hero-ai-guide__ask-label i,
   html body .hero-ai-guide__prompts i {
-    color: #b96431;
+    color: var(--accent);
   }
 
   html body:has(.hero-ai-guide) .snabbval-section .hero-information {
@@ -261,7 +260,7 @@ html body #dealettChat.dealett-chat--inline .dealett-chat-bubble {
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
-  color: #071b32 !important;
+  color: var(--color-ink) !important;
   box-shadow: none !important;
 }
 
@@ -300,77 +299,9 @@ html body #dealettChat .dealett-chat-toggle.dealett-chat-toggle--image {
   color: transparent !important;
 }
 
-html body #dealettChat .dealett-chat-welcome {
-  position: absolute;
-  z-index: 1;
-  right: 0;
-  bottom: calc(50% - 1px);
-  width: min(360px, calc(100vw - 24px));
-  padding: 16px 16px 48px;
-  overflow: visible;
-  border: 1px solid rgba(255, 255, 255, .45);
-  border-radius: 20px 20px 0 20px;
-  background: rgba(255, 248, 255, .95);
-  color: #25202a;
-  box-shadow: none;
-  opacity: 0;
-  transform: translateY(12px) scale(.96);
-  transform-origin: bottom right;
-  visibility: hidden;
-  transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
-}
-
-html body #dealettChat .dealett-chat-welcome[hidden] {
-  display: none;
-}
-
-html body #dealettChat .dealett-chat-welcome.is-visible {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-  visibility: visible;
-}
-
 html body #dealettChat .dealett-chat-panel {
   position: absolute !important;
   bottom: calc(100% + 12px) !important;
-}
-
-html body #dealettChat .dealett-chat-welcome__close {
-  position: absolute;
-  top: -10px;
-  right: -10px;
-  display: grid;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  place-items: center;
-  border: 1px solid rgba(37, 32, 42, .42);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, .72);
-  color: rgba(37, 32, 42, .62);
-  cursor: pointer;
-  font-size: 11px;
-  opacity: .72;
-}
-
-html body #dealettChat .dealett-chat-welcome__close:hover {
-  opacity: 1;
-}
-
-html body #dealettChat .dealett-chat-welcome__copy {
-  display: grid;
-  gap: 7px;
-}
-
-html body #dealettChat .dealett-chat-welcome__copy p {
-  margin: 0;
-  color: #241f27;
-  font-size: 14px;
-  line-height: 1.45;
-}
-html body #dealettChat .dealett-chat-welcome__close:focus-visible {
-  outline: 3px solid #ff7a00;
-  outline-offset: 3px;
 }
 
 html body #dealettChat .dealett-chat-toggle--image::before,
@@ -397,35 +328,18 @@ html body #dealettChat .dealett-chat-toggle.dealett-chat-toggle--image:hover {
 }
 
 html body #dealettChat .dealett-chat-toggle.dealett-chat-toggle--image:focus-visible {
-  outline: 3px solid #ffffff !important;
+  outline: 3px solid var(--color-white) !important;
   outline-offset: 3px !important;
-}
-
-@media (max-width: 520px) {
-  html body #dealettChat .dealett-chat-welcome {
-    width: min(340px, calc(100vw - 24px));
-    padding: 14px 14px 46px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html body #dealettChat .dealett-chat-welcome {
-    transition: none;
-  }
 }
 
 /* Compact chat layout: keep every function while removing unused air. */
 html body #dealettChat .dealett-chat-panel {
-  width: min(370px, calc(100vw - 24px)) !important;
   height: auto !important;
   max-height: min(540px, calc(100vh - 108px)) !important;
-  border-radius: 10px !important;
 }
 
 html body #dealettChat .dealett-chat-header {
-  min-height: 44px !important;
   gap: 6px !important;
-  padding: 7px 9px 7px 11px !important;
 }
 
 html body #dealettChat .dealett-chat-header > div {
@@ -446,20 +360,6 @@ html body #dealettChat .dealett-chat-header span {
   font-size: 11px !important;
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
-}
-
-html body #dealettChat .dealett-chat-reset,
-html body #dealettChat .dealett-chat-close {
-  width: 28px !important;
-  height: 28px !important;
-  border-radius: 7px !important;
-  font-size: 12px !important;
-}
-
-html body #dealettChat .dealett-chat-messages {
-  gap: 7px !important;
-  max-height: min(410px, calc(100vh - 238px)) !important;
-  padding: 9px 10px !important;
 }
 
 html body #dealettChat .dealett-chat-message {
@@ -492,7 +392,7 @@ html body #dealettChat .dealett-chat-simulation-label {
   border: 1px solid rgba(180, 102, 26, .30) !important;
   border-radius: 999px !important;
   background: #fff3df !important;
-  color: #7a430f !important;
+  color: var(--accent) !important;
   font-size: 10px !important;
   font-weight: 800 !important;
   line-height: 1.2 !important;
@@ -533,17 +433,11 @@ html body #dealettChat .dealett-chat-quick-replies--people .dealett-chat-quick-r
 }
 
 html body #dealettChat .dealett-chat-quick-reply,
-html body #dealettChat .dealett-chat-widget-button,
-html body #dealettChat .dealett-chat-chip {
+html body #dealettChat .dealett-chat-widget-button {
   min-height: 29px !important;
   padding: 5px 8px !important;
   font-size: 11px !important;
   line-height: 1.15 !important;
-}
-
-html body #dealettChat .dealett-chat-embedded-widget {
-  margin-top: 6px !important;
-  padding: 9px !important;
 }
 
 html body #dealettChat .dealett-chat-binding-lookup {
@@ -552,9 +446,9 @@ html body #dealettChat .dealett-chat-binding-lookup {
   gap: 8px;
   margin-top: 8px;
   padding: 10px;
-  border: 1px solid rgba(13, 23, 38, .12);
+  border: 1px solid rgba(var(--color-ink-rgb), .12);
   border-radius: 8px;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 html body #dealettChat .dealett-chat-offers {
@@ -574,11 +468,11 @@ html body #dealettChat .dealett-chat-offer-card {
   max-height: var(--chat-offer-max-height, none) !important;
   transform: none !important;
   min-width: 0 !important;
-  border-radius: 12px !important;
+  border-radius: var(--radius-card) !important;
   border-color: var(--chat-operator-color, var(--provider-accent, #e0e3e9)) !important;
-  background: linear-gradient(135deg, #fff, #fdfdfd) !important;
-  box-shadow: 0 3px 12px rgba(13, 23, 38, .06) !important;
-  color: #09213b !important;
+  background: linear-gradient(135deg, var(--color-surface), #fdfdfd) !important;
+  box-shadow: 0 3px 12px rgba(var(--color-ink-rgb), .06) !important;
+  color: var(--color-ink) !important;
 }
 
 html body #dealettChat .dealett-chat-offer-card::before {
@@ -669,7 +563,7 @@ html body #dealettChat .dealett-chat-offer-operator-frame {
   min-width: 0;
   max-width: 38%;
   height: 34px;
-  background: #fff;
+  background: var(--color-surface);
   border-radius: 8px 8px 0 0;
 }
 
@@ -702,7 +596,7 @@ html body #dealettChat .dealett-chat-offer-reward {
   border: 1px solid #ffd8ad;
   border-radius: 10px;
   background: #fff4e8;
-  color: #09213b;
+  color: var(--color-ink);
   font-size: clamp(9px, 4cqi, 14px);
   line-height: 1.3;
   white-space: nowrap;
@@ -757,13 +651,13 @@ html body #dealettChat .dealett-chat-offer-card .offer-card__stat-icon {
   height: 20px !important;
   border-radius: 50% !important;
   background: #fff2e4 !important;
-  color: #ff8000 !important;
+  color: var(--accent) !important;
   font-size: 16px !important;
 }
 
 html body #dealettChat .dealett-chat-offer-card .offer-card__stat-label {
   margin: 0 !important;
-  color: #294063 !important;
+  color: var(--color-ink) !important;
   font-size: 14px !important;
   text-transform: none !important;
   letter-spacing: normal !important;
@@ -772,7 +666,7 @@ html body #dealettChat .dealett-chat-offer-card .offer-card__stat-label {
 
 html body #dealettChat .dealett-chat-offer-card .offer-card__stat-value {
   margin: 2px 0 0 !important;
-  color: #09213b !important;
+  color: var(--color-ink) !important;
   font-size: 18px !important;
   font-weight: 750 !important;
   line-height: 1.15 !important;
@@ -789,7 +683,7 @@ html body #dealettChat .dealett-chat-offer-card .offer-card__reason {
   border: 0 !important;
   border-radius: 7px !important;
   background: #fff3e7 !important;
-  color: #172f4d !important;
+  color: var(--color-ink) !important;
   font-size: 12px !important;
   line-height: 1.3 !important;
 }
@@ -804,7 +698,7 @@ html body #dealettChat .dealett-chat-offer-info {
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: #ae520a;
+  color: var(--accent);
   font-size: 17px;
   cursor: pointer;
 }
@@ -814,7 +708,7 @@ html body #dealettChat .dealett-chat-offer-info:hover {
 }
 
 html body #dealettChat .dealett-chat-offer-info:focus-visible {
-  outline: 2px solid #ae520a;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -826,10 +720,10 @@ html body dialog.dealett-chat-offer-explanation {
   padding: 24px;
   border: 1px solid #e0e3e9;
   border-radius: 16px;
-  background: #fff;
-  color: #172f4d;
+  background: var(--color-surface);
+  color: var(--color-ink);
   box-shadow: 0 16px 60px #09213b33;
-  font: 15px/1.55 Arial, sans-serif;
+  font: 15px/1.55 var(--font-body);
 }
 
 html body dialog.dealett-chat-offer-explanation::backdrop {
@@ -849,8 +743,8 @@ html body .dealett-chat-offer-explanation button {
   padding: 10px 20px;
   border: 0;
   border-radius: 8px;
-  background: #09213b;
-  color: #fff;
+  background: var(--color-ink);
+  color: var(--color-white);
   font: inherit;
   cursor: pointer;
 }
@@ -870,14 +764,14 @@ html body #dealettChat .offer-card__reason > :is(span, small) {
 html body #dealettChat .dealett-chat-offer-benefits {
   gap: 5px !important;
   margin: 4px 0 0 !important;
-  color: #294063 !important;
+  color: var(--color-ink) !important;
   font-size: 14px !important;
   line-height: 1.3 !important;
 }
 
 html body #dealettChat .dealett-chat-offer-benefits li::before {
   margin-right: 8px !important;
-  color: #ff8000 !important;
+  color: var(--accent) !important;
   font-size: 18px !important;
   font-weight: 900 !important;
 }
@@ -888,8 +782,8 @@ html body #dealettChat .dealett-chat-offer-cta {
   margin-top: 0 !important;
   padding: 5px !important;
   border-radius: 7px !important;
-  background: #09213b !important;
-  color: #fff !important;
+  background: var(--color-ink) !important;
+  color: var(--color-white) !important;
   font-size: 16px !important;
   font-weight: 600 !important;
   line-height: 1.15 !important;
@@ -902,29 +796,9 @@ html body #dealettChat .dealett-chat-suggestions {
   scrollbar-width: thin !important;
 }
 
-html body #dealettChat .dealett-chat-form {
-  grid-template-columns: minmax(0, 1fr) 36px !important;
-  gap: 6px !important;
-  padding: 7px 9px 9px !important;
-}
-
-html body #dealettChat .dealett-chat-input {
-  height: 36px !important;
-  padding: 0 10px !important;
-  font-size: 13px !important;
-}
-
-html body #dealettChat .dealett-chat-send {
-  width: 36px !important;
-  height: 36px !important;
-  border-radius: 7px !important;
-  font-size: 13px !important;
-}
-
 @media (max-width: 680px) {
   html body #dealettChat .dealett-chat-panel {
     right: 0 !important;
-    width: calc(100vw - 20px) !important;
     height: auto !important;
     max-height: calc(100vh - 100px) !important;
   }
@@ -958,12 +832,9 @@ html body #dealettChat .dealett-chat-streaming-none {
   width: 100%;
   min-height: 34px;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
   padding: 7px 9px;
-  border: 0;
-  background: transparent;
-  color: #0d1726;
+  color: var(--color-ink);
   font-size: 12px;
   font-weight: 800;
   line-height: 1.2;
@@ -980,9 +851,9 @@ html body #dealettChat .dealett-chat-streaming-toggle {
   place-items: center;
   padding: 10px;
   overflow: hidden;
-  border: 1px solid rgba(13, 23, 38, .12);
+  border: 1px solid rgba(var(--color-ink-rgb), .12);
   border-radius: 8px;
-  background: #fff;
+  background: var(--color-surface);
   cursor: pointer;
   transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
 }
@@ -1025,14 +896,14 @@ html body #dealettChat .dealett-chat-streaming-toggle i {
   height: 18px;
   place-items: center;
   border-radius: 50%;
-  background: #da392b;
-  color: #fff;
+  background: var(--accent);
+  color: var(--color-white);
   font-size: 9px;
 }
 
 html body #dealettChat .dealett-chat-streaming-service.is-selected .dealett-chat-streaming-toggle {
-  border-color: #da392b;
-  box-shadow: 0 0 0 2px rgba(218, 57, 43, .14);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(var(--color-accent-rgb), .14);
 }
 
 html body #dealettChat .dealett-chat-streaming-service.is-selected .dealett-chat-streaming-toggle i {
@@ -1052,11 +923,11 @@ html body #dealettChat .dealett-chat-streaming-price-input {
   min-width: 0;
   height: 32px;
   padding: 0 6px;
-  border: 1px solid rgba(13, 23, 38, .18);
+  border: 1px solid rgba(var(--color-ink-rgb), .18);
   border-radius: 6px;
-  background: #fff;
-  color: #0d1726;
-  font: 700 10.5px/1 Arial, sans-serif;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: 700 10.5px/1 var(--font-body);
   text-align: center;
   transition: border-color .16s ease, background-color .16s ease, box-shadow .16s ease;
   appearance: textfield;
@@ -1070,13 +941,13 @@ html body #dealettChat .dealett-chat-streaming-price-input::-webkit-outer-spin-b
 
 html body #dealettChat .dealett-chat-streaming-price-input:disabled {
   background: #f4f5f7;
-  color: rgba(13, 23, 38, .42);
+  color: rgba(var(--color-ink-rgb), .42);
   cursor: default;
 }
 
 html body #dealettChat .dealett-chat-streaming-price-input:focus {
-  border-color: #da392b;
-  outline: 2px solid rgba(218, 57, 43, .14);
+  border-color: var(--accent);
+  outline: 2px solid rgba(var(--color-accent-rgb), .14);
 }
 
 html body #dealettChat .dealett-chat-streaming-service.has-error .dealett-chat-streaming-price-input {
@@ -1098,16 +969,16 @@ html body #dealettChat .dealett-chat-streaming-service.is-shaking .dealett-chat-
 
 html body #dealettChat .dealett-chat-streaming-none {
   justify-content: center;
-  border: 1px solid rgba(13, 23, 38, .12);
+  border: 1px solid rgba(var(--color-ink-rgb), .12);
   border-radius: 8px;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 html body #dealettChat .dealett-chat-streaming-none.is-selected {
-  border-color: #da392b;
-  background: rgba(218, 57, 43, .08);
+  border-color: var(--accent);
+  background: rgba(var(--color-accent-rgb), .08);
   color: #9f2419;
-  box-shadow: inset 0 0 0 1px rgba(218, 57, 43, .12);
+  box-shadow: inset 0 0 0 1px rgba(var(--color-accent-rgb), .12);
 }
 
 html body #dealettChat .dealett-chat-streaming-submit {
@@ -1127,9 +998,9 @@ html body #dealettChat .dealett-chat-operator-binding-widget {
   gap: 7px;
   margin-top: 8px;
   padding: 9px;
-  border: 1px solid rgba(13, 23, 38, .12);
+  border: 1px solid rgba(var(--color-ink-rgb), .12);
   border-radius: 8px;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 html body #dealettChat .dealett-chat-person-progress {
@@ -1144,23 +1015,23 @@ html body #dealettChat .dealett-chat-person-step {
   height: 25px;
   place-items: center;
   padding: 0;
-  border: 1px solid rgba(13, 23, 38, .16);
+  border: 1px solid rgba(var(--color-ink-rgb), .16);
   border-radius: 6px;
   background: #f5f6f8;
   color: #5f6875;
-  font: 800 10px/1 Arial, sans-serif;
+  font: 800 10px/1 var(--font-body);
   cursor: pointer;
 }
 
 html body #dealettChat .dealett-chat-person-step.is-current {
-  border-color: #0d1726;
-  background: #0d1726;
-  color: #fff;
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-white);
 }
 
 html body #dealettChat .dealett-chat-person-step.is-complete:not(.is-current) {
-  border-color: rgba(218, 57, 43, .4);
-  background: rgba(218, 57, 43, .08);
+  border-color: rgba(var(--color-accent-rgb), .4);
+  background: rgba(var(--color-accent-rgb), .08);
   color: #a5261b;
 }
 
@@ -1170,15 +1041,15 @@ html body #dealettChat .dealett-chat-person-step:disabled {
 }
 
 html body #dealettChat .dealett-chat-person-title {
-  color: #0d1726;
-  font: 800 12px/1.2 Arial, sans-serif;
+  color: var(--color-ink);
+  font: 800 12px/1.2 var(--font-body);
 }
 
 html body #dealettChat .dealett-chat-person-field {
   display: grid;
   gap: 4px;
   color: #4d5663;
-  font: 700 10px/1.2 Arial, sans-serif;
+  font: 700 10px/1.2 var(--font-body);
 }
 
 html body #dealettChat .dealett-chat-person-date[hidden] {
@@ -1191,18 +1062,18 @@ html body #dealettChat .dealett-chat-person-input {
   min-width: 0;
   height: 34px;
   padding: 0 9px;
-  border: 1px solid rgba(13, 23, 38, .2);
+  border: 1px solid rgba(var(--color-ink-rgb), .2);
   border-radius: 6px;
-  background: #fff;
-  color: #0d1726;
-  font: 700 11px/1 Arial, sans-serif;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: 700 11px/1 var(--font-body);
   transition: border-color .16s ease, background-color .16s ease, box-shadow .16s ease;
 }
 
 html body #dealettChat .dealett-chat-person-select:focus,
 html body #dealettChat .dealett-chat-person-input:focus {
-  border-color: #da392b;
-  outline: 2px solid rgba(218, 57, 43, .14);
+  border-color: var(--accent);
+  outline: 2px solid rgba(var(--color-accent-rgb), .14);
 }
 
 html body #dealettChat .dealett-chat-person-field.has-error .dealett-chat-person-select,
@@ -1245,7 +1116,7 @@ body.dealett-binding-lookup-open {
 .dealett-binding-lookup-modal__backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(13, 23, 38, .52);
+  background: rgba(var(--color-ink-rgb), .52);
 }
 
 .dealett-binding-lookup-modal__panel {
@@ -1255,9 +1126,9 @@ body.dealett-binding-lookup-open {
   width: min(980px, 100%);
   max-height: min(860px, calc(100vh - 28px));
   overflow: hidden;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 24px 70px rgba(13, 23, 38, .32);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  box-shadow: 0 24px 70px rgba(var(--color-ink-rgb), .32);
 }
 
 .dealett-binding-lookup-modal__head {
@@ -1267,7 +1138,7 @@ body.dealett-binding-lookup-open {
   justify-content: space-between;
   gap: 12px;
   padding: 14px 16px;
-  border-bottom: 1px solid rgba(13, 23, 38, .1);
+  border-bottom: 1px solid rgba(var(--color-ink-rgb), .1);
 }
 
 .dealett-binding-lookup-modal__kicker,
@@ -1278,13 +1149,13 @@ body.dealett-binding-lookup-open {
 }
 
 .dealett-binding-lookup-modal__kicker {
-  color: #da392b;
-  font: 800 11px/1.2 Arial, sans-serif;
+  color: var(--accent);
+  font: 800 11px/1.2 var(--font-body);
 }
 
 .dealett-binding-lookup-modal__head h2 {
-  color: #0d1726;
-  font: 800 18px/1.2 Arial, sans-serif;
+  color: var(--color-ink);
+  font: 800 18px/1.2 var(--font-body);
 }
 
 .dealett-binding-lookup-modal__close {
@@ -1292,10 +1163,10 @@ body.dealett-binding-lookup-open {
   width: 34px;
   height: 34px;
   place-items: center;
-  border: 1px solid rgba(13, 23, 38, .14);
+  border: 1px solid rgba(var(--color-ink-rgb), .14);
   border-radius: 50%;
-  background: #fff;
-  color: #0d1726;
+  background: var(--color-surface);
+  color: var(--color-ink);
   cursor: pointer;
 }
 
@@ -1309,12 +1180,12 @@ body.dealett-binding-lookup-open {
 .dealett-binding-lookup-modal__operators button,
 .dealett-binding-lookup-modal__answer button,
 .dealett-binding-lookup-modal__external {
-  border: 1px solid rgba(13, 23, 38, .14);
+  border: 1px solid rgba(var(--color-ink-rgb), .14);
   border-radius: 8px;
-  background: #fff;
-  color: #0d1726;
+  background: var(--color-surface);
+  color: var(--color-ink);
   cursor: pointer;
-  font: 800 12px/1.2 Arial, sans-serif;
+  font: 800 12px/1.2 var(--font-body);
   text-decoration: none;
 }
 
@@ -1324,25 +1195,25 @@ body.dealett-binding-lookup-open {
 }
 
 .dealett-binding-lookup-modal__operators button.is-active {
-  border-color: #da392b;
-  background: rgba(218, 57, 43, .08);
+  border-color: var(--accent);
+  background: rgba(var(--color-accent-rgb), .08);
   color: #9f2419;
 }
 
 .dealett-binding-lookup-modal__hint,
 .dealett-binding-lookup-modal__fallback {
   padding: 8px 16px 0;
-  color: rgba(13, 23, 38, .72);
-  font: 600 12px/1.45 Arial, sans-serif;
+  color: rgba(var(--color-ink-rgb), .72);
+  font: 600 12px/1.45 var(--font-body);
 }
 
 .dealett-binding-lookup-modal__viewer {
   min-height: 380px;
   margin: 12px 16px 0;
   overflow: hidden;
-  border: 1px solid rgba(13, 23, 38, .12);
+  border: 1px solid rgba(var(--color-ink-rgb), .12);
   border-radius: 8px;
-  background: #f6f7f9;
+  background: var(--color-sage);
 }
 
 .dealett-binding-lookup-modal__viewer iframe {
@@ -1350,7 +1221,7 @@ body.dealett-binding-lookup-open {
   width: 100%;
   height: min(520px, 52vh);
   border: 0;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .dealett-binding-lookup-modal__external {
@@ -1365,23 +1236,23 @@ body.dealett-binding-lookup-open {
   gap: 10px;
   align-items: end;
   padding: 12px 16px 16px;
-  border-top: 1px solid rgba(13, 23, 38, .08);
+  border-top: 1px solid rgba(var(--color-ink-rgb), .08);
 }
 
 .dealett-binding-lookup-modal__answer label {
   display: grid;
   gap: 5px;
   color: #4d5663;
-  font: 800 11px/1.2 Arial, sans-serif;
+  font: 800 11px/1.2 var(--font-body);
 }
 
 .dealett-binding-lookup-modal__answer input {
   width: 100%;
   height: 38px;
   padding: 0 10px;
-  border: 1px solid rgba(13, 23, 38, .2);
+  border: 1px solid rgba(var(--color-ink-rgb), .2);
   border-radius: 8px;
-  font: 700 13px/1 Arial, sans-serif;
+  font: 700 13px/1 var(--font-body);
 }
 
 .dealett-binding-lookup-modal__answer div {
@@ -1395,9 +1266,9 @@ body.dealett-binding-lookup-open {
 }
 
 .dealett-binding-lookup-modal__answer button[type="submit"] {
-  border-color: #da392b;
-  background: #da392b;
-  color: #fff;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--color-white);
 }
 
 @media (max-width: 720px) {
@@ -1444,10 +1315,10 @@ body.dealett-binding-lookup-open {
 html body #dealettChat .dealett-chat-panel {
   width: min(360px, calc(100vw - 24px)) !important;
   overflow: hidden !important;
-  border: 1px solid rgba(13, 23, 38, .1) !important;
-  border-radius: 20px !important;
-  background: #fff !important;
-  box-shadow: 0 18px 50px rgba(13, 23, 38, .18) !important;
+  border: 1px solid rgba(var(--color-ink-rgb), .1) !important;
+  border-radius: var(--radius-panel) !important;
+  background: var(--color-surface) !important;
+  box-shadow: 0 18px 50px rgba(var(--color-ink-rgb), .18) !important;
 }
 
 html body #dealettChat .dealett-chat-header {
@@ -1455,7 +1326,7 @@ html body #dealettChat .dealett-chat-header {
   height: 0 !important;
   padding: 0 !important;
   border-bottom: 0 !important;
-  background: #fff !important;
+  background: var(--color-surface) !important;
 }
 
 html body #dealettChat .dealett-chat-status-accessible {
@@ -1466,66 +1337,6 @@ html body #dealettChat .dealett-chat-status-accessible {
   overflow: hidden !important;
   clip: rect(0, 0, 0, 0) !important;
   white-space: nowrap !important;
-}
-
-html body #dealettChat .dealett-chat-header__brand {
-  display: flex !important;
-  align-items: center !important;
-  gap: 9px !important;
-}
-
-html body #dealettChat .dealett-chat-header__mark {
-  position: relative;
-  display: block;
-  flex: 0 0 42px;
-  width: 42px;
-  height: 42px;
-  overflow: hidden;
-}
-
-html body #dealettChat .dealett-chat-header__mark img {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 160px;
-  max-width: none;
-  height: auto;
-  transform: translateY(-50%);
-}
-
-html body #dealettChat .dealett-chat-header__copy {
-  display: block !important;
-}
-
-html body #dealettChat .dealett-chat-header__copy strong {
-  font-size: 14px !important;
-  font-weight: 800 !important;
-}
-
-html body #dealettChat .dealett-chat-header__copy [data-chat-status] {
-  display: flex !important;
-  align-items: center !important;
-  gap: 5px !important;
-  margin-top: 2px !important;
-  color: rgba(13, 23, 38, .58) !important;
-  font-size: 11px !important;
-}
-
-html body #dealettChat .dealett-chat-header__copy [data-chat-status]::before {
-  content: "";
-  display: block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #2bcf70;
-}
-
-html body #dealettChat .dealett-chat-header__copy [data-chat-status] > i {
-  display: none !important;
-}
-
-html body #dealettChat .dealett-chat-reset {
-  display: none !important;
 }
 
 html body #dealettChat .dealett-chat-close {
@@ -1546,7 +1357,7 @@ html body #dealettChat .dealett-chat-messages {
   gap: 8px !important;
   max-height: min(430px, calc(100vh - 250px)) !important;
   padding: 16px 16px 12px !important;
-  background: #fff !important;
+  background: var(--color-surface) !important;
   overflow-anchor: none;
 }
 
@@ -1569,14 +1380,14 @@ html body #dealettChat .dealett-chat-message--greeting p + p {
 
 html body #dealettChat .dealett-chat-greeting__lead {
   padding-right: 28px !important;
-  color: #0d1726 !important;
+  color: var(--color-ink) !important;
   font-size: 15px !important;
   font-weight: 800 !important;
   line-height: 1.3 !important;
 }
 
 html body #dealettChat .dealett-chat-greeting__body {
-  color: rgba(13, 23, 38, .7) !important;
+  color: rgba(var(--color-ink-rgb), .7) !important;
   font-size: 12.5px !important;
   line-height: 1.4 !important;
 }
@@ -1597,11 +1408,11 @@ html body #dealettChat .dealett-chat-message--greeting .dealett-chat-quick-reply
   justify-content: flex-start !important;
   gap: 10px !important;
   padding: 8px 34px 8px 11px !important;
-  border: 1px solid rgba(13, 23, 38, .06) !important;
+  border: 1px solid rgba(var(--color-ink-rgb), .06) !important;
   border-radius: 10px !important;
-  background: #fff !important;
-  color: #0d1726 !important;
-  box-shadow: 0 4px 14px rgba(13, 23, 38, .06) !important;
+  background: var(--color-surface) !important;
+  color: var(--color-ink) !important;
+  box-shadow: 0 4px 14px rgba(var(--color-ink-rgb), .06) !important;
   font-size: 12px !important;
   font-weight: 700 !important;
   text-align: left !important;
@@ -1612,9 +1423,9 @@ html body #dealettChat .dealett-chat-message--greeting .dealett-chat-quick-reply
 html body #dealettChat .dealett-chat-message--greeting .dealett-chat-quick-reply:hover,
 html body #dealettChat .dealett-chat-message--greeting .dealett-chat-quick-reply:focus-visible {
   border-color: rgba(232, 121, 32, .38) !important;
-  background: #fffaf5 !important;
-  box-shadow: 0 8px 20px rgba(13, 23, 38, .1) !important;
-  transform: translateY(-2px) !important;
+  background: var(--color-surface) !important;
+  box-shadow: 0 8px 20px rgba(var(--color-ink-rgb), .1) !important;
+  transform: translateY(var(--hover-lift)) !important;
 }
 
 html body #dealettChat .dealett-chat-message--greeting .dealett-chat-quick-reply:focus-visible {
@@ -1630,7 +1441,7 @@ html body #dealettChat .dealett-chat-message--greeting .dealett-chat-quick-reply
   place-items: center;
   border-radius: 50%;
   background: #f7f4ef;
-  color: #0d1726;
+  color: var(--color-ink);
   font-family: "Font Awesome 6 Free";
   font-size: 12px;
   font-weight: 900;
@@ -1653,7 +1464,7 @@ html body #dealettChat .dealett-chat-message--greeting .dealett-chat-quick-reply
   position: absolute;
   top: 50%;
   right: 12px;
-  color: #df741d;
+  color: var(--accent);
   font-family: "Font Awesome 6 Free";
   font-size: 11px;
   font-weight: 900;
@@ -1667,11 +1478,10 @@ html body #dealettChat .dealett-chat-message--greeting .dealett-chat-quick-reply
 }
 
 html body #dealettChat .dealett-chat-form {
-  grid-template-columns: minmax(0, 1fr) 42px !important;
   gap: 8px !important;
   padding: 10px 12px 12px !important;
-  border-top: 1px solid rgba(13, 23, 38, .08) !important;
-  background: #fff !important;
+  border-top: 1px solid rgba(var(--color-ink-rgb), .08) !important;
+  background: var(--color-surface) !important;
 }
 
 html body #dealettChat .dealett-chat-input {
@@ -1687,14 +1497,13 @@ html body #dealettChat .dealett-chat-send {
   width: 42px !important;
   height: 42px !important;
   border: 0 !important;
-  border-radius: 50% !important;
-  background: #e87920 !important;
-  color: #fff !important;
+  background: var(--accent) !important;
+  color: var(--color-white) !important;
   font-size: 14px !important;
 }
 
 html body #dealettChat .dealett-chat-send:hover {
-  background: #cc6415 !important;
+  background: var(--color-action-hover) !important;
 }
 
 @media (max-width: 680px) {
@@ -1717,7 +1526,7 @@ html body #dealettChat .dealett-chat-navigation {
   gap: 4px;
   padding: 5px 6px 0;
   border-bottom: 1px solid #e9e6e2;
-  background: #fff;
+  background: var(--color-surface);
   min-height: 44px;
   box-sizing: border-box;
 }
@@ -1727,13 +1536,13 @@ html body .dealett-chat-history button {
   border-radius: 8px;
   padding: 8px 10px;
   background: #f6f3ef;
-  color: #272433;
+  color: var(--color-ink);
   font: inherit;
   font-size: 12px;
   cursor: pointer;
 }
 html body #dealettChat .dealett-chat-navigation > button:first-of-type {
-  background: #e87920;
+  background: var(--accent);
   color: white;
   font-weight: 700;
 }
@@ -1767,23 +1576,23 @@ html body .dealett-chat-history-row strong,
 html body .dealett-chat-history-row span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html body .dealett-chat-history-row span { margin-top: 5px; color: #655f58; font-size: 11px; }
 html body .dealett-chat-history-row details { position: relative; }
-html body .dealett-chat-history-row summary { cursor: pointer; padding: 7px; color: #272433; list-style: none; }
+html body .dealett-chat-history-row summary { cursor: pointer; padding: 7px; color: var(--color-ink); list-style: none; }
 html body .dealett-chat-history-row details[open] { position: absolute; right: 10px; z-index: 5; padding: 4px; background: white; box-shadow: 0 4px 20px #0002; border-radius: 8px; }
 html body .dealett-chat-history-row details button { display: block; width: 100%; text-align: left; background: white; }
-html body .dealett-chat-history-row.is-pending strong::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 5px; border: 2px solid #ddd; border-top-color: #e87920; border-radius: 50%; animation: chat-pending 1s linear infinite; }
+html body .dealett-chat-history-row.is-pending strong::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 5px; border: 2px solid var(--color-border); border-top-color: var(--accent); border-radius: 50%; animation: chat-pending 1s linear infinite; }
 @keyframes chat-pending { to { transform: rotate(360deg); } }
 html body #dealettChat.dealett-chat--inline .dealett-chat-messages { padding-right: 16px !important; }
 html body #dealettChat:not(.dealett-chat--inline) .dealett-chat-navigation { padding-right: 42px; }
 html body #dealettChat .dealett-chat-inline-controls { display: flex; }
 html body #dealettChat button:focus-visible,
-html body #dealettChat summary:focus-visible { outline: 2px solid #b8540b; outline-offset: 2px; }
+html body #dealettChat summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   html body .dealett-chat-history-row.is-pending strong::before { animation: none; }
 }
 html body #dealettChat:not(.dealett-chat--inline) .dealett-chat-inline-controls { font-size: 11px; gap: 8px; color: #655f58; }
 
 html body .dealett-chat-history button:focus-visible,
-html body .dealett-chat-history summary:focus-visible { outline: 2px solid #b8540b; outline-offset: 2px; }
+html body .dealett-chat-history summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 html body .hero-ai-guide.has-inline-chat .hero-ai-guide__prompts {
   display: flex !important;
@@ -1795,14 +1604,14 @@ html body .hero-ai-guide.has-inline-chat .hero-ai-guide__prompts {
 html body .hero-ai-guide.has-inline-chat .hero-ai-guide__prompts > button { flex: 1 0 auto; white-space: nowrap; }
 html body #dealettChat .dealett-chat-tabs { display: flex; flex: 1; min-width: 0; align-self: stretch; overflow-x: auto; scrollbar-width: none; gap: 3px; }
 html body #dealettChat .dealett-chat-tab { display: flex; flex: 0 1 170px; min-width: 95px; max-width: 190px; align-items: center; border-radius: 9px 9px 0 0; background: #eeece8; border: 1px solid transparent; }
-html body #dealettChat .dealett-chat-tab.is-active { background: #fff; border-color: #e5dfd7; border-bottom-color: #fff; box-shadow: inset 0 2px #e87920; }
+html body #dealettChat .dealett-chat-tab.is-active { background: var(--color-surface); border-color: #e5dfd7; border-bottom-color: var(--color-white); box-shadow: inset 0 2px var(--accent); }
 html body #dealettChat .dealett-chat-tab [role="tab"] { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: transparent; text-align: left; padding: 8px; font-weight: 500; }
 html body #dealettChat .dealett-chat-tab.is-active [role="tab"] { font-weight: 700; }
 html body #dealettChat .dealett-chat-tab-close { flex: 0 0 24px; padding: 3px; background: transparent; font-size: 18px; color: #776e65; }
 html body #dealettChat .dealett-chat-tab-close:hover { background: #ded9d2; }
 html body #dealettChat .dealett-chat-navigation > button { flex: 0 0 auto; align-self: center; margin-bottom: 5px; padding: 6px 8px; white-space: nowrap; }
-html body #dealettChat .dealett-chat-tab.is-unread [role="tab"]::before { content: '●'; color: #de741f; margin-right: 5px; }
-html body #dealettChat .dealett-chat-tab.is-pending [role="tab"]::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 5px; border: 2px solid #ddd; border-top-color: #e87920; border-radius: 50%; animation: chat-pending 1s linear infinite; }
+html body #dealettChat .dealett-chat-tab.is-unread [role="tab"]::before { content: '●'; color: var(--accent); margin-right: 5px; }
+html body #dealettChat .dealett-chat-tab.is-pending [role="tab"]::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 5px; border: 2px solid var(--color-border); border-top-color: var(--accent); border-radius: 50%; animation: chat-pending 1s linear infinite; }
 html body .dealett-chat-history-dismiss { display: block; margin: 0 0 8px auto; }
 @media (prefers-reduced-motion: reduce) {
   html body #dealettChat .dealett-chat-tab.is-pending [role="tab"]::before { animation: none; }
@@ -1830,7 +1639,7 @@ html body #dealettChat .dealett-chat-delete { display: none; }
     grid-template-rows: minmax(0, 1fr) auto auto auto !important;
     border: 1px solid #f0ede9 !important;
     border-radius: 20px !important;
-    background: #fff !important;
+    background: var(--color-surface) !important;
     box-shadow: 0 5px 24px rgba(64, 40, 22, .065) !important;
   }
   html body:has(.home-intro) .hero-ai-guide.has-inline-chat .hero-ai-guide__prompts { display: none !important; }
@@ -1840,16 +1649,16 @@ html body #dealettChat .dealett-chat-delete { display: none; }
     padding: 10px 18px;
     gap: 10px;
     border-bottom: 1px solid #f1eeeb;
-    background: linear-gradient(110deg, #fff, #fdfcfa);
+    background: linear-gradient(110deg, var(--color-surface), #fdfcfa);
   }
   html body:has(.home-intro) #dealettChat.dealett-chat--inline .dealett-chat-tabs { display: none; }
-  html body:has(.home-intro) #dealettChat.dealett-chat--inline .dealett-chat-identity { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; color: #0d1a30; }
+  html body:has(.home-intro) #dealettChat.dealett-chat--inline .dealett-chat-identity { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; color: var(--color-ink); }
   html body .dealett-ai-mark { display: inline-block; flex: 0 0 36px; width: 36px; height: 36px; background: url('../images/chat-brand.png') center / contain no-repeat; }
   html body .dealett-chat-identity > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
   html body .dealett-chat-identity strong { font-size: 16px; line-height: 1.2; font-weight: 700; }
   html body .dealett-chat-identity > div > span { color: #667286; font-size: 11px; line-height: 1.25; }
   html body:has(.home-intro) #dealettChat.dealett-chat--inline .dealett-chat-navigation > button {
-    display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 7px; margin: 0; border-radius: 11px; background: #f7f5f3; color: #172139; font-size: 18px;
+    display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 7px; margin: 0; border-radius: 11px; background: #f7f5f3; color: var(--color-ink); font-size: 18px;
   }
   html body #dealettChat .dealett-chat-delete svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   html body:has(.home-intro) #dealettChat.dealett-chat--inline .dealett-chat-history { top: 60px; max-height: calc(100% - 60px); }
@@ -1860,12 +1669,12 @@ html body #dealettChat .dealett-chat-delete { display: none; }
   html body:has(.home-intro) #dealettChat.dealett-chat--inline .dealett-chat-time { display: block !important; margin-top: 4px; font-size: 10px; color: #758093 !important; }
   html body:has(.home-intro) #dealettChat.dealett-chat--inline .dealett-chat-inline-controls { font-size: 10px; line-height: 14px; margin-left: 0; }
   html body .hero-ai-guide.has-inline-chat .dealett-chat-reference-actions { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 6px 16px 12px; }
-  html body .dealett-chat-reference-actions > :is(button, a) { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 13px; min-height: 34px; white-space: nowrap; border: 1px solid #eeeae5; border-radius: 999px; background: white; color: #17243a; font: inherit; font-size: 11px; text-decoration: none; cursor: pointer; }
-  html body .dealett-chat-reference-actions .fa-gift { color: #e97b22; }
+  html body .dealett-chat-reference-actions > :is(button, a) { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 13px; min-height: 34px; white-space: nowrap; border: 1px solid #eeeae5; border-radius: 999px; background: white; color: var(--color-ink); font: inherit; font-size: 11px; text-decoration: none; cursor: pointer; }
+  html body .dealett-chat-reference-actions .fa-gift { color: var(--accent); }
   html body .dealett-chat-reference-actions > :is(button, a) > span { font-size: 19px; line-height: 12px; }
-  html body:has(.home-intro) .hero-ai-guide.has-inline-chat .hero-ai-guide__form { margin: 0 16px; padding: 5px 7px 5px 14px; gap: 10px; grid-template-columns: minmax(0, 1fr) 38px; border: 1px solid #f2eeea; border-radius: 999px; background: #fff; box-shadow: 0 4px 18px #30221208; }
+  html body:has(.home-intro) .hero-ai-guide.has-inline-chat .hero-ai-guide__form { margin: 0 16px; padding: 5px 7px 5px 14px; gap: 10px; grid-template-columns: minmax(0, 1fr) 38px; border: 1px solid #f2eeea; border-radius: 999px; background: var(--color-surface); box-shadow: 0 4px 18px #30221208; }
   html body:has(.home-intro) .hero-ai-guide.has-inline-chat .hero-ai-guide__composer textarea { height: 34px !important; min-height: 34px !important; max-height: 34px !important; padding: 6px 2px !important; font-size: 14px !important; }
-  html body:has(.home-intro) .hero-ai-guide.has-inline-chat .hero-ai-guide__composer-footer > button { width: 38px !important; height: 38px !important; font-size: 21px !important; background: #eb7b20; }
+  html body:has(.home-intro) .hero-ai-guide.has-inline-chat .hero-ai-guide__composer-footer > button { width: 38px !important; height: 38px !important; font-size: 21px !important; background: var(--accent); }
   html body .hero-ai-guide.has-inline-chat .dealett-chat-disclaimer { display: block; margin: 0; padding: 7px 18px 9px; color: #657185; font-size: 9px; line-height: 12px; text-align: right; }
   html body .dealett-chat-reference-actions > :is(button, a):hover { background: #fbf7f2; }
 }
@@ -1921,7 +1730,7 @@ html body #dealettChat .dealett-chat-voice {
 html body .hero-ai-guide__composer-footer .dealett-chat-voice { margin-left: auto; margin-right: 6px; }
 html body .hero-ai-guide__composer-footer .dealett-chat-voice[aria-pressed="true"],
 html body #dealettChat .dealett-chat-voice[aria-pressed="true"] { background: #fbe3d7 !important; color: #a5341c !important; }
-html body .dealett-chat-voice:focus-visible { outline: 2px solid #c96d34; outline-offset: 2px; }
+html body .dealett-chat-voice:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 html body .dealett-chat-voice:disabled { opacity: .4; cursor: wait; }
 html body .hero-ai-guide__composer-footer .dealett-chat-voice svg,
 html body #dealettChat .dealett-chat-voice svg { color: #534a43; stroke: #534a43; }

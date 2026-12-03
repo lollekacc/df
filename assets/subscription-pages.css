@@ -1,23 +1,18 @@
 html body.subscription-page {
-  --subscription-accent: #c96f24;
-  --subscription-card-radius: 18px;
   --subscription-filter-radius: 16px;
-  --subscription-control-radius: 8px;
-  --subscription-gap: 24px;
-  --subscription-card-shadow: 0 16px 38px rgba(13, 23, 38, .09);
-  --subscription-card-hover-shadow: 0 24px 50px rgba(13, 23, 38, .14);
-  --subscription-filter-shadow: 0 12px 30px rgba(13, 23, 38, .065);
+  --subscription-card-shadow: 0 16px 38px rgba(var(--color-ink-rgb), .09);
+  --subscription-card-hover-shadow: 0 24px 50px rgba(var(--color-ink-rgb), .14);
+  --subscription-filter-shadow: 0 12px 30px rgba(var(--color-ink-rgb), .065);
   --subscription-section-top: clamp(42px, 5vw, 68px);
-  --mobile-orange: var(--subscription-accent);
-  --family-green: var(--subscription-accent);
+  --family-green: var(--accent);
 }
 
 html body.subscription-page :is(.shop-hero, .bredband-hero) {
   min-height: 0 !important;
-  padding: 116px var(--dui-page-x) 44px !important;
-  border-bottom: 1px solid var(--dui-line) !important;
-  background: var(--dui-bg) !important;
-  color: var(--dui-text) !important;
+  padding: 116px var(--space-page-inline) 44px !important;
+  border-bottom: 1px solid var(--color-border) !important;
+  background: var(--color-paper) !important;
+  color: var(--color-ui-text) !important;
   overflow: visible !important;
 }
 
@@ -27,7 +22,7 @@ html body.subscription-page :is(.shop-hero, .bredband-hero)::after {
 }
 
 html body.subscription-page :is(.shop-hero-content, .bredband-hero-inner) {
-  width: var(--dui-shell) !important;
+  width: var(--width-page) !important;
   max-width: none !important;
   margin: 0 auto !important;
   padding: 0 !important;
@@ -43,18 +38,18 @@ html body.subscription-page :is(.shop-hero, .bredband-hero) h1 {
 html body.subscription-page :is(.shop-hero-lead, .bredband-hero-copy > p) {
   max-width: 720px !important;
   margin: 24px 0 0 !important;
-  color: var(--dui-muted) !important;
+  color: var(--color-muted-text) !important;
   font-size: 17px !important;
   line-height: 1.5 !important;
 }
 
 html body.subscription-page :is(.result-section, .bredband-results-section) {
-  padding: var(--subscription-section-top) 0 var(--dui-section-y) !important;
-  background: var(--dui-surface) !important;
+  padding: var(--subscription-section-top) 0 var(--space-section-block) !important;
+  background: var(--color-white) !important;
 }
 
 html body.subscription-page :is(.result-shell, .bredband-results-shell) {
-  width: var(--dui-shell) !important;
+  width: var(--width-page) !important;
   max-width: 1480px !important;
   margin-inline: auto !important;
 }
@@ -101,7 +96,7 @@ html body.subscription-page .bredband-filter-group {
 }
 
 html body.subscription-page :is(.bredband-filter-group label, .plan-toolbar-label) {
-  color: rgba(13, 23, 38, .62) !important;
+  color: rgba(var(--color-ink-rgb), .62) !important;
   font-size: 11px !important;
   font-weight: 800 !important;
   text-transform: uppercase;
@@ -113,42 +108,22 @@ html body.subscription-page .bredband-filter-group select {
   border: 0 !important;
   border-radius: 12px !important;
   background-color: rgba(246, 244, 240, .92) !important;
-  color: var(--dui-text) !important;
+  color: var(--color-ui-text) !important;
   box-shadow: none !important;
   font-weight: 700;
 }
 
 html body.subscription-page .bredband-filter-group select:focus {
-  box-shadow: 0 0 0 4px rgba(201, 111, 36, .14) !important;
+  box-shadow: 0 0 0 4px rgba(var(--color-accent-rgb), .14) !important;
 }
 
 html body.subscription-page .range-filter {
-  --range-accent: var(--subscription-accent);
+  --range-accent: var(--accent);
   min-height: 112px;
 }
 
 html body.subscription-page .operator-filter {
   gap: 8px !important;
-}
-
-html body.subscription-page .operator-filter-button {
-  min-height: 42px;
-  padding-inline: 18px;
-  border: 0 !important;
-  border-radius: var(--subscription-control-radius) !important;
-  background: rgba(246, 244, 240, .92) !important;
-  color: var(--dui-text) !important;
-  box-shadow: none !important;
-}
-
-html body.subscription-page .operator-filter-button:hover {
-  background: rgba(15, 23, 40, .11) !important;
-  transform: translateY(-1px);
-}
-
-html body.subscription-page .operator-filter-button.is-active {
-  background: var(--subscription-accent) !important;
-  color: #fff !important;
 }
 
 html body.subscription-page .offers-inner {
@@ -158,7 +133,7 @@ html body.subscription-page .offers-inner {
 html body.subscription-page :is(.offers-container, .bredband-offers-grid) {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  gap: var(--subscription-gap) !important;
+  gap: var(--space-card-gap) !important;
   padding: 0 !important;
 }
 
@@ -167,8 +142,8 @@ html body.subscription-page :is(.offer-card, .bredband-offer-card) {
   max-width: none;
   min-height: 420px;
   border: 0 !important;
-  border-radius: var(--subscription-card-radius) !important;
-  background: var(--dui-surface) !important;
+  border-radius: var(--radius-card) !important;
+  background: var(--color-white) !important;
   box-shadow: var(--subscription-card-shadow) !important;
 }
 
@@ -182,13 +157,13 @@ html body.subscription-page .offer-compare-button:not(.offer-compare-button--ico
   min-height: 46px !important;
   font-size: 14px !important;
   font-weight: 700 !important;
-  border: 1px solid var(--dui-line-strong) !important;
-  background: var(--dui-surface) !important;
-  color: var(--dui-text) !important;
+  border: 1px solid var(--color-border-emphasis) !important;
+  background: var(--color-white) !important;
+  color: var(--color-ui-text) !important;
 }
 
 html body.subscription-page .offer-compare-button.is-selected {
-  box-shadow: inset 0 0 0 2px var(--subscription-accent) !important;
+  box-shadow: inset 0 0 0 2px var(--accent) !important;
 }
 
 html body.subscription-page .offer-card-meta {
@@ -211,9 +186,9 @@ html body.subscription-page .offer-card-meta li {
 html body.subscription-page :is(.offer-card-action, .bredband-choose-btn) {
   min-height: 46px;
   padding: 0 20px;
-  border-radius: var(--subscription-control-radius) !important;
-  background: var(--subscription-accent) !important;
-  color: #fff !important;
+  border-radius: var(--radius-control) !important;
+  background: var(--accent) !important;
+  color: var(--color-white) !important;
   box-shadow: none !important;
   font-size: 14px;
   font-weight: 700;
@@ -221,40 +196,40 @@ html body.subscription-page :is(.offer-card-action, .bredband-choose-btn) {
 }
 
 html body.subscription-page :is(.offer-compare-button, .range-all-button, .offer-question-actions button, .family-status-options button, .family-calc-options button) {
-  border-radius: var(--subscription-control-radius) !important;
+  border-radius: var(--radius-control) !important;
 }
 
 html body.subscription-page :is(.offer-card-expanded-panel, .reward-panel) {
-  border: 1px solid var(--dui-line) !important;
-  border-radius: var(--subscription-card-radius) !important;
-  background: var(--dui-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-card) !important;
+  background: var(--color-white) !important;
   box-shadow: var(--subscription-card-shadow) !important;
 }
 
 html body.subscription-page :is(.offer-card-questions, .reward-summary-bar) {
   padding: 24px;
-  border-color: var(--dui-line) !important;
-  background: var(--dui-surface-soft) !important;
-  color: var(--dui-text) !important;
+  border-color: var(--color-border) !important;
+  background: var(--color-paper) !important;
+  color: var(--color-ui-text) !important;
 }
 
 html body.subscription-page :is(.offer-card-questions h4, .offer-answer-list dd, .offer-binding-date label, .reward-summary-bar strong) {
-  color: var(--dui-text) !important;
+  color: var(--color-ui-text) !important;
 }
 
 html body.subscription-page :is(.offer-answer-list dt, .reward-summary-bar span) {
-  color: var(--dui-muted) !important;
+  color: var(--color-muted-text) !important;
 }
 
 html body.subscription-page :is(.offer-question-actions button, .family-status-options button) {
   min-height: 46px;
-  border: 1px solid var(--dui-line-strong);
-  background: var(--dui-surface);
-  color: var(--dui-text);
+  border: 1px solid var(--color-border-emphasis);
+  background: var(--color-white);
+  color: var(--color-ui-text);
 }
 
 html body.subscription-page .offer-binding-date input {
-  color: var(--dui-text);
+  color: var(--color-ui-text);
   color-scheme: light;
 }
 
@@ -289,12 +264,12 @@ html body.subscription-page .reward-summary-bar strong span {
 html body.subscription-page .reward-progress {
   height: 12px;
   border-radius: 999px;
-  background: var(--dui-line);
+  background: var(--color-border);
 }
 
 html body.subscription-page .reward-progress-fill {
   border-radius: inherit;
-  background: var(--subscription-accent) !important;
+  background: var(--accent) !important;
 }
 
 html body.subscription-page .reward-grid-native {
@@ -304,9 +279,9 @@ html body.subscription-page .reward-grid-native {
 
 html body.subscription-page .reward-choice {
   padding: 16px;
-  border: 1px solid var(--dui-line) !important;
-  border-radius: var(--subscription-control-radius) !important;
-  background: var(--dui-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-control) !important;
+  background: var(--color-white) !important;
   box-shadow: none !important;
 }
 
@@ -317,9 +292,9 @@ html body.subscription-page .reward-choice strong {
 html body.subscription-page .reward-choice input {
   width: 100%;
   padding: 0 12px !important;
-  border: 1px solid var(--dui-line-strong) !important;
-  border-radius: var(--subscription-control-radius) !important;
-  background: var(--dui-surface-soft) !important;
+  border: 1px solid var(--color-border-emphasis) !important;
+  border-radius: var(--radius-control) !important;
+  background: var(--color-paper) !important;
 }
 
 html body.subscription-page .compare-tray {
@@ -330,25 +305,25 @@ html body.subscription-page .compare-tray {
   transform: none !important;
   margin-inline: auto;
   padding: 14px;
-  border: 1px solid var(--dui-line) !important;
+  border: 1px solid var(--color-border) !important;
   border-radius: var(--subscription-filter-radius) !important;
-  background: var(--dui-surface-soft) !important;
+  background: var(--color-paper) !important;
   box-shadow: var(--subscription-card-shadow) !important;
   animation: none;
 }
 
 html body.subscription-page :is(.compare-tray-head, .compare-tray-head strong, .compare-modal-head h2) {
-  color: var(--dui-text) !important;
+  color: var(--color-ui-text) !important;
 }
 
 html body.subscription-page .compare-tray-count {
-  color: var(--dui-muted);
+  color: var(--color-muted-text);
 }
 
 html body.subscription-page .compare-tray-item {
-  border: 1px solid var(--dui-line) !important;
-  border-radius: var(--subscription-control-radius) !important;
-  background: var(--dui-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-control) !important;
+  background: var(--color-white) !important;
 }
 
 html body.subscription-page .compare-modal-backdrop {
@@ -357,17 +332,17 @@ html body.subscription-page .compare-modal-backdrop {
 }
 
 html body.subscription-page .compare-modal-panel {
-  border: 1px solid var(--dui-line) !important;
-  border-radius: var(--subscription-card-radius) !important;
-  background: var(--dui-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-card) !important;
+  background: var(--color-white) !important;
   box-shadow: var(--subscription-card-shadow) !important;
   animation: none;
 }
 
 html body.subscription-page .compare-modal-head {
   padding: 20px 22px;
-  border-color: var(--dui-line) !important;
-  background: var(--dui-surface-soft) !important;
+  border-color: var(--color-border) !important;
+  background: var(--color-paper) !important;
 }
 
 html body.subscription-page .compare-modal-head h2 {
@@ -379,12 +354,12 @@ html body.subscription-page .compare-modal-body {
 }
 
 html body.subscription-page :is(.compare-table th, .compare-table td, .compare-table-wrap) {
-  border-color: var(--dui-line) !important;
+  border-color: var(--color-border) !important;
 }
 
 html body.subscription-page :is(.compare-table thead th, .compare-table tbody th) {
-  background: var(--dui-surface-soft) !important;
-  color: var(--dui-text) !important;
+  background: var(--color-paper) !important;
+  color: var(--color-ui-text) !important;
 }
 
 @media (max-width: 1160px) {
@@ -426,10 +401,5 @@ html body.subscription-page :is(.compare-table thead th, .compare-table tbody th
   html body.subscription-page .operator-filter {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  html body.subscription-page .operator-filter-button {
-    width: 100%;
-    padding-inline: 12px;
   }
 }

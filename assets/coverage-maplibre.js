@@ -30,14 +30,10 @@
     telenor: 'Telenor',
     tre: 'Tre',
   };
-  const coverageQualityColors = app.querySelector('.coverage-toolbar') ? {
-    excellent: '#ef6b16',
-    good: '#ff9b45',
-    basic: '#ffd39a',
-  } : {
-    excellent: '#57597f',
-    good: '#4f9d9e',
-    basic: '#f3b04a',
+  const coverageQualityColors = {
+    excellent: '#68659e',
+    good: '#67a3a0',
+    basic: '#ffc12b',
   };
   const coverageFillColor = [
     'match',

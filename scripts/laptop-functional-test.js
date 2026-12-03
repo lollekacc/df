@@ -1,0 +1,67 @@
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const { pathToFileURL } = require('node:url');
+const url = process.env.LAPTOP_BASE_URL ? `${process.env.LAPTOP_BASE_URL}/laptops.html` : pathToFileURL(path.resolve(__dirname, '../laptops.html')).href;
+const output = path.join(os.tmpdir(), 'dealett-laptop-qa');
+fs.mkdirSync(output, { recursive: true });
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN, headless: true });
+  try {
+    for (const width of [1440, 390]) {
+      const page = await browser.newPage({ viewport: { width, height: 1000 }, reducedMotion: 'reduce' });
+      const aiRequests = [], errors = [];
+      await page.route(/\/api\/(?:laptops|chat|translate|voice)|api\.openai\.com/, route => route.abort());
+      page.on('request', request => { if (/\/api\/(?:laptops|chat|translate|voice)|api\.openai\.com/.test(request.url())) aiRequests.push(request.url()); });
+      page.on('pageerror', error => errors.push(error.message));
+      await page.goto(url);
+      await page.waitForSelector('.lp-card');
+      assert.equal(await page.locator('.lp-card').count(), 6);
+      assert.equal(await page.locator('.lp-actions').count(), 0);
+      assert.match(await page.locator('#lp-conversation').innerText(), /Vad ska du främst/);
+      assert.equal(await page.locator('#lp-choices button').count(), 5);
+      await page.locator('.lp-hero-art img').evaluate(image => image.decode());
+      assert.equal(await page.locator('.lp-hero-art img').evaluate(image => image.naturalWidth > 0), true);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      await page.screenshot({ path: path.join(output, `advisor-${width}.png`) });
+      await page.getByRole('button', { name: 'Studier', exact: true }).click();
+      assert.match(await page.locator('#lp-step').innerText(), /2 av 3/);
+      await page.getByRole('button', { name: '8 000 kr', exact: true }).click();
+      assert.match(await page.locator('#lp-step').innerText(), /3 av 3/);
+      await page.getByRole('button', { name: 'Lätt att bära', exact: true }).click();
+      assert.equal(await page.locator('.lp-match').count(), 2);
+      assert.match(await page.locator('#lp-matches').innerText(), /Study 14/);
+      assert.match(await page.locator('#lp-matches').innerText(), /Everyday 14/);
+      assert.equal(await page.locator('#lp-comparison').isVisible(), true);
+      await page.locator('#lp-question').fill('Hur mycket RAM har Study 14?');
+      await page.locator('#lp-ask').click();
+      assert.match(await page.locator('#lp-conversation').innerText(), /16 GB RAM/);
+      await page.locator('#lp-reset').click();
+      assert.equal(await page.locator('#lp-matches').isVisible(), false);
+      assert.equal(await page.locator('#lp-comparison').isVisible(), false);
+      await page.locator('#lp-question').fill('Jag vill spela med max 1000 kr och lägsta pris');
+      await page.locator('#lp-ask').click();
+      assert.match(await page.locator('#lp-conversation').innerText(), /Ingen demodator/);
+      await page.getByRole('button', { name: '18 000 kr', exact: true }).click();
+      assert.match(await page.locator('#lp-matches').innerText(), /Gaming 16/);
+      await page.locator('#lp-reset').click();
+      await page.locator('#lp-question').fill('Studier under 6000 kr och låg vikt');
+      await page.locator('#lp-ask').click();
+      assert.equal(await page.locator('.lp-match').count(), 1);
+      await page.locator('[data-detail="study-14"]').click();
+      assert.match(await page.locator('#lp-detail').innerText(), /16 GB RAM/);
+      await page.locator('.lp-dialog-close').click();
+      await page.locator('#lp-products [data-explain="study-14"]').click();
+      assert.match(await page.locator('#lp-conversation').innerText(), /Study 14/);
+      await page.locator('#lp-use').selectOption('spel');
+      assert.equal(await page.locator('.lp-card').count(), 1);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      assert.deepEqual(aiRequests, []);
+      assert.deepEqual(errors, []);
+      console.log(`PASS ${width}px: initial question, three-step flow, matches, budgets, reset, explanations, filters, robot, zero AI/catalogue requests`);
+      await page.close();
+    }
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exit(1); });

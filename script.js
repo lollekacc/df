@@ -1244,7 +1244,7 @@
         template.innerHTML = html.trim();
         target.replaceWith(template.content.cloneNode(true));
       } catch {
-        target.hidden = true;
+        if (!target.children.length) target.hidden = true;
       }
     }));
   };
@@ -1259,7 +1259,9 @@
     links.forEach((link) => {
       const destination = new URL(link.href, window.location.href).pathname;
       const isBusinessLink = /(?:^|\/)foretag\.html$/i.test(destination);
-      const isActive = isBusinessPage === isBusinessLink;
+      const isLaptopPage = /(?:^|\/)laptops\.html$/i.test(window.location.pathname);
+      const isLaptopLink = /(?:^|\/)laptops\.html$/i.test(destination);
+      const isActive = isLaptopPage ? isLaptopLink : !isLaptopLink && isBusinessPage === isBusinessLink;
 
       link.classList.toggle('audience-switch__link--active', isActive);
       if (isActive) {
@@ -1412,7 +1414,7 @@
   };
 
   const initDealettChat = () => {
-    if (document.querySelector('#dealettChat')) return;
+    if (document.body.classList.contains('laptop-page') || document.querySelector('#dealettChat')) return;
 
     if (!document.querySelector('link[data-dealett-chat-launcher]')) {
       const launcherStyles = document.createElement('link');
@@ -4216,181 +4218,6 @@
     document.addEventListener('dealett:language-changed', syncLanguage);
   };
 
-  const initHomePremiumMotion = () => {
-    const homeIntro = document.querySelector('.home-intro');
-    const hero = document.querySelector('.hero');
-
-    if (!homeIntro || !hero || document.body.classList.contains('home-page')) return;
-
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const revealSelectors = [
-      '.home-marquee__group',
-      '.home-intro__head',
-      '.home-service-card',
-      '.home-how__copy',
-      '.home-how__steps li',
-      '.gift-card-image',
-      '.gift-card-copy',
-      '.gift-logo',
-      '.newsletter-panel',
-      '.coverage-maplibre-copy',
-      '.coverage-maplibre-search',
-      '.coverage-maplibre-operators',
-      '.coverage-maplibre-note'
-    ];
-    const revealTargets = Array.from(document.querySelectorAll(revealSelectors.join(',')));
-
-    document.documentElement.classList.add('home-motion-ready');
-    revealTargets.forEach((target, index) => {
-      target.classList.add('home-reveal');
-      target.style.setProperty('--reveal-delay', `${(index % 4) * 38}ms`);
-    });
-
-    if (reducedMotion || !('IntersectionObserver' in window)) {
-      revealTargets.forEach(target => target.classList.add('is-visible'));
-      return;
-    }
-
-    const revealObserver = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('is-visible');
-        revealObserver.unobserve(entry.target);
-      });
-    }, {
-      rootMargin: '0px 0px -9% 0px',
-      threshold: 0.12
-    });
-
-    revealTargets.forEach(target => revealObserver.observe(target));
-
-    const parallaxSections = [
-      document.querySelector('.home-intro'),
-      document.querySelector('.home-how'),
-      document.querySelector('.gift-card-section'),
-      document.querySelector('.newsletter-section')
-    ].filter(Boolean);
-    let motionFrame = 0;
-
-    const updateScrollEffects = () => {
-      const viewportCenter = window.innerHeight / 2;
-      const heroShift = Math.min(Math.max(window.scrollY * 0.075, 0), 72);
-      hero.style.setProperty('--home-hero-shift', `${heroShift.toFixed(1)}px`);
-
-      parallaxSections.forEach(section => {
-        const rect = section.getBoundingClientRect();
-        const sectionCenter = rect.top + (rect.height / 2);
-        const shift = Math.min(Math.max((viewportCenter - sectionCenter) * 0.065, -64), 64);
-        section.style.setProperty('--home-parallax-y', `${shift.toFixed(1)}px`);
-      });
-
-      motionFrame = 0;
-    };
-
-    const requestMotionUpdate = () => {
-      if (motionFrame) return;
-      motionFrame = window.requestAnimationFrame(updateScrollEffects);
-    };
-
-    window.addEventListener('scroll', requestMotionUpdate, { passive: true });
-    window.addEventListener('resize', requestMotionUpdate);
-    updateScrollEffects();
-
-    hero.addEventListener('pointermove', event => {
-      const bounds = hero.getBoundingClientRect();
-      const pointerX = ((event.clientX - bounds.left) / bounds.width) * 100;
-      const pointerY = ((event.clientY - bounds.top) / bounds.height) * 100;
-      hero.style.setProperty('--home-pointer-x', `${pointerX.toFixed(1)}%`);
-      hero.style.setProperty('--home-pointer-y', `${pointerY.toFixed(1)}%`);
-    });
-
-    hero.addEventListener('pointerleave', () => {
-      hero.style.removeProperty('--home-pointer-x');
-      hero.style.removeProperty('--home-pointer-y');
-    });
-  };
-
-  const initMobilePlansPremiumMotion = () => {
-    const page = document.querySelector('.mobile-plans-page');
-    const hero = page?.querySelector('.shop-hero');
-
-    if (!page || !hero) return;
-
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const revealTargets = Array.from(page.querySelectorAll([
-      '.shop-list-head',
-      '.offers-strip-top',
-      '.offer-card'
-    ].join(',')));
-
-    document.documentElement.classList.add('mobile-plans-motion-ready');
-    revealTargets.forEach((target, index) => {
-      target.classList.add('mobile-plans-reveal');
-      target.style.setProperty('--mobile-reveal-delay', `${(index % 4) * 38}ms`);
-    });
-
-    if (reducedMotion || !('IntersectionObserver' in window)) {
-      revealTargets.forEach(target => target.classList.add('is-visible'));
-      return;
-    }
-
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target);
-      });
-    }, {
-      rootMargin: '0px 0px -8% 0px',
-      threshold: 0.1
-    });
-
-    revealTargets.forEach(target => observer.observe(target));
-
-    const parallaxSections = [
-      page.querySelector('#offersSection'),
-      page.querySelector('#rewardSection')
-    ].filter(Boolean);
-    let motionFrame = 0;
-
-    const updateMotion = () => {
-      const viewportCenter = window.innerHeight / 2;
-      const heroShift = Math.min(Math.max(window.scrollY * 0.07, 0), 68);
-      hero.style.setProperty('--mobile-hero-shift', `${heroShift.toFixed(1)}px`);
-
-      parallaxSections.forEach(section => {
-        const bounds = section.getBoundingClientRect();
-        const sectionCenter = bounds.top + (bounds.height / 2);
-        const shift = Math.min(Math.max((viewportCenter - sectionCenter) * 0.06, -62), 62);
-        section.style.setProperty('--mobile-parallax-y', `${shift.toFixed(1)}px`);
-      });
-
-      motionFrame = 0;
-    };
-
-    const requestMotionUpdate = () => {
-      if (motionFrame) return;
-      motionFrame = window.requestAnimationFrame(updateMotion);
-    };
-
-    window.addEventListener('scroll', requestMotionUpdate, { passive: true });
-    window.addEventListener('resize', requestMotionUpdate);
-    updateMotion();
-
-    hero.addEventListener('pointermove', event => {
-      const bounds = hero.getBoundingClientRect();
-      const pointerX = ((event.clientX - bounds.left) / bounds.width) * 100;
-      const pointerY = ((event.clientY - bounds.top) / bounds.height) * 100;
-      hero.style.setProperty('--mobile-pointer-x', `${pointerX.toFixed(1)}%`);
-      hero.style.setProperty('--mobile-pointer-y', `${pointerY.toFixed(1)}%`);
-    });
-
-    hero.addEventListener('pointerleave', () => {
-      hero.style.removeProperty('--mobile-pointer-x');
-      hero.style.removeProperty('--mobile-pointer-y');
-    });
-  };
-
   const initGlobalBehaviors = () => {
     updateCartCount();
     initAudienceSwitch();
@@ -4398,140 +4225,6 @@
     initCoveragePreview();
     initDealettChat();
     initTranslations();
-  };
-
-  const initLuxuryScroll = () => {
-    if (document.body.matches('.home-page, .plans-studio-page, .jamfor-page, .surf-page, .about-page')) return;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const finePointer = window.matchMedia('(any-hover: hover) and (any-pointer: fine)');
-    const main = document.querySelector('body > main');
-    if (!main) return;
-
-    const initialPageHeight = document.documentElement.scrollHeight;
-    document.documentElement.style.setProperty('--dealett-smooth-height', `${initialPageHeight}px`);
-    document.documentElement.style.scrollBehavior = 'auto';
-    document.body.style.scrollBehavior = 'auto';
-    document.body.classList.add('dealett-smooth-scroll');
-
-    const wrapper = document.createElement('div');
-    const content = document.createElement('div');
-    wrapper.className = 'dealett-smooth-wrapper';
-    content.className = 'dealett-smooth-content';
-    wrapper.setAttribute('aria-hidden', 'true');
-    main.before(wrapper);
-    wrapper.append(content);
-    content.append(main);
-
-    const footer = document.querySelector('body > .footer');
-    if (footer) content.append(footer);
-
-    const header = document.querySelector('body > .site-header');
-    const syncHeaderPlacement = () => {
-      if (!header) return;
-      const shouldStayFixed = window.getComputedStyle(header).position === 'fixed';
-      if (shouldStayFixed && content.contains(header)) wrapper.before(header);
-      if (!shouldStayFixed && !content.contains(header)) content.prepend(header);
-    };
-
-    syncHeaderPlacement();
-
-    wrapper.removeAttribute('aria-hidden');
-
-    let renderedY = window.scrollY;
-    let targetY = renderedY;
-    let lastFrameTime = 0;
-    let lastInputTime = 0;
-    let animationFrame = 0;
-    let resizeFrame = 0;
-    let lastTransform = '';
-
-    const getDuration = () => {
-      if (reducedMotion.matches) return 0;
-      return finePointer.matches ? 1500 : 100;
-    };
-
-    const render = (position) => {
-      renderedY = position;
-      const pixelRatio = window.devicePixelRatio || 1;
-      const alignedPosition = Math.round(position * pixelRatio) / pixelRatio;
-      const transform = `translate3d(0, ${-alignedPosition}px, 0)`;
-      if (transform !== lastTransform) {
-        content.style.transform = transform;
-        lastTransform = transform;
-      }
-    };
-
-    const animateScroll = (time) => {
-      const duration = getDuration();
-      if (!duration || time - lastInputTime >= duration) {
-        render(targetY);
-        animationFrame = 0;
-        return;
-      }
-
-      const elapsed = Math.max(0, time - lastFrameTime);
-      const decay = Math.exp((-10 * Math.LN2 * elapsed) / duration);
-      lastFrameTime = time;
-      render(targetY + ((renderedY - targetY) * decay));
-
-      if (Math.abs(targetY - renderedY) > 0.01) {
-        animationFrame = window.requestAnimationFrame(animateScroll);
-      } else {
-        render(targetY);
-        animationFrame = 0;
-      }
-    };
-
-    const moveToNativeScroll = () => {
-      targetY = window.scrollY;
-      lastInputTime = window.performance.now();
-
-      if (!getDuration()) {
-        if (animationFrame) window.cancelAnimationFrame(animationFrame);
-        animationFrame = 0;
-        render(targetY);
-        return;
-      }
-
-      if (!animationFrame) {
-        lastFrameTime = lastInputTime;
-        animationFrame = window.requestAnimationFrame(animateScroll);
-      }
-    };
-
-    const updatePageHeight = () => {
-      resizeFrame = 0;
-      syncHeaderPlacement();
-      const contentHeight = content.scrollHeight;
-      const maxScroll = Math.max(0, contentHeight - window.innerHeight);
-      document.documentElement.style.setProperty(
-        '--dealett-smooth-height',
-        `${Math.ceil(contentHeight)}px`
-      );
-      targetY = Math.min(targetY, maxScroll);
-      renderedY = Math.min(renderedY, targetY);
-      render(renderedY);
-    };
-
-    const requestHeightUpdate = () => {
-      if (resizeFrame) return;
-      resizeFrame = window.requestAnimationFrame(updatePageHeight);
-    };
-
-    render(renderedY);
-    updatePageHeight();
-    window.addEventListener('scroll', moveToNativeScroll, { passive: true });
-    window.addEventListener('resize', requestHeightUpdate);
-    window.addEventListener('load', requestHeightUpdate, { once: true });
-    reducedMotion.addEventListener('change', moveToNativeScroll);
-    finePointer.addEventListener('change', moveToNativeScroll);
-
-    if ('ResizeObserver' in window) {
-      const resizeObserver = new ResizeObserver(requestHeightUpdate);
-      resizeObserver.observe(content);
-    }
-
-    document.fonts?.ready.then(requestHeightUpdate);
   };
 
   window.addEventListener('storage', (event) => {
@@ -4542,10 +4235,7 @@
 
   window.addEventListener('dealett:cart-updated', updateCartCount);
 
-  initHomePremiumMotion();
-  initMobilePlansPremiumMotion();
   window.DEALETT_includesReady = includePartials().finally(() => {
     initGlobalBehaviors();
-    initLuxuryScroll();
   });
 })();

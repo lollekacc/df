@@ -1,6 +1,10 @@
 (() => {
   'use strict';
 
+  const motionStyle = getComputedStyle(document.documentElement);
+  const revealDuration = parseFloat(motionStyle.getPropertyValue('--duration-reveal')) || 700;
+  const revealEasing = motionStyle.getPropertyValue('--ease-standard').trim() || 'ease-out';
+
   const page = document.querySelector('.home-page');
   const video = document.getElementById('home-film');
   if (!page || !video) return;
@@ -20,6 +24,7 @@
   let inView = false;
   let requestedTime = null;
   let loaded = false;
+  let scrubbing = false;
 
   const motionControl = document.createElement('button');
   motionControl.type = 'button';
@@ -36,8 +41,10 @@
     toggle.querySelector('[data-film-icon]').textContent = running ? 'Ⅱ' : '▶';
     toggle.querySelector('[data-film-label]').textContent = running ? 'Pausa' : 'Spela';
     toggle.setAttribute('aria-label', running ? 'Pausa introduktionen' : 'Spela introduktionen');
-    seek.max = duration;
-    seek.value = video.currentTime;
+    if (!scrubbing) {
+      seek.max = duration;
+      seek.value = requestedTime ?? video.currentTime;
+    }
     seek.setAttribute('aria-valuetext', `${Math.floor(video.currentTime)} av ${Math.round(duration)} sekunder`);
     document.querySelector('[data-film-clock]').textContent = `${time(video.currentTime)} / ${time(duration)}`;
     const active = chapters.reduce((index, chapter, i) => video.currentTime >= Number(chapter.dataset.filmTime) ? i : index, 0);
@@ -102,12 +109,45 @@
     if (mediaFailed) return;
     requestedTime = value;
     loadMedia();
-    if (video.readyState >= 1) {
-      video.currentTime = Math.min(value, Number.isFinite(video.duration) ? video.duration : 18);
+    video.preload = 'auto';
+    applyRequestedTime();
+  }
+  function applyRequestedTime() {
+    if (requestedTime !== null && video.readyState >= 1 && !video.seeking) {
+      const target = Math.max(0, Math.min(requestedTime, Number.isFinite(video.duration) ? video.duration : 18));
+      if (Math.abs(video.currentTime - target) > .001) video.currentTime = target;
       requestedTime = null;
       updatePlayer();
     }
   }
+  function seekFromPointer(event) {
+    const bounds = seek.getBoundingClientRect();
+    const fraction = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
+    seek.value = fraction * Number(seek.max);
+    setTime(Number(seek.value));
+  }
+  seek.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    event.preventDefault();
+    seek.focus({ preventScroll: true });
+    scrubbing = true;
+    seek.setPointerCapture(event.pointerId);
+    seekFromPointer(event);
+  });
+  seek.addEventListener('pointermove', event => {
+    if (scrubbing && seek.hasPointerCapture(event.pointerId)) seekFromPointer(event);
+  });
+  seek.addEventListener('pointerup', event => {
+    if (!scrubbing || !seek.hasPointerCapture(event.pointerId)) return;
+    seekFromPointer(event);
+    seek.releasePointerCapture(event.pointerId);
+  });
+  function finishScrubbing() {
+    scrubbing = false;
+    updatePlayer();
+  }
+  seek.addEventListener('lostpointercapture', finishScrubbing);
+  seek.addEventListener('pointercancel', finishScrubbing);
   seek.addEventListener('input', () => setTime(Number(seek.value)));
   chapters.forEach(chapter => chapter.addEventListener('click', () => setTime(Number(chapter.dataset.filmTime) + .9)));
   document.querySelector('[data-film-restart]').addEventListener('click', () => {
@@ -122,6 +162,7 @@
     if (requestedTime !== null) setTime(requestedTime);
     updatePlayer();
   });
+  video.addEventListener('seeked', applyRequestedTime);
   ['timeupdate', 'play', 'pause', 'seeked', 'ended'].forEach(event => video.addEventListener(event, updatePlayer));
   video.addEventListener('error', () => {
     mediaFailed = true;
@@ -136,7 +177,7 @@
     const animation = element.animate([
       { opacity: .15, transform: 'translateY(22px)' },
       { opacity: 1, transform: 'translateY(0)' }
-    ], { duration: 700, delay, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+    ], { duration: revealDuration, delay, easing: revealEasing, fill: 'backwards' });
     animations.add(animation);
     animation.finished.then(() => animations.delete(animation), () => animations.delete(animation));
   }

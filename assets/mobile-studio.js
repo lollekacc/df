@@ -1,6 +1,10 @@
 (() => {
   'use strict';
 
+  const motionStyle = getComputedStyle(document.documentElement);
+  const revealDuration = parseFloat(motionStyle.getPropertyValue('--duration-reveal')) || 700;
+  const revealEasing = motionStyle.getPropertyValue('--ease-standard').trim() || 'ease-out';
+
   const page = document.querySelector('.plans-studio-page');
   const art = document.querySelector('.mobile-art');
   const control = document.querySelector('[data-mobile-motion]');
@@ -32,7 +36,7 @@
     const animation = element.animate([
       { opacity: .2, transform: 'translateY(18px)' },
       { opacity: 1, transform: 'translateY(0)' }
-    ], { duration: 600, delay, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+    ], { duration: revealDuration, delay, easing: revealEasing, fill: 'backwards' });
     animations.add(animation);
     animation.finished.then(() => animations.delete(animation), () => animations.delete(animation));
   }
