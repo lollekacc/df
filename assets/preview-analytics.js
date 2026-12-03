@@ -81,8 +81,13 @@
         disable_session_recording: !consent.replay || Boolean(location.search || location.hash),
         session_recording: {
           maskAllInputs: true,
-          maskTextSelector: '*',
-          blockSelector: 'form, iframe, canvas, [contenteditable], [class*="chat"], [id*="chat"], [class*="hero-ai"], [id*="coverage"], [data-private]',
+          maskInputFn: (text, element) => {
+            if (!element?.closest('[data-private], .ph-no-capture') &&
+                element?.matches('#home-ai-question, .dealett-chat-input')) return text;
+            return '*'.repeat(text.length);
+          },
+          maskTextSelector: '[data-private], .ph-mask',
+          blockSelector: 'iframe, canvas, [contenteditable], [data-private], .ph-no-capture',
           recordHeaders: false,
           recordBody: false,
           collectFonts: false,
@@ -141,13 +146,13 @@
       '<div class="preview-consent-content"><div class="preview-consent-intro">' +
       '<p>Den här previewsidan används för teamtestning. Besöksstatistik och sessionsinspelning startar automatiskt utifrån teamets tidigare samtycke. Vi använder PostHog i EU för att förstå hur sidan används.</p>' +
       '<p>Besöksstatistik visar sidbesök, klick och hur långt du scrollar. Din IP-adress sparas tillsammans med statistiken och ett slumpmässigt besöks-id lagras i din webbläsare.</p>' +
-      '<p>Du kan också godkänna sessionsinspelning, så att vi kan se hur du navigerar på sidan. Text och inmatningar maskeras och känsliga delar undantas.</p>' +
+      '<p>Du kan också godkänna sessionsinspelning, så att vi kan se hur du navigerar på sidan. Sidans publika innehåll och AI-konversationer, inklusive det du skriver i chatten, visas i inspelningen. Övriga inmatningar maskeras och känsliga delar undantas.</p>' +
       '<p>Välj <strong>Okej</strong> för att godkänna statistik och inspelning, eller öppna <strong>Inställningar</strong> för att välja var för sig eller neka alla. Du kan använda sidan även om du avvisar allt.</p>' +
       '<p>Ditt val sparas i 180 dagar. Du kan när som helst ändra eller återkalla det via <strong>Integritetsval</strong>.</p></div>' +
       '<div class="preview-consent-details" hidden><p>Välj vad du vill tillåta. Valfria funktioner startar först när du godkänner dem.</p>' +
       '<div class="preview-consent-category"><details><summary>Nödvändig lagring <span>Alltid aktiv</span></summary><p>Sparar dina integritetsval så att vi kommer ihåg dem. Detta aktiverar inte besöksstatistik eller inspelning.</p></details></div>' +
       '<div class="preview-consent-category"><label><span>Besöksstatistik</span><input type="checkbox" name="analytics" role="switch"></label><details><summary>Visa information</summary><p>PostHog i EU samlar sidbesök, utvalda klick, scrollning och IP-adress. Ett slumpmässigt besöks-id lagras i din webbläsare.</p></details></div>' +
-      '<div class="preview-consent-category"><label><span>Sessionsinspelning</span><input type="checkbox" name="replay" role="switch"></label><details><summary>Visa information</summary><p>Visar hur du navigerar på sidan. Text och inmatningar maskeras. Kräver besöksstatistik; den slås på om du väljer inspelning.</p></details></div>' +
+      '<div class="preview-consent-category"><label><span>Sessionsinspelning</span><input type="checkbox" name="replay" role="switch"></label><details><summary>Visa information</summary><p>Visar hur du navigerar på sidan. Publikt innehåll och AI-konversationer visas; övriga inmatningar maskeras. Kräver besöksstatistik; den slås på om du väljer inspelning.</p></details></div>' +
       '<p>Valet sparas i 180 dagar. Du kan ändra det när som helst via Integritetsval.</p></div>' +
       '<a href="/integritetspolicy.html#preview-analytics">Läs vår integritetspolicy</a></div>' +
       '<div class="preview-consent-actions"><button type="button" data-choice="configure">Inställningar</button>' +
