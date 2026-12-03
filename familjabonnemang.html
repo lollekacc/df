@@ -15,20 +15,21 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&amp;display=swap" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" />
+  <link rel="stylesheet" href="./assets/design-tokens.css" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="./assets/mobilabonnemang.css" />
   <link rel="stylesheet" href="./assets/5g-bredband.css" />
   <link rel="stylesheet" href="./assets/familjabonnemang.css" />
-    <link rel="stylesheet" href="styles-redesign.css" />
-    <link rel="stylesheet" href="styles-editorial.css" />
+    <link rel="stylesheet" href="layouts.css" />
   <link rel="stylesheet" href="./assets/dealett-ui.css" />
   <link rel="stylesheet" href="./assets/subscription-pages.css" />
   <link rel="stylesheet" href="./assets/surf-calculator.css" />
   <link rel="stylesheet" href="./assets/subscription-broadband.css" />
+  <link rel="stylesheet" href="./assets/mobile-studio.css?v=20261105-2" />
 </head>
 
-<body class="subscription-page abon-page family-page">
+<body class="subscription-page abon-page family-page plans-studio-page">
   <div data-include="header"></div>
 
   <main class="abon-main">
@@ -36,11 +37,23 @@
       <div class="result-shell">
         <header class="shop-hero" data-header-anchor-target>
           <div class="shop-hero-content">
-            <h1 id="plansTitle">Familjabonnemang</h1>
-            <p class="shop-hero-lead">Välj hur många abonnemang ni behöver och filtrera på operatör.</p>
+            <p class="mobile-eyebrow">Familjabonnemang / Olika liv. En bättre deal.</p>
+            <h1 id="plansTitle">Hela familjen.<br /><em>På era villkor.</em></h1>
+            <p class="shop-hero-lead">Olika vanor, olika mycket surf. Samla era abonnemang och jämför vad det kostar för hela familjen.</p>
+            <div class="mobile-hero-links"><a href="#offersStrip" class="mobile-browse">Hitta er familjedeal <span aria-hidden="true">↓</span></a><a href="index.html#dealett-filmen" class="mobile-film-link"><span aria-hidden="true">▷</span> Så fungerar Dealett</a></div>
           </div>
+          <div class="mobile-art" aria-hidden="true">
+            <span class="mobile-art__index">01 / PLATS FÖR ALLA</span>
+            <div class="mobile-art__orbit"></div>
+            <div class="mobile-art__phone"><span>Er vardag</span><div class="mobile-art__signal"><i></i><i></i><i></i><i></i></div><strong>Tillsammans.<br />På ert sätt.</strong><small>Små och stora vardagar</small><span class="mobile-art__home"></span></div>
+            <span class="mobile-art__chip mobile-art__chip--surf">Surf för alla <i>✓</i></span>
+            <span class="mobile-art__chip mobile-art__chip--choice">Era val. <span>✳</span></span>
+            <span class="mobile-art__caption">FLERA ABONNEMANG. EN TYDLIGARE BILD.</span>
+          </div>
+          <button type="button" class="mobile-motion-toggle" data-mobile-motion hidden aria-pressed="true"><span aria-hidden="true">Ⅱ</span><span data-mobile-motion-label>Rörelse på</span></button>
         </header>
-        <div id="offersStrip" class="offers-strip reveal">
+        <div id="offersStrip" class="offers-strip">
+          <div class="mobile-catalog-heading"><div><p class="mobile-eyebrow">Jämför med en tydligare bild</p><h2>Hitta er familjedeal.</h2></div><p>Välj antal abonnemang och surf.<br /> Se familjens månadskostnad tillsammans.</p></div>
           <div class="bredband-filters" aria-label="Filtrera familjeabonnemang">
             <div class="bredband-filter-group">
               <label for="operatorFilter">Operatör</label>
@@ -129,5 +142,6 @@
   <script src="script.js?v=20260825-3"></script>
   <script src="./assets/surf-calculator.js"></script>
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9571d51588fb4e20b5f2f78f0e5df2cf"}'></script>
+  <script src="./assets/mobile-studio.js?v=20261105-2"></script>
 </body>
 </html>

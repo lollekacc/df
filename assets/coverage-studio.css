@@ -1,0 +1,34 @@
+html body.jamfor-page { background: var(--color-paper) !important; }
+html body.jamfor-page .site-header { background: var(--color-header) !important; border-bottom: 1px solid var(--color-border) !important; box-shadow: none !important; }
+html body.jamfor-page .coverage-intro { position: relative; inset: auto; width: min(1240px, calc(100% - 80px)); margin: 0 auto; padding: 140px 0 45px; color: var(--color-ink); pointer-events: auto; }
+html body.jamfor-page .coverage-eyebrow { color: var(--accent); font: 600 10px/1.5 var(--font-body); letter-spacing: .14em; }
+.jamfor-page .coverage-eyebrow::before { content: ''; display: inline-block; width: 22px; height: 1px; margin-right: 10px; vertical-align: middle; background: currentColor; }
+html body.jamfor-page .coverage-intro h1 { margin: 26px 0; color: var(--color-ink) !important; font: 600 clamp(44px, 4.9vw, 72px)/1.04 var(--font-heading); letter-spacing: -.06em; }
+html body.jamfor-page .coverage-intro h1 em { position: relative; color: var(--accent); font: inherit; }
+html body.jamfor-page .coverage-intro h1 em::after { content: '' !important; position: absolute; inset: auto 0 -8px; height: 9px; width: 100%; background: none !important; border: 0; border-top: 2px solid var(--accent); border-radius: 50%; }
+html body.jamfor-page .coverage-intro p { max-width: 470px; color: var(--color-muted-text); font-size: 16px; line-height: 1.7; }
+html body.jamfor-page #coverageApp { margin: 0; padding: 0 0 70px !important; background: var(--color-paper) !important; }
+html body.jamfor-page #coverageApp .coverage-maplibre-shell { width: min(1240px, calc(100% - 80px)); height: 820px !important; min-height: 820px !important; margin: 0 auto; border: 1px solid var(--color-border) !important; border-radius: 24px !important; overflow: hidden; }
+html body.jamfor-page .coverage-maplibre-shell::after { content: none; }
+html body.jamfor-page #coverageMapLibre { inset: 0 !important; width: 100% !important; height: 100% !important; }
+html body.jamfor-page #coverageApp .coverage-toolbar { top: 24px; left: 24px; width: 350px; padding: 20px; background: var(--color-header); border: 1px solid var(--color-border); border-radius: 18px; box-shadow: 0 8px 28px rgba(var(--color-ink-rgb), 0.071); }
+html body.jamfor-page #coverageApp .coverage-toolbar .coverage-operators button { border-color: var(--color-border) !important; background: var(--color-surface) !important; }
+html body.jamfor-page #coverageApp .coverage-toolbar .coverage-operators button[aria-pressed='true'] { color: var(--color-ink) !important; background: #e4eadc !important; border-color: #85917c !important; box-shadow: inset 0 0 0 1px #85917c !important; }
+html body.jamfor-page #coverageApp .coverage-toolbar .coverage-networks button[aria-pressed='true'] { background: var(--accent) !important; border-color: var(--accent) !important; box-shadow: none !important; }
+html body.jamfor-page #coverageApp .coverage-maplibre-themes { inset: 24px 24px auto auto !important; background: var(--color-paper) !important; border: 1px solid var(--color-border); }
+html body.jamfor-page #coverageApp .coverage-maplibre-zoom { inset: 280px 24px auto auto !important; background: var(--color-paper) !important; }
+html body.jamfor-page #coverageApp .coverage-maplibre-quality-key { left: 24px; bottom: 80px; border-color: var(--color-border); background: var(--color-header); color: var(--color-ink); box-shadow: none; }
+html body.jamfor-page #coverageApp .coverage-maplibre-quality-key p { color: var(--color-ink); }
+html body.jamfor-page #coverageApp .coverage-disclaimer { left: 24px; bottom: 20px; padding: 10px 14px; max-width: 450px; border-radius: 10px; background: var(--color-header); color: var(--color-muted-text); text-shadow: none; }
+html body.jamfor-page .coverage-maplibre-canvas .maplibregl-ctrl-bottom-right { bottom: 0; }
+html body.jamfor-page .footer { background: var(--color-dark) !important; }
+@media (max-width: 760px) {
+ html body.jamfor-page .coverage-intro { width: calc(100% - 40px); padding: 110px 0 30px; }
+ html body.jamfor-page #coverageApp .coverage-maplibre-shell { width: calc(100% - 24px); height: 1040px !important; min-height: 1040px !important; border-radius: 18px !important; }
+ html body.jamfor-page #coverageApp .coverage-toolbar { top: 12px; left: 12px; right: 12px; width: auto; padding: 14px; }
+ html body.jamfor-page #coverageMapLibre { top: 340px !important; height: calc(100% - 340px) !important; }
+ html body.jamfor-page #coverageApp .coverage-maplibre-themes { inset: 354px 12px auto auto !important; }
+ html body.jamfor-page #coverageApp .coverage-maplibre-zoom { inset: 610px 12px auto auto !important; }
+ html body.jamfor-page #coverageApp .coverage-maplibre-quality-key { left: 12px; bottom: 100px; width: 170px; }
+ html body.jamfor-page #coverageApp .coverage-disclaimer { left: 12px; right: 12px; bottom: 16px; }
+}

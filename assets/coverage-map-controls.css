@@ -57,7 +57,7 @@ body:has(.home-intro) .coverage-maplibre-section .coverage-maplibre-sidebar .cov
   padding: 7px !important;
   overflow: hidden !important;
   border-radius: 12px !important;
-  background: #fff !important;
+  background: var(--color-surface) !important;
 }
 
 .coverage-maplibre-section .coverage-maplibre-sidebar .coverage-maplibre-operator img {
@@ -74,9 +74,9 @@ body:has(.home-intro) .coverage-maplibre-section .coverage-maplibre-sidebar .cov
 
 .coverage-maplibre-section .coverage-maplibre-sidebar .coverage-maplibre-operator.is-active,
 .coverage-maplibre-section .coverage-maplibre-sidebar .coverage-maplibre-operator[aria-pressed="true"] {
-  border-color: #c96f24 !important;
-  background: #fff !important;
-  box-shadow: 0 0 0 2px rgba(201, 111, 36, .18) !important;
+  border-color: var(--accent) !important;
+  background: var(--color-surface) !important;
+  box-shadow: 0 0 0 2px rgba(var(--color-accent-rgb), .18) !important;
 }
 
 .coverage-maplibre-section .coverage-maplibre-sidebar .coverage-maplibre-operator.is-active::after,
@@ -100,10 +100,10 @@ body:has(.home-intro) .coverage-maplibre-section .coverage-maplibre-sidebar .cov
   gap: 3px !important;
   padding: 3px !important;
   overflow: visible !important;
-  border: 1px solid rgba(13, 23, 38, .12) !important;
+  border: 1px solid rgba(var(--color-ink-rgb), .12) !important;
   border-radius: 15px !important;
   background: rgba(248, 247, 244, .94) !important;
-  box-shadow: 0 10px 28px rgba(13, 23, 38, .16) !important;
+  box-shadow: 0 10px 28px rgba(var(--color-ink-rgb), .16) !important;
   backdrop-filter: blur(16px) !important;
   -webkit-backdrop-filter: blur(16px) !important;
 }
@@ -119,8 +119,8 @@ body:has(.home-intro) .coverage-maplibre-section .coverage-maplibre-sidebar .cov
   border: 0 !important;
   border-radius: 11px !important;
   background: transparent !important;
-  color: #243342 !important;
-  font: 550 20px/1 var(--dui-font-body, Arial, sans-serif) !important;
+  color: var(--color-ink) !important;
+  font: 550 20px/1 var(--font-body, var(--font-body)) !important;
   box-shadow: none !important;
 }
 
@@ -129,8 +129,8 @@ body:has(.home-intro) .coverage-maplibre-section .coverage-maplibre-sidebar .cov
 }
 
 .coverage-maplibre-section .coverage-maplibre-zoom button:hover {
-  background: #eee9e2 !important;
-  color: #a95317 !important;
+  background: var(--color-sage) !important;
+  color: var(--color-action-hover) !important;
   transform: none !important;
 }
 
@@ -157,7 +157,7 @@ body:has(.home-intro) .coverage-maplibre-section .coverage-maplibre-sidebar .cov
   left: 50% !important;
   width: 7px !important;
   height: 16px !important;
-  background: linear-gradient(180deg, #c96f24 0 50%, #243342 50% 100%) !important;
+  background: linear-gradient(180deg, var(--accent) 0 50%, var(--color-ink) 50% 100%) !important;
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%) !important;
   content: "" !important;
   transform: translate(-50%, -50%) !important;
@@ -165,14 +165,14 @@ body:has(.home-intro) .coverage-maplibre-section .coverage-maplibre-sidebar .cov
 
 .coverage-maplibre-section .coverage-maplibre-perspective {
   color: rgba(36, 51, 66, .7) !important;
-  font: 800 10px/1 var(--dui-font-body, Arial, sans-serif) !important;
+  font: 800 10px/1 var(--font-body, var(--font-body)) !important;
   letter-spacing: .04em !important;
 }
 
 .coverage-maplibre-section .coverage-maplibre-perspective.is-active,
 .coverage-maplibre-section .coverage-maplibre-perspective[aria-pressed="true"] {
-  background: #0d1726 !important;
-  color: #fff !important;
+  background: var(--color-ink) !important;
+  color: var(--color-white) !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08) !important;
 }
 
@@ -184,7 +184,7 @@ body:has(.home-intro) .coverage-maplibre-section .coverage-maplibre-sidebar .cov
   width: 4px !important;
   height: 4px !important;
   border-radius: 50% !important;
-  background: #f3b04a !important;
+  background: var(--accent) !important;
   content: "" !important;
 }
 
@@ -192,7 +192,7 @@ body:has(.home-intro) .coverage-main.coverage-maplibre-section {
   padding-top: clamp(38px, 4vw, 58px) !important;
   padding-right: 18px !important;
   padding-left: 18px !important;
-  background: #0d1726 !important;
+  background: var(--color-ink) !important;
 }
 
 body:has(.home-intro) .coverage-main.coverage-maplibre-section .coverage-maplibre-shell {
@@ -216,7 +216,7 @@ body:has(.home-intro) .coverage-maplibre-heading {
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: #fff;
+  color: var(--color-white);
   box-shadow: none;
 }
 
@@ -233,7 +233,7 @@ body:has(.home-intro) .coverage-maplibre-heading__eyebrow {
   border-radius: 999px;
   background: rgba(79, 157, 158, .14);
   color: #93d3cf;
-  font: 750 10px/1 var(--dui-font-body, Arial, sans-serif);
+  font: 750 10px/1 var(--font-body, var(--font-body));
   letter-spacing: .12em;
   text-transform: uppercase;
 }
@@ -242,8 +242,8 @@ body:has(.home-intro) .coverage-maplibre-heading h2 {
   grid-column: 1;
   max-width: 720px;
   margin: 0;
-  color: #fff !important;
-  font: 650 clamp(36px, 3.4vw, 52px)/.98 var(--dui-font-heading, Arial, sans-serif);
+  color: var(--color-white) !important;
+  font: 650 clamp(36px, 3.4vw, 52px)/.98 var(--font-heading, var(--font-body));
   letter-spacing: -.04em;
 }
 
@@ -254,9 +254,9 @@ body:has(.home-intro) .coverage-maplibre-heading__intro {
   max-width: 430px;
   margin: 0;
   padding: 3px 0 3px 22px;
-  border-left: 2px solid #f3b04a;
+  border-left: 2px solid var(--accent);
   color: rgba(255, 255, 255, .7);
-  font: 500 15px/1.55 var(--dui-font-body, Arial, sans-serif);
+  font: 500 15px/1.55 var(--font-body, var(--font-body));
 }
 
 .coverage-maplibre-section .coverage-maplibre-quality-key {
@@ -270,19 +270,19 @@ body:has(.home-intro) .coverage-maplibre-heading__intro {
   width: 142px;
   gap: 8px;
   padding: 13px 14px;
-  border: 1px solid rgba(13, 23, 38, .12);
+  border: 1px solid rgba(var(--color-ink-rgb), .12);
   border-radius: 14px;
   background: rgba(255, 255, 255, .95);
   color: #172331;
-  box-shadow: 0 10px 30px rgba(13, 23, 38, .14);
+  box-shadow: 0 10px 30px rgba(var(--color-ink-rgb), .14);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
 
 .coverage-maplibre-section .coverage-maplibre-quality-key p {
   margin: 0 0 1px;
-  color: rgba(13, 23, 38, .52);
-  font: 750 9px/1 var(--dui-font-body, Arial, sans-serif);
+  color: rgba(var(--color-ink-rgb), .52);
+  font: 750 9px/1 var(--font-body, var(--font-body));
   letter-spacing: .1em;
   text-transform: uppercase;
 }
@@ -291,28 +291,28 @@ body:has(.home-intro) .coverage-maplibre-heading__intro {
   display: flex;
   gap: 8px;
   align-items: center;
-  font: 650 10px/1.2 var(--dui-font-body, Arial, sans-serif);
+  font: 650 10px/1.2 var(--font-body, var(--font-body));
 }
 
 .coverage-maplibre-section .coverage-maplibre-quality-key i {
   width: 10px;
   height: 10px;
   flex: 0 0 10px;
-  border: 1px solid rgba(13, 23, 38, .12);
+  border: 1px solid rgba(var(--color-ink-rgb), .12);
   border-radius: 4px 6px 5px 7px;
-  box-shadow: 0 1px 3px rgba(13, 23, 38, .14);
+  box-shadow: 0 1px 3px rgba(var(--color-ink-rgb), .14);
 }
 
 .coverage-maplibre-section .coverage-maplibre-quality-key .is-excellent {
-  background: #57597f;
+  background: #68659e;
 }
 
 .coverage-maplibre-section .coverage-maplibre-quality-key .is-good {
-  background: #4f9d9e;
+  background: #67a3a0;
 }
 
 .coverage-maplibre-section .coverage-maplibre-quality-key .is-basic {
-  background: #f3b04a;
+  background: #ffc12b;
 }
 
 @media (max-width: 760px) {

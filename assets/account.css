@@ -1,9 +1,9 @@
 .account-page {
   min-height: 100vh;
   background:
-    linear-gradient(180deg, rgba(218, 57, 43, 0.09), rgba(246, 244, 240, 0) 420px),
-    var(--bg);
-  color: var(--text);
+    linear-gradient(180deg, rgba(var(--color-accent-rgb), 0.09), rgba(246, 244, 240, 0) 420px),
+    var(--color-paper);
+  color: var(--color-text);
 }
 
 .account-main {
@@ -55,7 +55,7 @@
 
 .account-hero-copy h1 {
   margin: 18px 0 0;
-  font-family: 'Suez One', serif;
+  font-family: var(--font-heading);
   font-size: clamp(42px, 5vw, 70px);
   line-height: 1.05;
   letter-spacing: 0;
@@ -91,7 +91,7 @@
   min-height: 54px;
   padding: 0 22px;
   border-radius: 10px;
-  font-family: 'Roboto', sans-serif;
+  font-family: var(--font-body);
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
@@ -99,13 +99,13 @@
 
 .account-ghost-btn {
   border: 1px solid rgba(39, 36, 67, 0.16);
-  background: #fff;
-  color: var(--text);
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .account-danger-btn {
-  border: 1px solid rgba(218, 57, 43, 0.26);
-  background: rgba(218, 57, 43, 0.08);
+  border: 1px solid rgba(var(--color-accent-rgb), 0.26);
+  background: rgba(var(--color-accent-rgb), 0.08);
   color: var(--accent);
 }
 
@@ -141,8 +141,8 @@
 .account-plan-meta strong {
   display: block;
   margin-top: 8px;
-  color: var(--text);
-  font-family: 'Roboto', sans-serif;
+  color: var(--color-text);
+  font-family: var(--font-body);
   font-size: 22px;
   line-height: 1.15;
 }
@@ -160,8 +160,8 @@
 .account-stat-row strong {
   display: block;
   margin-top: 12px;
-  color: var(--text);
-  font-family: 'Roboto', sans-serif;
+  color: var(--color-text);
+  font-family: var(--font-body);
   font-size: 28px;
 }
 
@@ -189,8 +189,8 @@
 
 .account-panel h2 {
   margin: 12px 0 0;
-  color: var(--text);
-  font-family: 'Suez One', serif;
+  color: var(--color-text);
+  font-family: var(--font-heading);
   font-size: 34px;
   line-height: 1.12;
 }
@@ -201,9 +201,9 @@
   gap: 14px;
   margin-top: 28px;
   padding: 34px;
-  border: 2px dashed rgba(218, 57, 43, 0.22);
+  border: 2px dashed rgba(var(--color-accent-rgb), 0.22);
   border-radius: 14px;
-  background: rgba(218, 57, 43, 0.04);
+  background: rgba(var(--color-accent-rgb), 0.04);
   text-align: center;
 }
 
@@ -211,8 +211,8 @@
 .account-reward-box h3,
 .account-plan-box h3 {
   margin: 0;
-  color: var(--text);
-  font-family: 'Roboto', sans-serif;
+  color: var(--color-text);
+  font-family: var(--font-heading);
   font-size: 28px;
   line-height: 1.2;
 }
@@ -224,9 +224,9 @@
   width: 64px;
   height: 64px;
   border-radius: 999px;
-  background: rgba(218, 57, 43, 0.1);
+  background: rgba(var(--color-accent-rgb), 0.1);
   color: var(--accent);
-  font-family: 'Roboto', sans-serif;
+  font-family: var(--font-body);
   font-size: 34px;
   font-weight: 800;
 }
@@ -236,9 +236,9 @@
   gap: 22px;
   margin-top: 28px;
   padding: 24px;
-  border: 1px solid rgba(218, 57, 43, 0.14);
+  border: 1px solid rgba(var(--color-accent-rgb), 0.14);
   border-radius: 14px;
-  background: rgba(218, 57, 43, 0.04);
+  background: rgba(var(--color-accent-rgb), 0.04);
 }
 
 .account-plan-box > div > p {
@@ -255,9 +255,9 @@
 .account-reward-box {
   margin-top: 24px;
   padding: 24px;
-  border: 1px solid rgba(218, 57, 43, 0.14);
+  border: 1px solid rgba(var(--color-accent-rgb), 0.14);
   border-radius: 14px;
-  background: rgba(218, 57, 43, 0.04);
+  background: rgba(var(--color-accent-rgb), 0.04);
 }
 
 .account-link-list,
@@ -286,7 +286,7 @@
 
 .account-status-list strong,
 .account-profile-row strong {
-  color: var(--text);
+  color: var(--color-text);
   text-align: right;
 }
 
@@ -309,8 +309,8 @@
   height: 58px;
   border-radius: 14px;
   background: var(--accent);
-  color: #fff;
-  font-family: 'Roboto', sans-serif;
+  color: var(--color-white);
+  font-family: var(--font-body);
   font-size: 20px;
   font-weight: 800;
 }
@@ -338,7 +338,7 @@
 
 .login-head h1 {
   margin: 16px 0 0;
-  font-family: 'Suez One', serif;
+  font-family: var(--font-heading);
   font-size: 46px;
   line-height: 1.05;
 }
@@ -378,9 +378,9 @@
 .login-demo-note {
   margin: 16px 0 0;
   padding: 12px 14px;
-  border: 1px solid rgba(218, 57, 43, 0.18);
+  border: 1px solid rgba(var(--color-accent-rgb), 0.18);
   border-radius: 10px;
-  background: rgba(218, 57, 43, 0.06);
+  background: rgba(var(--color-accent-rgb), 0.06);
   color: rgba(39, 36, 67, 0.74);
   font-size: 13px;
   line-height: 1.5;

@@ -1,12 +1,12 @@
 body.jamfor-page {
-  background: #0d1726 !important;
+  background: var(--color-ink) !important;
 }
 
 :is(.jamfor-page, .home-coverage) .coverage-main.coverage-maplibre-section {
   margin: 0 0 -104px;
   padding: 0 !important;
   border: 0;
-  background: #0d1726 !important;
+  background: var(--color-ink) !important;
 }
 
 :is(.jamfor-page, .home-coverage) .coverage-main .coverage-maplibre-shell {
@@ -44,7 +44,7 @@ body.jamfor-page {
   top: 94px;
   left: clamp(28px, 4vw, 64px);
   width: 410px;
-  color: #fff;
+  color: var(--color-white);
   pointer-events: none;
 }
 
@@ -57,9 +57,9 @@ body.jamfor-page {
 
 :is(.jamfor-page, .home-coverage) .coverage-intro :is(h1, h2) {
   margin: 10px 0 12px;
-  font: 600 clamp(32px, 3vw, 46px)/1.1 var(--dui-font-heading, Arial, sans-serif);
+  font: 600 clamp(32px, 3vw, 46px)/1.1 var(--font-heading, var(--font-body));
   letter-spacing: -.035em;
-  color: #fff !important;
+  color: var(--color-white) !important;
 }
 
 :is(.jamfor-page, .home-coverage) .coverage-intro p {
@@ -80,9 +80,9 @@ body.jamfor-page {
   gap: 14px;
   width: 400px;
   padding: 18px;
-  border: 1px solid #dfe3e7;
+  border: 1px solid var(--color-border);
   border-radius: 22px;
-  background: #f6f7f9;
+  background: var(--color-sage);
   box-shadow: 0 16px 48px #06162633;
 }
 
@@ -107,9 +107,9 @@ body.jamfor-page {
   padding: 8px !important;
   border: 1px solid #e6e8eb !important;
   border-radius: 12px !important;
-  background: #fff !important;
-  color: #263446 !important;
-  font: 600 13px/1 var(--dui-font-body, Arial, sans-serif) !important;
+  background: var(--color-surface) !important;
+  color: var(--color-ink) !important;
+  font: 600 13px/1 var(--font-body, var(--font-body)) !important;
   box-shadow: none !important;
   transform: none !important;
 }
@@ -126,8 +126,8 @@ body.jamfor-page {
 }
 
 :is(.jamfor-page, .home-coverage) .coverage-toolbar .coverage-operators button[aria-pressed="true"] {
-  background: #243247 !important;
-  color: #fff !important;
+  background: var(--color-ink) !important;
+  color: var(--color-white) !important;
   border-color: #5a687c !important;
   box-shadow: inset 0 0 0 1px #8191a6 !important;
 }
@@ -154,14 +154,14 @@ body.jamfor-page {
 }
 
 :is(.jamfor-page, .home-coverage) .coverage-toolbar .coverage-networks button[aria-pressed="true"] {
-  background: #c65c14 !important;
-  border-color: #b7500e !important;
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
   color: white !important;
   box-shadow: inset 0 0 0 2px #f3ad78 !important;
 }
 
 :is(.jamfor-page, .home-coverage) .coverage-toolbar :is(.coverage-operators, .coverage-networks) button:hover {
-  border-color: #c96f24 !important;
+  border-color: var(--accent) !important;
 }
 
 :is(.jamfor-page, .home-coverage) .coverage-main .coverage-maplibre-actions {
@@ -179,9 +179,9 @@ body.jamfor-page {
   min-height: 44px !important;
   padding: 12px 4px 0 !important;
   border: 0 !important;
-  border-top: 1px solid #dfe3e7 !important;
+  border-top: 1px solid var(--color-border) !important;
   border-radius: 0 !important;
-  color: #263446 !important;
+  color: var(--color-ink) !important;
   background: transparent !important;
   box-shadow: none !important;
   font-size: 13px !important;
@@ -199,7 +199,7 @@ body.jamfor-page {
   width: 116px;
   padding: 10px !important;
   border-radius: 16px !important;
-  background: #fff !important;
+  background: var(--color-surface) !important;
 }
 
 :is(.jamfor-page, .home-coverage) .coverage-main .coverage-maplibre-themes button {
@@ -209,7 +209,7 @@ body.jamfor-page {
   width: 100%;
   min-height: 44px !important;
   padding: 8px !important;
-  color: #263446 !important;
+  color: var(--color-ink) !important;
   background: transparent !important;
   border-radius: 10px !important;
   font-size: 12px !important;
@@ -222,21 +222,21 @@ body.jamfor-page {
 }
 
 :is(.jamfor-page, .home-coverage) .coverage-main .coverage-maplibre-themes button[aria-pressed="true"] {
-  color: #a3450b !important;
+  color: var(--accent) !important;
   background: #fff0e4 !important;
-  box-shadow: inset 3px 0 #c65c14 !important;
+  box-shadow: inset 3px 0 var(--accent) !important;
 }
 
 :is(.jamfor-page, .home-coverage) .coverage-main .coverage-maplibre-themes .coverage-maplibre-perspective {
   margin-top: 6px;
-  border-top: 1px solid #dfe3e7 !important;
+  border-top: 1px solid var(--color-border) !important;
 }
 
 :is(.jamfor-page, .home-coverage) .coverage-main .coverage-maplibre-zoom {
   inset: 510px 36px auto auto !important;
   width: 54px !important;
   border-radius: 15px !important;
-  background: #fff !important;
+  background: var(--color-surface) !important;
 }
 
 :is(.jamfor-page, .home-coverage) .coverage-main .coverage-maplibre-zoom button {
@@ -278,15 +278,15 @@ body.jamfor-page {
 }
 
 :is(.jamfor-page, .home-coverage) .coverage-maplibre-quality-key .is-excellent {
-  background: #ef6b16;
+  background: #68659e;
 }
 
 :is(.jamfor-page, .home-coverage) .coverage-maplibre-quality-key .is-good {
-  background: #ff9b45;
+  background: #67a3a0;
 }
 
 :is(.jamfor-page, .home-coverage) .coverage-maplibre-quality-key .is-basic {
-  background: #ffd39a;
+  background: #ffc12b;
 }
 
 :is(.jamfor-page, .home-coverage) .coverage-disclaimer {
@@ -299,16 +299,16 @@ body.jamfor-page {
   color: #e0e8ee;
   font-size: 11px;
   line-height: 1.5;
-  text-shadow: 0 1px 4px #061626;
+  text-shadow: 0 1px 4px var(--color-ink);
 }
 
 :is(.jamfor-page, .home-coverage) .coverage-main button:focus-visible {
-  outline: 3px solid #c96f24 !important;
+  outline: 3px solid var(--accent) !important;
   outline-offset: 3px !important;
 }
 
 :is(.jamfor-page, .home-coverage) .coverage-maplibre-canvas canvas:focus-visible {
-  outline: 3px solid #c96f24;
+  outline: 3px solid var(--accent);
   outline-offset: -3px;
 }
 
@@ -332,8 +332,8 @@ body.jamfor-page {
 }
 
 :is(.jamfor-page, .home-coverage) .coverage-toolbar .coverage-maplibre-search:focus-within {
-  border-color: #a95317 !important;
-  box-shadow: 0 0 0 3px rgba(201, 111, 36, .18) !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px rgba(var(--color-accent-rgb), .18) !important;
 }
 
 :is(.jamfor-page, .home-coverage) .coverage-toolbar .coverage-maplibre-search__feedback {
@@ -343,8 +343,8 @@ body.jamfor-page {
   padding: 10px 14px;
   border: 1px solid #e4c7ae;
   border-radius: 10px;
-  background: #fff;
-  color: #974811;
+  background: var(--color-surface);
+  color: var(--accent);
   text-shadow: none;
 }
 
@@ -362,8 +362,8 @@ body.jamfor-page {
   padding: 0;
   list-style: none;
   border: 1px solid #dfe1e3;
-  background: #fff;
-  box-shadow: 0 8px 24px rgba(13, 23, 38, .12);
+  background: var(--color-surface);
+  box-shadow: 0 8px 24px rgba(var(--color-ink-rgb), .12);
   backdrop-filter: none;
 }
 
@@ -371,15 +371,15 @@ body.jamfor-page {
   min-height: 44px;
   border-color: #e8eaec;
   border-radius: 0;
-  color: #0d1726;
-  font: 500 14px/1.4 var(--dui-font-body, Arial, sans-serif);
+  color: var(--color-ink);
+  font: 500 14px/1.4 var(--font-body, var(--font-body));
   transform: none;
 }
 
 :is(.jamfor-page, .home-coverage) .coverage-toolbar .suggestions > .active > button,
 :is(.jamfor-page, .home-coverage) .coverage-toolbar .suggestions > li > button:hover {
   background: #fcf1e7;
-  color: #974811;
+  color: var(--color-action-hover);
 }
 
 :is(.jamfor-page, .home-coverage) .coverage-toolbar .suggestions > li > button:disabled {
@@ -464,13 +464,6 @@ body.jamfor-page {
 
 }
 
-html body.jamfor-page .footer {
-  background: linear-gradient(to bottom, transparent 63px, var(--footer-forest) 63px) !important;
-}
-html body.jamfor-page .footer::before {
-  height: 64px !important;
-  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 64' preserveAspectRatio='none'%3E%3Cpath fill='%230D1726' d='M0 6C110 15 190 54 340 56C500 58 580 8 720 10C860 12 940 50 1100 48C1240 46 1320 16 1440 6V64H0Z'/%3E%3C/svg%3E") center top / 100% 100% no-repeat !important;
-}
 
 :is(.jamfor-page, .home-coverage) .coverage-main .coverage-maplibre-themes button::after {
   content: none !important;
@@ -482,7 +475,7 @@ body .home-coverage .coverage-main.coverage-maplibre-section {
 }
 
 body .home-coverage .coverage-main.coverage-maplibre-section .coverage-maplibre-shell {
-  background: #0d1726 !important;
+  background: var(--color-ink) !important;
   height: clamp(780px, 60vw, 1000px) !important;
   min-height: 780px !important;
 }
@@ -522,7 +515,7 @@ body .home-coverage .coverage-main.coverage-maplibre-section .coverage-maplibre-
   margin: 0;
   padding: 12px 18px;
   border-radius: 12px;
-  background: #0d1726;
-  color: #fff;
+  background: var(--color-ink);
+  color: var(--color-white);
   text-align: center;
 }

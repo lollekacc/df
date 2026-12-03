@@ -67,7 +67,7 @@ html body.abon-page .offer-extra-toggle-button {
   min-height: 46px;
   margin: 0;
   transform: none;
-  border-radius: var(--subscription-control-radius);
+  border-radius: var(--radius-control);
 }
 
 html body.abon-page .offer-extra-toggle-row {
@@ -93,11 +93,11 @@ html body.abon-page :is(.subscription-reward-dialog, .surf-calculator, .compare-
   padding: 28px;
   overflow: auto;
   transform: translate(-50%, -50%);
-  border: 1px solid var(--dui-line) !important;
-  border-radius: var(--dui-radius) !important;
-  background: #fff !important;
-  color: var(--dui-text);
-  box-shadow: var(--dui-shadow-soft) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-panel) !important;
+  background: var(--color-surface) !important;
+  color: var(--color-ui-text);
+  box-shadow: var(--shadow-subtle) !important;
   animation: none;
 }
 
@@ -127,7 +127,7 @@ html body.abon-page :is(.subscription-reward-dialog h2, .surf-header h2, .compar
   line-height: normal !important;
   font-weight: 600 !important;
   letter-spacing: normal !important;
-  color: #fff !important;
+  color: var(--color-white) !important;
 }
 
 html body.abon-page :is(.reward-panel, .compare-modal-body) {
@@ -143,8 +143,8 @@ html body.abon-page :is(.subscription-reward-dialog .section-head, .compare-moda
   padding: 28px 34px !important;
   border: 0 !important;
   border-radius: 0 !important;
-  background: var(--dui-text) !important;
-  color: #fff !important;
+  background: var(--color-ui-text) !important;
+  color: var(--color-white) !important;
 }
 
 html body.abon-page :is(.subscription-reward-dialog .section-head p, .surf-header p) {
@@ -170,8 +170,8 @@ html body.abon-page :is(.compare-modal-close, .surf-close) {
   height: 46px;
   border: 1px solid rgba(23, 23, 23, .24);
   border-radius: 0;
-  background: #fff;
-  color: var(--dui-text);
+  background: var(--color-surface);
+  color: var(--color-ui-text);
   box-shadow: none;
 }
 
@@ -182,7 +182,7 @@ html body.abon-page .surf-header {
 html body.abon-page :is(.reward-summary-bar, .reward-choice, .surf-result, .family-streaming-choice, .offer-card-questions) {
   border: 1px solid #aaa !important;
   border-radius: 0 !important;
-  background: #fff !important;
+  background: var(--color-surface) !important;
   box-shadow: none !important;
 }
 
@@ -190,8 +190,8 @@ html body.abon-page :is(.reward-choice input, .family-new-customers select, .off
   min-height: 46px;
   border: 1px solid rgba(39, 36, 67, .14) !important;
   border-radius: 10px !important;
-  background: #fff !important;
-  color: var(--dui-text);
+  background: var(--color-surface) !important;
+  color: var(--color-ui-text);
 }
 
 html body.abon-page .surf-trigger {
@@ -199,10 +199,10 @@ html body.abon-page .surf-trigger {
   min-height: 46px;
   margin-top: 8px;
   padding: 0 14px;
-  border: 1px solid var(--dui-line-strong);
+  border: 1px solid var(--color-border-emphasis);
   border-radius: 8px;
-  background: #fff;
-  color: var(--dui-text);
+  background: var(--color-surface);
+  color: var(--color-ui-text);
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;
@@ -212,8 +212,8 @@ html body.abon-page :is(.surf-apply, #rewardContinueBtn, .compare-open-button) {
   min-height: 46px;
   border: 0;
   border-radius: 8px;
-  background: var(--dui-text);
-  color: #fff;
+  background: var(--color-ui-text);
+  color: var(--color-white);
   font-size: 14px;
   font-weight: 700;
 }
@@ -224,7 +224,7 @@ html body.abon-page :is(.surf-apply, #rewardContinueBtn, .compare-open-button):d
 }
 
 html body.abon-page :is(.surf-trigger, .surf-apply, #rewardContinueBtn, .compare-open-button):hover:not(:disabled) {
-  transform: translateY(-2px);
+  transform: translateY(var(--hover-lift));
   box-shadow: 0 16px 30px rgba(39, 36, 67, .14);
 }
 
@@ -235,8 +235,8 @@ html body.abon-page .compare-tray {
   padding: 14px 24px;
   border: 1px solid rgba(214, 136, 57, .42) !important;
   border-radius: 0 !important;
-  background: #fff !important;
-  box-shadow: 8px 8px 0 rgba(13, 23, 38, .14) !important;
+  background: var(--color-surface) !important;
+  box-shadow: 8px 8px 0 rgba(var(--color-ink-rgb), .14) !important;
   backdrop-filter: blur(14px);
 }
 
@@ -286,14 +286,14 @@ html body.abon-page .bredband-offer-footer .offer-compare-button {
   border: 0 !important;
   border-radius: 0 !important;
   background: var(--accent) !important;
-  color: #fff !important;
-  font-family: Arial, sans-serif;
+  color: var(--color-white) !important;
+  font-family: var(--font-body);
   font-size: 15px !important;
   font-weight: 700 !important;
 }
 
 html body.abon-page .bredband-offer-footer .offer-compare-button.is-selected {
-  box-shadow: inset 0 0 0 2px var(--dui-text) !important;
+  box-shadow: inset 0 0 0 2px var(--color-ui-text) !important;
 }
 
 html body.abon-page .bredband-price strong {

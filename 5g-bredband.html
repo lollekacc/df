@@ -14,32 +14,26 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&amp;display=swap" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" />
+    <link rel="stylesheet" href="./assets/design-tokens.css" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="./assets/5g-bredband.css" />
-    <link rel="stylesheet" href="styles-redesign.css" />
-    <link rel="stylesheet" href="styles-editorial.css" />
+    <link rel="stylesheet" href="layouts.css" />
     <link rel="stylesheet" href="./assets/dealett-ui.css" />
     <link rel="stylesheet" href="./assets/subscription-pages.css" />
+    <link rel="stylesheet" href="./assets/mobile-studio.css?v=20261105-3" />
+    <link rel="stylesheet" href="./assets/broadband-studio.css?v=20261105-1" />
   </head>
-  <body class="subscription-page bredband-page">
+  <body class="subscription-page bredband-page plans-studio-page">
     <div data-include="header"></div>
 
     <main class="bredband-main">
       <section class="bredband-hero" data-header-anchor-target>
-        <img
-          src="images/editorial-home-router.png"
-          alt="Hem med snabbt tr&aring;dl&ouml;st bredband"
-          class="bredband-hero-image"
-          fetchpriority="high"
-          decoding="async"
-        />
-
-        <div class="bredband-hero-inner">
+<div class="bredband-hero-inner">
           <div class="bredband-hero-copy">
-            <span class="bredband-kicker">5G-Bredband · J&auml;mf&ouml;r smartare</span>
-            <h1>Snabbt 5G-bredband f&ouml;r hela hemmet</h1>
+            <p class="mobile-eyebrow">Bredband / Mer plats för vardagen.</p>
+            <h1 id="plansTitle">Hela hemmet.<br /><em>Uppkopplat.</em></h1>
             <p>
               J&auml;mf&ouml;r hastighet, pris, bindningstid och tv-paket p&aring; ett st&auml;lle.
               Helt tr&aring;dl&ouml;st, snabbt att komma ig&aring;ng och enkelt att v&auml;lja.
@@ -62,6 +56,16 @@
               <li><i class="fa-solid fa-gift"></i><span>Presentkort</span></li>
             </ul>
           </div>
+
+          <div class="mobile-art" aria-hidden="true">
+            <span class="mobile-art__index">01 / PLATS FÖR VARDAGEN</span>
+            <div class="mobile-art__orbit"></div>
+            <div class="mobile-art__phone"><span>Hemma hos dig</span><div class="mobile-art__signal"><i></i><i></i><i></i><i></i></div><strong>Jobba. Streama.<br />Koppla av.</strong><small>Bredband för hela hemmet</small><span class="mobile-art__home"></span></div>
+            <span class="mobile-art__chip mobile-art__chip--surf">Hela hemmet <i>✓</i></span>
+            <span class="mobile-art__chip mobile-art__chip--choice">Er vardag. <span>✳</span></span>
+            <span class="mobile-art__caption">ETT HEM. MÅNGA MÖJLIGHETER.</span>
+          </div>
+          <button type="button" class="mobile-motion-toggle" data-mobile-motion hidden aria-pressed="true"><span aria-hidden="true">Ⅱ</span><span data-mobile-motion-label>Rörelse på</span></button>
 
           <form id="addressSearchForm" class="bredband-search-panel">
             <div class="bredband-search-head">
@@ -87,6 +91,7 @@
 
       <section id="offersSection" class="bredband-results-section">
         <div class="bredband-results-shell">
+          <div class="mobile-catalog-heading"><div><p class="mobile-eyebrow">Jämför med en tydligare bild</p><h2>Hitta hemmets nästa deal.</h2></div><p>Jämför hastighet, pris och villkor.</p></div>
           <div id="filtersBar" class="bredband-filters">
             <div class="bredband-filter-group">
               <label for="techFilter">Teknik</label>
@@ -221,5 +226,6 @@
     <script src="script.js?v=20260825-3"></script>
     <script src="./assets/5g-bredband.js"></script>
     <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9571d51588fb4e20b5f2f78f0e5df2cf"}'></script>
+    <script src="./assets/mobile-studio.js?v=20261105-3"></script>
   </body>
 </html>

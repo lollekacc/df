@@ -8,26 +8,27 @@
     <link rel="icon" type="image/png" sizes="32x32" href="./images/browserlogo2-32.png?v=20260821-white-bg" />
     <link rel="icon" type="image/png" sizes="16x16" href="./images/browserlogo2-16.png?v=20260821-white-bg" />
     <link rel="shortcut icon" href="./images/browserlogo2.ico?v=20260821-white-bg" />
-  <title>Dealett – Abonnemang</title>
+  <title>Mobilabonnemang – hitta din nästa deal | Dealett</title>
 
   <link rel="preconnect" href="https://api.fontshare.com" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&amp;display=swap" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" />
+  <link rel="stylesheet" href="./assets/design-tokens.css" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="./assets/mobilabonnemang.css" />
   <link rel="stylesheet" href="./assets/5g-bredband.css" />
-    <link rel="stylesheet" href="styles-redesign.css" />
-    <link rel="stylesheet" href="styles-editorial.css" />
+    <link rel="stylesheet" href="layouts.css" />
   <link rel="stylesheet" href="./assets/dealett-ui.css" />
   <link rel="stylesheet" href="./assets/subscription-pages.css" />
   <link rel="stylesheet" href="./assets/surf-calculator.css" />
   <link rel="stylesheet" href="./assets/subscription-broadband.css" />
+  <link rel="stylesheet" href="./assets/mobile-studio.css?v=20261105-1" />
 </head>
 
-<body class="subscription-page abon-page mobile-plans-page">
+<body class="subscription-page abon-page mobile-plans-page plans-studio-page">
   <div data-include="header"></div>
 
   <main class="abon-main">
@@ -35,11 +36,23 @@
       <div class="result-shell">
         <header class="shop-hero" data-header-anchor-target>
           <div class="shop-hero-content">
-            <h1 id="plansTitle">Mobilabonnemang</h1>
-            <p class="shop-hero-lead">Jämför surf, pris och operatör på ett ställe.</p>
+            <p class="mobile-eyebrow">Mobilabonnemang / Din vardag. Dina villkor.</p>
+            <h1 id="plansTitle">Din mobil.<br /><em>En bättre deal.</em></h1>
+            <p class="shop-hero-lead">Lite surf eller obegränsat? Jämför abonnemang, pris och villkor. Hitta det som passar livet du faktiskt lever.</p>
+            <div class="mobile-hero-links"><a href="#offersStrip" class="mobile-browse">Hitta ditt abonnemang <span aria-hidden="true">↓</span></a><a href="index.html#dealett-filmen" class="mobile-film-link"><span aria-hidden="true">▷</span> Så fungerar Dealett</a></div>
           </div>
+          <div class="mobile-art" aria-hidden="true">
+            <span class="mobile-art__index">01 / PÅ DITT SÄTT</span>
+            <div class="mobile-art__orbit"></div>
+            <div class="mobile-art__phone"><span>Din vardag</span><div class="mobile-art__signal"><i></i><i></i><i></i><i></i></div><strong>Mer av<br />det du gillar.</strong><small>Surf · Samtal · Streaming</small><span class="mobile-art__home"></span></div>
+            <span class="mobile-art__chip mobile-art__chip--surf">Surf som passar <i>✓</i></span>
+            <span class="mobile-art__chip mobile-art__chip--choice">Ditt val. <span>✳</span></span>
+            <span class="mobile-art__caption">SAMMA MOBIL. NYA MÖJLIGHETER.</span>
+          </div>
+          <button type="button" class="mobile-motion-toggle" data-mobile-motion hidden aria-pressed="true"><span aria-hidden="true">Ⅱ</span><span data-mobile-motion-label>Rörelse på</span></button>
         </header>
-        <div id="offersStrip" class="offers-strip reveal">
+        <div id="offersStrip" class="offers-strip">
+          <div class="mobile-catalog-heading"><div><p class="mobile-eyebrow">Jämför med en tydligare bild</p><h2>Hitta ditt abonnemang.</h2></div><p>Välj operatör och surf.<br /> Jämför dina alternativ sida vid sida.</p></div>
           <div class="bredband-filters" aria-label="Filtrera abonnemang">
             <div class="bredband-filter-group">
               <label for="operatorFilter">Operatör</label>
@@ -114,5 +127,6 @@
   <script src="script.js?v=20260825-3"></script>
   <script src="./assets/surf-calculator.js"></script>
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9571d51588fb4e20b5f2f78f0e5df2cf"}'></script>
+  <script src="./assets/mobile-studio.js?v=20261105-1"></script>
 </body>
 </html>

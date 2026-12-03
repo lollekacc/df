@@ -22,8 +22,8 @@ html body .hero-finder #quiz-steps-wrapper #quiz-card-stack #step6 .quiz-popup-a
   height: 44px !important;
   border: 1px solid #e6e4e0 !important;
   border-radius: 10px !important;
-  background: #fffdf9 !important;
-  color: #08283e !important;
+  background: var(--color-surface) !important;
+  color: var(--color-ink) !important;
 }
 
 html body .hero-finder #quiz-steps-wrapper #quiz-card-stack #step6 .quiz-popup-actions svg {
@@ -43,11 +43,11 @@ html body .hero-finder #quiz-steps-wrapper #quiz-card-stack #step6 .quiz-progres
 }
 
 html body .hero-finder #quiz-steps-wrapper #quiz-card-stack #step6 .quiz-progress-inline {
-  background: #ff6b09 !important;
+  background: var(--accent) !important;
 }
 
 html body .hero-finder #quiz-steps-wrapper #quiz-card-stack #step6 .quiz-step-count {
-  color: #536078;
+  color: var(--color-muted-text);
   font-size: 13px !important;
   font-weight: 500;
 }
@@ -62,7 +62,7 @@ html body .hero-finder #quiz-steps-wrapper #quiz-card-stack #step6 .quiz-card-bo
 
 html body .hero-finder #quiz-steps-wrapper #quiz-card-stack #step6 .quiz-title {
   text-align: center !important;
-  color: #08283e !important;
+  color: var(--color-ink) !important;
   font-size: clamp(24px, 5.5cqw, 32px) !important;
   line-height: 1.2 !important;
   letter-spacing: -.035em;
@@ -70,7 +70,7 @@ html body .hero-finder #quiz-steps-wrapper #quiz-card-stack #step6 .quiz-title {
 
 html body .hero-finder #quiz-steps-wrapper #quiz-card-stack #step6 .quiz-subtitle {
   text-align: center !important;
-  color: #536078;
+  color: var(--color-muted-text);
   font-size: 15px !important;
   font-weight: 400 !important;
 }
@@ -91,10 +91,10 @@ html body .hero-finder #quiz-steps-wrapper #quiz-card-stack #step6 .quiz-option 
   min-height: 64px !important;
   padding: 16px 12px !important;
   border: 1px solid #dedede !important;
-  border-radius: 12px !important;
+  border-radius: var(--radius-card) !important;
   background: #fffdfb !important;
   box-shadow: 0 10px 24px #08283e06 !important;
-  color: #08283e !important;
+  color: var(--color-ink) !important;
   font-size: 16px !important;
   font-weight: 600 !important;
   text-align: center;
@@ -103,9 +103,9 @@ html body .hero-finder #quiz-steps-wrapper #quiz-card-stack #step6 .quiz-option 
 
 html body .hero-finder #quiz-steps-wrapper #quiz-card-stack #step6 .quiz-option:hover,
 html body .hero-finder #quiz-steps-wrapper #quiz-card-stack #step6 .quiz-option.selected {
-  border-color: #ff6b09 !important;
+  border-color: var(--color-action-hover) !important;
   background: #fff2e7 !important;
-  color: #08283e !important;
+  color: var(--color-ink) !important;
 }
 
 html body .hero-finder #quiz-steps-wrapper #quiz-card-stack #step6 .quiz-option::before,

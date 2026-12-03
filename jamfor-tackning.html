@@ -16,26 +16,28 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" />
     <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.9.0/dist/maplibre-gl.css" />
     <link rel="stylesheet" href="https://unpkg.com/@maplibre/maplibre-gl-geocoder@1.5.0/dist/maplibre-gl-geocoder.css" />
+    <link rel="stylesheet" href="./assets/design-tokens.css" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-    <link rel="stylesheet" href="styles-redesign.css" />
-    <link rel="stylesheet" href="styles-editorial.css" />
+    <link rel="stylesheet" href="layouts.css" />
     <link rel="stylesheet" href="./assets/dealett-ui.css" />
     <link rel="stylesheet" href="./assets/coverage-map-controls.css" />
     <link rel="stylesheet" href="./assets/jamfor-tackning.css" />
+      <link rel="stylesheet" href="./assets/coverage-studio.css?v=20261105-1" />
   </head>
   <body class="jamfor-page">
     <div data-include="header"></div>
 
     <main>
-      <section class="coverage-main coverage-maplibre-section" id="coverageApp" data-coverage-map="real" data-map-engine="maplibre">
-        <div class="coverage-maplibre-shell">
           <section class="coverage-intro" data-header-anchor-target>
-            <span class="coverage-eyebrow">Täckning</span>
-            <h1>Jämför täckning</h1>
+            <span class="coverage-eyebrow">Jämför täckning / Där livet händer.</span>
+            <h1>Rätt nät.<br /><em>På din plats.</em></h1>
             <p>Se vilket mobilnät som passar bäst där du bor, arbetar eller befinner dig.</p>
           </section>
 
+
+      <section class="coverage-main coverage-maplibre-section" id="coverageApp" data-coverage-map="real" data-map-engine="maplibre">
+        <div class="coverage-maplibre-shell">
           <div class="coverage-toolbar" aria-label="Täckningsfilter">
             <div class="coverage-operators" role="group" aria-label="V&auml;lj operat&ouml;r">
               <button class="coverage-maplibre-operator" data-operator="telia" type="button" aria-label="Telia" aria-pressed="false">
