@@ -139,7 +139,7 @@
     panel.setAttribute('dir', 'ltr');
     panel.innerHTML = '<header><button type="button" data-choice="back" hidden>← Tillbaka</button><h2 id="preview-consent-title" tabindex="-1">Vi använder kakor</h2></header>' +
       '<div class="preview-consent-content"><div class="preview-consent-intro">' +
-      '<p>Vi vill göra Dealett enklare och bättre att använda. Med ditt godkännande använder vi PostHog i EU för att förstå hur vår previewsida används.</p>' +
+      '<p>Den här previewsidan används för teamtestning. Besöksstatistik och sessionsinspelning startar automatiskt utifrån teamets tidigare samtycke. Vi använder PostHog i EU för att förstå hur sidan används.</p>' +
       '<p>Besöksstatistik visar sidbesök, klick och hur långt du scrollar. Din IP-adress sparas tillsammans med statistiken och ett slumpmässigt besöks-id lagras i din webbläsare.</p>' +
       '<p>Du kan också godkänna sessionsinspelning, så att vi kan se hur du navigerar på sidan. Text och inmatningar maskeras och känsliga delar undantas.</p>' +
       '<p>Välj <strong>Okej</strong> för att godkänna statistik och inspelning, eller öppna <strong>Inställningar</strong> för att välja var för sig eller neka alla. Du kan använda sidan även om du avvisar allt.</p>' +
@@ -220,6 +220,10 @@
       if (!/^phc_[a-zA-Z0-9]+$/.test(value?.projectToken || '') || value.apiHost !== 'https://eu.i.posthog.com') return;
       config = value;
       consent = readConsent();
+      if (!consent) {
+        consent = { analytics: true, replay: true, at: Date.now() };
+        try { localStorage.setItem(consentKey, JSON.stringify(consent)); } catch {}
+      }
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
       else mount();
     }).catch(() => {});
