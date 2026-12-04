@@ -12,19 +12,28 @@ async function run() {
       const page = await browser.newPage({ viewport: { width, height: 1000 }, reducedMotion: 'reduce' });
       const errors = [];
       const requests = [];
+      let voiceStatus = 200;
       page.on('pageerror', error => errors.push(error.message));
       await page.addInitScript(() => {
         window.voiceTest = { stopped: 0, calls: [], mode: 'ok', peers: [] };
+        window.SpeechRecognition = class {
+          start() { voiceTest.recognition = this; }
+          stop() { this.onend(); }
+          abort() { this.onend(); }
+        };
         const originalSetTimeout = window.setTimeout.bind(window);
         window.setTimeout = (callback, delay, ...args) => {
-          if (delay === 60000) voiceTest.expire = callback;
+          if (delay === 60000) voiceTest.minuteTimers = (voiceTest.minuteTimers || 0) + 1;
           return originalSetTimeout(callback, delay, ...args);
         };
         const track = () => ({ stop() { voiceTest.stopped++; }, addEventListener() {} });
         navigator.mediaDevices.getUserMedia = async () => {
           if (voiceTest.mode === 'denied') throw new DOMException('Denied', 'NotAllowedError');
           if (voiceTest.mode === 'pending') await new Promise(resolve => { voiceTest.release = resolve; });
-          return { getTracks: () => [track()] };
+          const microphone = track();
+          microphone.enabled = true;
+          voiceTest.microphone = microphone;
+          return { getTracks: () => [microphone], getAudioTracks: () => [microphone] };
         };
         window.RTCPeerConnection = class {
           constructor() { voiceTest.peers.push(this); }
@@ -48,7 +57,7 @@ async function run() {
           voiceTest.emit({ type: 'conversation.item.input_audio_transcription.completed', item_id: id, transcript: text });
         };
       });
-      await page.route('**/api/voice/session', route => route.fulfill({ json: { sdp: 'v=0\r\nmock-answer' } }));
+      await page.route('**/api/voice/session', route => route.fulfill({ status: voiceStatus, json: voiceStatus === 200 ? { sdp: 'v=0\r\nmock-answer' } : { code: 'VOICE_QUOTA_EXHAUSTED' } }));
       await page.route('**/api/chat', route => {
         requests.push(route.request().postDataJSON());
         return route.fulfill({ json: { reply: 'Hej! Jag hjälper dig hitta rätt abonnemang.', source: 'openai' } });
@@ -66,25 +75,46 @@ async function run() {
       await page.waitForFunction(() => document.querySelector('.dealett-chat-voice-notice').textContent.includes('Tillåt mikrofonen'));
       assert.equal(await mic.getAttribute('aria-pressed'), 'false');
       await page.evaluate(() => { voiceTest.mode = 'ok'; });
+      voiceStatus = 402;
+      await mic.click();
+      await page.waitForFunction(() => document.querySelector('.dealett-voice-status').textContent.includes('otillgängliga just nu'));
+      assert(!(await notice.innerText()).includes('För många'));
+      voiceStatus = 200;
+      await page.evaluate(() => { voiceTest.stopped = 0; });
       await input.fill('Min oskickade text');
       await mic.click();
       await page.waitForFunction(() => document.querySelector('.dealett-chat-voice-notice').textContent.includes('Lyssnar'));
       assert.equal(await input.inputValue(), 'Min oskickade text');
       assert.equal(await mic.getAttribute('aria-label'), 'Avsluta röstsamtal');
+      assert.equal(await page.locator('.dealett-voice-orb').isVisible(), true);
+      await page.getByRole('button', { name: 'Stäng av mikrofon', exact: true }).click();
+      assert.equal(await page.evaluate(() => voiceTest.microphone.enabled), false);
+      assert((await notice.innerText()).includes('Mikrofonen är avstängd'));
+      await page.getByRole('button', { name: 'Slå på mikrofon', exact: true }).click();
+      assert.equal(await page.evaluate(() => voiceTest.microphone.enabled), true);
       await page.evaluate(() => voiceTest.speak('Vi är fyra i familjen', 'first'));
       await page.waitForFunction(() => voiceTest.calls.some(call => call.type === 'response.create'));
       assert.equal(requests.length, 1);
       assert.equal(requests[0].message, 'Vi är fyra i familjen');
+      const spokenReply = await page.evaluate(() => voiceTest.calls.find(call => call.type === 'response.create').response);
+      assert.deepEqual(spokenReply.input, []);
+      assert(spokenReply.instructions.includes(JSON.stringify('Hej! Jag hjälper dig hitta rätt abonnemang.')));
+      assert.deepEqual(spokenReply.output_modalities, ['audio']);
       assert((await page.locator('.dealett-chat-messages').innerText()).includes('Vi är fyra i familjen'));
       assert((await page.locator('.dealett-chat-messages').innerText()).includes('Jag hjälper dig'));
       assert.equal(await input.inputValue(), 'Min oskickade text');
       await page.evaluate(() => voiceTest.emit({ type: 'output_audio_buffer.started' }));
       assert((await notice.innerText()).includes('pratar'));
+      assert.equal(await page.locator('.dealett-voice-orb-flow').evaluate(element => getComputedStyle(element).animationName), 'none');
+      const callControls = await page.locator('.dealett-voice-controls').boundingBox();
+      const composer = await page.locator('[data-home-ai-form]').boundingBox();
+      assert(callControls.y + callControls.height <= composer.y + 1, 'Call controls must not overlap the text composer');
       if (process.env.CHAT_SCREENSHOT_DIR) await page.locator('.hero-ai-guide__composer').screenshot({ path: path.join(process.env.CHAT_SCREENSHOT_DIR, `voice-${width}.png`) });
       const boxes = await Promise.all([mic.boundingBox(), page.locator('[data-home-ai-form] [type="submit"]').boundingBox(), input.boundingBox()]);
       assert(boxes.every(box => box && box.width > 15 && box.x >= 0 && box.x + box.width <= width));
       assert(boxes[0].x + boxes[0].width <= boxes[1].x + 1, 'Microphone and send must not overlap');
-      await mic.click();
+      await page.getByRole('button', { name: 'Avsluta samtal', exact: true }).click();
+      assert.equal(await page.locator('.dealett-voice-orb').isVisible(), false);
       assert.equal(await mic.getAttribute('aria-pressed'), 'false');
       assert.equal(await page.evaluate(() => voiceTest.stopped), 1);
       await mic.click();
@@ -133,17 +163,95 @@ async function run() {
       await page.getByRole('button', { name: '+ Ny chatt', exact: true }).click();
       assert.equal(await page.evaluate(() => voiceTest.stopped), 1);
       assert.equal(await widgetMic.getAttribute('aria-pressed'), 'false');
+      const minuteTimers = await page.evaluate(() => voiceTest.minuteTimers || 0);
       await widgetMic.click();
       await page.waitForFunction(() => document.querySelector('.dealett-chat-voice-notice').textContent.includes('Lyssnar'));
-      await page.evaluate(() => voiceTest.expire());
+      assert.equal(await page.evaluate(() => voiceTest.minuteTimers || 0), minuteTimers, 'Voice must not schedule a one-minute cutoff');
+      await page.getByRole('button', { name: 'Avsluta samtal', exact: true }).click();
       assert.equal(await page.evaluate(() => voiceTest.stopped), 2);
       assert.equal(await widgetMic.getAttribute('aria-pressed'), 'false');
-      assert((await notice.innerText()).includes('efter 1 minut'));
+      assert.equal(await notice.isVisible(), false);
       assert.equal(await widgetInput.isEnabled(), true);
       assert.deepEqual(errors, []);
       await page.close();
     }
-    console.log('Voice chat desktop/mobile, transcript continuity, text fallback, permission denial and cleanup passed.');
+    const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
+    try {
+      await page.addInitScript(() => {
+        window.SpeechRecognition = class {
+          start() { window.recognition = this; }
+          abort() { this.onend(); }
+        };
+      });
+      const aiRequests = [];
+      await page.route('**/api/**', route => {
+        if (['/api/chat', '/api/voice/session'].includes(new URL(route.request().url()).pathname)) {
+          aiRequests.push(route.request().url());
+          return route.fulfill({ status: 423 });
+        }
+        return route.continue();
+      });
+      await page.goto(`http://127.0.0.1:${server.address().port}/`, { waitUntil: 'domcontentloaded' });
+      const input = page.locator('#home-ai-question');
+      await input.fill('Jag söker');
+      await page.getByRole('button', { name: 'Diktera meddelande' }).first().click();
+      await page.evaluate(() => {
+        if (recognition.lang !== 'sv-SE') throw new Error('Expected Swedish dictation');
+        const result = Object.assign([{ transcript: 'ett familjeabonnemang' }], { isFinal: true });
+        recognition.onresult({ resultIndex: 0, results: [result] });
+        recognition.onresult({ resultIndex: 0, results: [result] });
+        recognition.onend();
+      });
+      assert.equal(await input.inputValue(), 'Jag söker ett familjeabonnemang');
+      assert.deepEqual(aiRequests, []);
+    } finally {
+      await page.close();
+    }
+    const levelsPage = await browser.newPage();
+    try {
+      await levelsPage.goto(`http://127.0.0.1:${server.address().port}/`);
+      await levelsPage.evaluate(async () => {
+        const { createChatVoice } = await import('/assets/chat-voice.js');
+        const context = new AudioContext();
+        await context.resume();
+        const tone = context.createOscillator();
+        const input = context.createMediaStreamDestination();
+        const output = context.createMediaStreamDestination();
+        tone.connect(input);
+        tone.connect(output);
+        tone.start();
+        window.audioTest = { context, tone, input, output, levels: {}, updates: 0 };
+        navigator.mediaDevices.getUserMedia = async () => input.stream;
+        window.DealettNetwork.fetchJson = async () => ({ sdp: 'test-answer' });
+        window.RTCPeerConnection = class {
+          constructor() { audioTest.peer = this; }
+          addTrack() {}
+          createDataChannel() { return this.channel = { readyState: 'open', close() {}, send() {} }; }
+          async createOffer() { return { sdp: 'test-offer' }; }
+          async setLocalDescription() {}
+          async setRemoteDescription() { this.channel.onopen(); }
+          close() {}
+        };
+        audioTest.controller = createChatVoice({ language: () => 'sv', onState() {}, onTranscript() {},
+          onLevels(levels) { audioTest.levels = levels; audioTest.updates++; } });
+        await audioTest.controller.start();
+        audioTest.peer.ontrack({ streams: [output.stream] });
+      });
+      await levelsPage.waitForFunction(() => audioTest.levels.input > .5 && audioTest.levels.output > .5);
+      await levelsPage.evaluate(() => audioTest.controller.setMuted(true));
+      await levelsPage.waitForFunction(() => audioTest.levels.input < .01 && audioTest.levels.output > .5);
+      assert.equal(await levelsPage.evaluate(() => audioTest.input.stream.getAudioTracks()[0].enabled), false);
+      await levelsPage.evaluate(() => audioTest.controller.setMuted(false));
+      await levelsPage.waitForFunction(() => audioTest.levels.input > .5);
+      await levelsPage.evaluate(() => audioTest.controller.stop());
+      assert.deepEqual(await levelsPage.evaluate(() => audioTest.levels), { input: 0, output: 0 });
+      assert.equal(await levelsPage.evaluate(() => audioTest.input.stream.getAudioTracks()[0].readyState), 'ended');
+      const updates = await levelsPage.evaluate(() => audioTest.updates);
+      await levelsPage.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      assert.equal(await levelsPage.evaluate(() => audioTest.updates), updates);
+      await levelsPage.evaluate(async () => { audioTest.tone.stop(); audioTest.output.stream.getTracks().forEach(track => track.stop()); await audioTest.context.close(); });
+    } finally { await levelsPage.close(); }
+    console.log('Voice orb, audio levels, mute, end call, cleanup and independent dictation passed.');
   } finally {
     await browser.close();
     await new Promise(resolve => server.close(resolve));

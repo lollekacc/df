@@ -1482,12 +1482,17 @@
     const maxRecoveryMessages = 250;
     let isSending = false;
     let voiceController = null;
+    let dictation = null;
     let voiceLoadVersion = 0;
     let voiceState = 'idle';
     let voiceDetail = '';
+    let voiceMuted = false;
     const stopVoice = () => {
       voiceLoadVersion += 1;
       voiceController?.stop();
+      const recognition = dictation;
+      dictation = null;
+      recognition?.abort();
       voiceState = 'idle';
       voiceDetail = '';
       renderVoice();
@@ -1608,13 +1613,26 @@
     const heroSend = heroForm?.querySelector('[type="submit"]');
     const heroInitialPlaceholder = heroInput?.placeholder;
     const voiceButtons = [];
+    const dictationButtons = [];
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const voiceNotice = document.createElement('div');
     voiceNotice.className = 'dealett-chat-voice-notice';
-    voiceNotice.setAttribute('role', 'status');
+    voiceNotice.innerHTML = '<div class="dealett-voice-visual" hidden><div class="dealett-voice-orb" aria-hidden="true"><div class="dealett-voice-orb-flow"></div></div></div><div class="dealett-voice-status" role="status" aria-live="polite"></div><div class="dealett-voice-controls" hidden><button type="button" class="dealett-voice-mute" aria-pressed="false"></button><button type="button" class="dealett-voice-end"></button></div>';
+    const voiceVisual = voiceNotice.querySelector('.dealett-voice-visual');
+    const voiceOrb = voiceNotice.querySelector('.dealett-voice-orb');
+    const voiceStatus = voiceNotice.querySelector('.dealett-voice-status');
+    const voiceControls = voiceNotice.querySelector('.dealett-voice-controls');
+    const voiceMuteButton = voiceNotice.querySelector('.dealett-voice-mute');
+    const voiceEndButton = voiceNotice.querySelector('.dealett-voice-end');
+    voiceMuteButton.addEventListener('click', () => voiceController?.setMuted(!voiceMuted));
+    voiceEndButton.addEventListener('click', () => { stopVoice(); voiceButtons.find(button => button.getClientRects().length)?.focus({ preventScroll: true }); });
     voiceNotice.hidden = true;
     form.before(voiceNotice);
     const voiceCopy = {
       sv: {
+        orbListening: 'Lyssnar', orbThinking: 'Tänker…', orbSpeaking: 'Dealett AI pratar', mute: 'Stäng av mikrofon', unmute: 'Slå på mikrofon', muted: 'Mikrofonen är avstängd', end: 'Avsluta samtal',
+        dictation: 'Diktera meddelande', stopDictation: 'Avsluta diktering',
+        dictating: 'Lyssnar – tala in ditt meddelande', dictationFailed: 'Dikteringen kunde inte slutföras. Försök igen eller skriv ditt meddelande.',
         start: 'Starta röstsamtal', stop: 'Avsluta röstsamtal', connecting: 'Ansluter mikrofonen…',
         listening: 'Lyssnar – prata med Dealett AI', thinking: 'Dealett AI tänker…', speaking: 'Dealett AI pratar – du kan avbryta genom att prata',
         disclosure: 'Rösten är AI-genererad.', permissionDenied: 'Tillåt mikrofonen i webbläsaren och försök igen.',
@@ -1623,10 +1641,14 @@
         playbackBlocked: 'Ljudet kunde inte spelas upp. Tillåt ljud och starta röstsamtalet igen.',
         connectionFailed: 'Röstsamtalet kunde inte anslutas eller avbröts. Försök igen eller skriv ditt meddelande.',
         replyFailed: 'Röstsamtalet pausades. Försök igen med meddelandet i chatten.',
+        serviceUnavailable: 'Röstsamtal är otillgängliga just nu. Du kan fortfarande skriva.',
         rateLimited: 'För många röstsamtal. Vänta en stund och försök igen.',
-        previewOnly: 'Röstsamtal är inte tillgängliga i förhandsvisningen.', sessionEnded: 'Röstsamtalet avslutades efter 1 minut. Du kan fortsätta skriva eller starta ett nytt röstsamtal.',
+        previewOnly: 'Röstsamtal är inte tillgängliga i förhandsvisningen.',
       },
       en: {
+        orbListening: 'Listening', orbThinking: 'Thinking…', orbSpeaking: 'Dealett AI is speaking', mute: 'Mute microphone', unmute: 'Unmute microphone', muted: 'Microphone muted', end: 'End call',
+        dictation: 'Dictate message', stopDictation: 'Stop dictation',
+        dictating: 'Listening – dictate your message', dictationFailed: 'Dictation could not finish. Try again or type your message.',
         start: 'Start voice conversation', stop: 'End voice conversation', connecting: 'Connecting microphone…',
         listening: 'Listening – talk to Dealett AI', thinking: 'Dealett AI is thinking…', speaking: 'Dealett AI is speaking – speak to interrupt',
         disclosure: 'The voice is AI-generated.', permissionDenied: 'Allow microphone access in your browser and try again.',
@@ -1635,8 +1657,9 @@
         playbackBlocked: 'Audio could not play. Allow audio and start voice again.',
         connectionFailed: 'Voice could not connect or was disconnected. Try again or type your message.',
         replyFailed: 'Voice paused. Retry the message in the chat.',
+        serviceUnavailable: 'Voice conversations are unavailable right now. You can still type.',
         rateLimited: 'Too many voice connections. Wait a moment and try again.',
-        previewOnly: 'Voice is unavailable in the public preview.', sessionEnded: 'Voice ended after 1 minute. You can keep typing or start a new voice conversation.',
+        previewOnly: 'Voice is unavailable in the public preview.',
       },
     };
     const renderVoice = () => {
@@ -1651,19 +1674,100 @@
           ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/></svg>'
           : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>';
       });
-      voiceNotice.hidden = !active && !voiceDetail;
-      voiceNotice.textContent = active ? `${labels[voiceState]} · ${labels.disclosure}` : (labels[voiceDetail] || '');
+      dictationButtons.forEach(button => {
+        const label = dictation ? labels.stopDictation : labels.dictation;
+        button.setAttribute('aria-label', label);
+        button.title = label;
+        button.setAttribute('aria-pressed', String(Boolean(dictation)));
+      });
+      voiceNotice.hidden = !active && !dictation && !voiceDetail;
+      voiceVisual.hidden = voiceControls.hidden = !active;
+      voiceNotice.dataset.state = voiceState;
+      voiceNotice.dataset.muted = String(voiceMuted);
+      voiceMuteButton.disabled = voiceState === 'connecting';
+      voiceMuteButton.setAttribute('aria-pressed', String(voiceMuted));
+      const muteLabel = voiceMuted ? labels.unmute : labels.mute;
+      voiceMuteButton.setAttribute('aria-label', muteLabel);
+      voiceMuteButton.title = muteLabel;
+      voiceEndButton.title = labels.end;
+      voiceMuteButton.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 10V5a3 3 0 0 1 6 0v7a3 3 0 0 1-3 3M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8${voiceMuted ? 'M3 3l18 18' : 'M9 10v2a3 3 0 0 0 3 3'}"/></svg><span>${muteLabel}</span>`;
+      voiceEndButton.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg><span>${labels.end}</span>`;
+      voiceStatus.textContent = active ? `${voiceMuted && voiceState === 'listening' ? labels.muted : ({ listening: labels.orbListening, thinking: labels.orbThinking, speaking: labels.orbSpeaking }[voiceState] || labels[voiceState])} · ${labels.disclosure}`
+        : dictation ? labels.dictating : (labels[voiceDetail] || '');
     };
+    const dictate = target => {
+      if (dictation) { dictation.stop(); return; }
+      stopVoice();
+      const recognition = new SpeechRecognition();
+      dictation = recognition;
+      recognition.lang = chatLanguage === 'en' ? 'en-US' : 'sv-SE';
+      recognition.interimResults = false;
+      recognition.continuous = false;
+      const appliedResults = new Set();
+      const finish = (detail = '') => {
+        if (dictation !== recognition) return;
+        dictation = null;
+        voiceDetail = detail;
+        renderVoice();
+      };
+      recognition.onresult = event => {
+        if (dictation !== recognition) return;
+        const transcripts = [];
+        for (let index = event.resultIndex ?? 0; index < event.results.length; index += 1) {
+          const result = event.results[index];
+          if (!result.isFinal || appliedResults.has(index)) continue;
+          appliedResults.add(index);
+          transcripts.push(result[0].transcript.trim());
+        }
+        const transcript = transcripts.filter(Boolean).join(' ');
+        if (!transcript) return;
+        target.value = [target.value.trimEnd(), transcript].filter(Boolean).join(' ');
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      recognition.onerror = event => finish(
+        ['not-allowed', 'service-not-allowed'].includes(event.error) ? 'permissionDenied' : 'dictationFailed'
+      );
+      recognition.onend = () => finish();
+      try {
+        recognition.start();
+        renderVoice();
+      } catch {
+        finish('dictationFailed');
+      }
+    };
+    window.addEventListener('pagehide', () => { if (dictation) stopVoice(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && dictation) stopVoice(); });
     [root.querySelector('.dealett-chat-send'), heroSend].filter(Boolean).forEach(send => {
       send.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'dealett-chat-voice';
-      send.before(button);
+      if (SpeechRecognition && window.isSecureContext) {
+        const controls = document.createElement('div');
+        controls.className = 'dealett-chat-audio-controls';
+        const dictationButton = document.createElement('button');
+        dictationButton.type = 'button';
+        dictationButton.className = 'dealett-chat-dictation';
+        dictationButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6m4-9v12m4-15v18m4-12h6m-6 4h6m-6 4h4"/></svg>';
+        dictationButton.addEventListener('click', () => {
+          if (send === heroSend && !root.classList.contains('dealett-chat--inline')) {
+            conversationPresentation = 'homepage';
+            mountInlineChat();
+            openPanel({ skipGreeting: true });
+          }
+          dictate(send === heroSend ? heroInput : input);
+        });
+        dictationButtons.push(dictationButton);
+        controls.append(dictationButton, button);
+        send.before(controls);
+      } else {
+        send.before(button);
+      }
       voiceButtons.push(button);
       button.addEventListener('click', async () => {
         if (voiceState !== 'idle') { stopVoice(); return; }
         if (isSending || failedTurn) return;
+        if (dictation) stopVoice();
         if (heroForm) { conversationPresentation = 'homepage'; mountInlineChat(); }
         openPanel({ skipGreeting: true });
         const version = ++voiceLoadVersion;
@@ -1676,6 +1780,13 @@
             if (version !== voiceLoadVersion) return;
             voiceController = createChatVoice({
               language: () => chatLanguage,
+              onMute: muted => { voiceMuted = muted; renderVoice(); },
+              onLevels: levels => {
+                const level = Math.max(voiceMuted ? 0 : levels.input, levels.output);
+                voiceOrb.style.setProperty('--voice-level', level.toFixed(3));
+                voiceOrb.style.setProperty('--voice-scale', (1 + level * 0.13).toFixed(3));
+                voiceOrb.style.setProperty('--voice-shift', `${(level * 22).toFixed(2)}%`);
+              },
               onState: (state, detail) => { voiceState = state; voiceDetail = detail; renderVoice(); },
               onTranscript: transcript => new Promise(resolve => {
                 const accepted = sendMessage(transcript, { voice: true, onVoiceReply: resolve });
