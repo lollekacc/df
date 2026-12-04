@@ -112,7 +112,7 @@
   };
 
   const fetchChat = async (resource, options = {}) => {
-    const { onDelta, timeoutMs = 60000, signal, label = 'Dealett assistant', ...fetchOptions } = options;
+    const { onDelta, onReplyReady, timeoutMs = 60000, signal, label = 'Dealett assistant', ...fetchOptions } = options;
     const controller = new AbortController();
     const abort = () => controller.abort();
     if (signal?.aborted) controller.abort();
@@ -133,8 +133,10 @@
       reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
+      let earlyReply = null;
       while (true) {
         const { value, done } = await reader.read();
+        if (controller.signal.aborted) throw new Error('Chat response was cancelled');
         buffer += done ? decoder.decode() : decoder.decode(value, { stream: true });
         let boundary;
         while ((boundary = /\r?\n\r?\n/.exec(buffer))) {
@@ -150,7 +152,15 @@
             if (firstTextMs === null) firstTextMs = Math.round(performance.now() - started);
             onDelta?.(payload.text);
           }
+          if (event === 'reply' && typeof payload.text === 'string') {
+            if (earlyReply !== null && earlyReply !== payload.text) throw new Error('Chat reply changed');
+            if (earlyReply === null) {
+              earlyReply = payload.text;
+              onReplyReady?.(payload.text);
+            }
+          }
           if (event === 'done') {
+            if (earlyReply !== null && payload.reply !== earlyReply) throw new Error('Chat reply changed');
             return { ...payload, clientPerformance: { firstTextMs, totalMs: Math.round(performance.now() - started) } };
           }
         }

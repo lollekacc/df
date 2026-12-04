@@ -36,8 +36,11 @@ setOpenAiTransportForTests(async (_url, options) => {
   })() };
 });
 (async () => {
-  const server = createServer();
+  const server = require('node:http').createServer();
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  process.env.CORS_ORIGINS = `http://127.0.0.1:${server.address().port}`;
+  const application = createServer();
+  server.on('request', (request, response) => application.emit('request', request, response));
   const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN, headless: true });
   try {
     for (const width of [1440, 390]) {

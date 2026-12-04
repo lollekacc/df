@@ -15,7 +15,8 @@
     "test:checkout:visual": "node scripts/checkout-visual-test.js",
     "test:chat": "node scripts/home-chat-functional-test.js && node scripts/multi-chat-functional-test.js && npm run test:chat-network",
     "test:chat-network": "node --test scripts/chat-network.test.js",
-    "test:chat-stream": "node scripts/chat-stream-functional-test.js"
+    "test:chat-stream": "node scripts/chat-stream-functional-test.js",
+    "test:chat-voice": "node scripts/chat-voice-functional-test.js && node scripts/chat-voice-stream-functional-test.js"
   },
   "devDependencies": {
     "@ffmpeg-installer/ffmpeg": "^1.1.0",

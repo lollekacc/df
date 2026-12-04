@@ -53,3 +53,20 @@ test('timeout and cancellation stay active after response headers', async () => 
     await assert.rejects(network.fetchChat('/api/chat', { timeoutMs: 20, signal: external.signal }), /aborted/);
   }
 });
+
+test('early full replies are delivered once but still require a matching successful done', async () => {
+  const early = 'Du kan spara. Men kontrollera byteskostnaden först.';
+  const prefix = `event: reply\ndata: ${JSON.stringify({ text: early })}\n\n`;
+  for (const ending of [
+    `event: done\ndata: ${JSON.stringify({ reply: early })}\n\n`,
+    'event: error\ndata: {"error":"Later failure"}\n\n',
+    'event: done\ndata: {"reply":"Changed reply"}\n\n',
+    '',
+  ]) {
+    const ready = [];
+    const promise = load(async () => response(prefix + prefix + ending)).fetchChat('/api/chat', { onReplyReady: text => ready.push(text) });
+    if (ending.includes(early)) assert.equal((await promise).reply, early);
+    else await assert.rejects(promise);
+    assert.deepEqual(ready, [early]);
+  }
+});
