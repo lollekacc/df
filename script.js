@@ -1788,8 +1788,8 @@
                 voiceOrb.style.setProperty('--voice-shift', `${(level * 22).toFixed(2)}%`);
               },
               onState: (state, detail) => { voiceState = state; voiceDetail = detail; renderVoice(); },
-              onTranscript: transcript => new Promise(resolve => {
-                const accepted = sendMessage(transcript, { voice: true, onVoiceReply: resolve });
+              onTranscript: (transcript, onReplyReady) => new Promise(resolve => {
+                const accepted = sendMessage(transcript, { voice: true, onVoiceReply: resolve, onVoiceReplyReady: onReplyReady });
                 if (accepted === false) resolve(null);
               }),
             });
@@ -3709,6 +3709,9 @@
       try {
         const response = await window.DealettNetwork.fetchChat('/api/chat', {
           onDelta: showDelta,
+          onReplyReady: reply => {
+            if (!requestController.signal.aborted) options.onVoiceReplyReady?.(reply);
+          },
           label: 'Dealett assistant',
           method: 'POST',
           timeoutMs: 60000,
@@ -3718,6 +3721,7 @@
             conversationId: chatSessionId,
             conversationToken,
             sessionId: chatSessionId,
+            ...(options.voice === true ? { voice: true } : {}),
             message,
             language: chatLanguage,
             clientMessage: clientRecord ? {

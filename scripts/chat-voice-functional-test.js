@@ -40,7 +40,14 @@ async function run() {
           addTrack() {}
           createDataChannel() {
             this.channel = {
-              readyState: 'connecting', send(data) { voiceTest.calls.push(JSON.parse(data)); },
+              readyState: 'connecting', send(data) {
+                const event = JSON.parse(data);
+                voiceTest.calls.push(event);
+                if (event.type === 'response.create') {
+                  voiceTest.responseId = `response-${voiceTest.calls.length}`;
+                  queueMicrotask(() => voiceTest.emit({ type: 'response.created', response: { id: voiceTest.responseId, metadata: event.response.metadata } }));
+                }
+              },
               close() { this.readyState = 'closed'; this.onclose?.(); },
             };
             return this.channel;
@@ -103,7 +110,7 @@ async function run() {
       assert((await page.locator('.dealett-chat-messages').innerText()).includes('Vi är fyra i familjen'));
       assert((await page.locator('.dealett-chat-messages').innerText()).includes('Jag hjälper dig'));
       assert.equal(await input.inputValue(), 'Min oskickade text');
-      await page.evaluate(() => voiceTest.emit({ type: 'output_audio_buffer.started' }));
+      await page.evaluate(() => voiceTest.emit({ type: 'output_audio_buffer.started', response_id: voiceTest.responseId }));
       assert((await notice.innerText()).includes('pratar'));
       assert.equal(await page.locator('.dealett-voice-orb-flow').evaluate(element => getComputedStyle(element).animationName), 'none');
       const callControls = await page.locator('.dealett-voice-controls').boundingBox();
