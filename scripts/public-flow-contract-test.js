@@ -57,16 +57,52 @@ assert(
 );
 
 const chatOfferRendererStart = chat.indexOf('const renderChatOfferCards =');
-const chatBindingLine = chat.indexOf('card.bindingLabel ?', chatOfferRendererStart);
-const chatDataLine = chat.indexOf('card.dataLabel ?', chatOfferRendererStart);
-const chatPriceLine = chat.indexOf('card.monthlyPriceLabel ?', chatOfferRendererStart);
+const chatOfferRendererEnd = chat.indexOf('const hydrateStoredConversation =', chatOfferRendererStart);
 assert(
-  chatOfferRendererStart !== -1 &&
-    chatBindingLine > chatOfferRendererStart &&
-    chatBindingLine < chatDataLine &&
-    chatDataLine < chatPriceLine,
-  'Chat offer cards do not show the binding period as their first information line.'
+  chatOfferRendererStart !== -1 && chatOfferRendererEnd > chatOfferRendererStart,
+  'The chat offer renderer is not available for contract testing.'
 );
+const createChatElement = () => ({
+  children: [],
+  append(child) { this.children.push(child); },
+  querySelector() { return null; },
+  addEventListener() {},
+});
+for (const language of ['sv', 'en']) {
+  const messageItem = createChatElement();
+  const context = {
+    document: { createElement: createChatElement },
+    getProviderClass: () => '',
+    getOperatorLogo: () => '',
+    getSafeChatUrl: () => '',
+    escapeChatText: (value) => String(value || ''),
+    chatLanguage: language,
+    fitChatOffers() {},
+    scrollMessages() {},
+    messageItem,
+    offerCards: [{
+      bindingTitle: language === 'sv' ? 'Bindningstid' : 'Binding period',
+      bindingLabel: language === 'sv' ? '24 mån bindningstid' : '24 months',
+      dataTitle: language === 'sv' ? 'Surf' : 'Data',
+      dataLabel: '100 GB',
+      monthlyPriceTitle: language === 'sv' ? 'Pris' : 'Price',
+      monthlyPriceLabel: '299 kr',
+    }],
+  };
+  vm.runInNewContext(
+    `${chat.slice(chatOfferRendererStart, chatOfferRendererEnd)}\nrenderChatOfferCards(messageItem, offerCards);`,
+    context
+  );
+  const markup = messageItem.children[0]?.children[0]?.innerHTML || '';
+  const values = [...markup.matchAll(/<p class="offer-card__stat-value">([^<]*)<\/p>/g)]
+    .map((match) => match[1]);
+  assert(
+    values.length === 3 &&
+      values[0] === (language === 'sv' ? '24 mån' : '24 months') &&
+      values[1] === '100 GB' && values[2] === '299 kr',
+    `Chat offer cards do not show binding period, data, and price in order (${language}).`
+  );
+}
 
 const initialBest = {
   planId: 'tele2-unlimited',
