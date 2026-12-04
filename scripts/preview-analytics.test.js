@@ -5,11 +5,13 @@ const path = require('node:path');
 const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../assets/preview-analytics.js'), 'utf8');
 
-async function setup({ hostname = 'preview.dealett.se', pathname = '/', search = '', saved, token = 'phc_test' } = {}) {
+async function setup({ hostname = 'preview.dealett.se', pathname = '/', search = '', saved, token = 'phc_test', configFailures = 0 } = {}) {
   const elements = [];
   const events = [];
   const storage = new Map(saved ? [['dealett-preview-consent-v1', JSON.stringify(saved)]] : []);
   const listeners = {};
+  const timers = [];
+  let configRequests = 0;
   const element = (tag) => {
     const children = new Map();
     const handlers = {};
@@ -20,10 +22,10 @@ async function setup({ hostname = 'preview.dealett.se', pathname = '/', search =
     };
   };
   const context = {
-    URL, Date, Set, location: { hostname, pathname, search, hash: '', origin: `https://${hostname}`, href: `https://${hostname}${pathname}${search}` },
+    URL, Date, Set, navigator: { onLine: true }, setTimeout: (fn) => { timers.push(fn); return timers.length; }, location: { hostname, pathname, search, hash: '', origin: `https://${hostname}`, href: `https://${hostname}${pathname}${search}` },
     localStorage: { getItem: (key) => storage.get(key) || null, setItem: (key, value) => storage.set(key, value) },
     document: { readyState: 'complete', createElement: element, head: { append: (node) => elements.push(node) }, body: { append: (...nodes) => elements.push(...nodes) }, addEventListener: (name, fn) => { listeners[name] = fn; } },
-    fetch: async () => ({ ok: true, json: async () => ({ projectToken: token, apiHost: 'https://eu.i.posthog.com' }) }),
+    fetch: async () => { configRequests += 1; if (configRequests <= configFailures) throw new Error('offline'); return { ok: true, json: async () => ({ projectToken: token, apiHost: 'https://eu.i.posthog.com' }) }; },
     addEventListener: (name, fn) => { listeners[name] = fn; },
   };
   context.window = context;
@@ -43,11 +45,11 @@ async function setup({ hostname = 'preview.dealett.se', pathname = '/', search =
   const panel = elements.find((node) => node.className === 'preview-consent');
   const click = (choice) => panel.querySelector(`[data-choice="${choice}"]`).handlers.click();
   const load = () => elements.find((node) => node.tag === 'script')?.onload();
-  return { elements, events, storage, panel, click, load, listeners, sdk, get options() { return options; }, get recording() { return recording; }, get optedOut() { return optedOut; } };
+  return { context, timers, get configRequests() { return configRequests; }, async retry() { timers.shift()?.(); await new Promise(setImmediate); }, elements, events, storage, panel, click, load, listeners, sdk, get options() { return options; }, get recording() { return recording; }, get optedOut() { return optedOut; } };
 }
 
-test('does not load third-party code before consent or after rejection', async () => {
-  const state = await setup();
+test('saved rejection prevents third-party loading', async () => {
+  const state = await setup({ saved: { analytics: false, replay: false, at: Date.now() } });
   assert.ok(state.panel);
   assert.equal(state.elements.some((node) => node.tag === 'script'), false);
   state.click('reject');
@@ -77,7 +79,7 @@ test('recording requires separate consent and withdrawal stops all events', asyn
   state.load();
   assert.equal(state.recording, true);
   assert.equal(state.options.session_recording.maskAllInputs, true);
-  assert.equal(state.options.session_recording.maskTextSelector, '*');
+  assert.equal(state.options.session_recording.maskTextSelector, '[data-private], .ph-mask');
   state.click('reject');
   assert.equal(state.recording, false);
   assert.equal(state.optedOut, true);
@@ -94,11 +96,11 @@ test('withdrawal while SDK is loading prevents initialization', async () => {
   state.load();
   assert.equal(state.options, undefined);
 });
-test('expired consent and private pages cannot start tracking', async () => {
+test('preview refreshes expired team defaults but excludes private pages', async () => {
   const saved = { analytics: true, replay: true, at: Date.now() - 181 * 86400000 };
   const expired = await setup({ saved });
-  assert.equal(expired.elements.some((node) => node.tag === 'script'), false);
-  assert.equal(expired.panel.hidden, false);
+  assert.equal(expired.elements.some((node) => node.tag === 'script'), true);
+  assert.equal(expired.panel.hidden, true);
   const privateState = await setup({ pathname: '/bestallning.html', saved: { ...saved, at: Date.now() } });
   assert.equal(privateState.elements.some((node) => node.tag === 'script'), false);
 });
@@ -111,4 +113,58 @@ test('cross-tab withdrawal stops collection and query URLs disable replay', asyn
   assert.equal(state.optedOut, true);
   assert.equal(state.options.disable_persistence, true);
   assert.equal(state.panel.hidden, false);
+});
+
+test('failed SDK download retries without changing consent or duplicating the page', async () => {
+  const state = await setup();
+  const consent = state.storage.get('dealett-preview-consent-v1');
+  state.elements.find(node => node.tag === 'script').onerror();
+  state.listeners.online(); state.listeners.focus(); state.listeners.pageshow();
+  assert.equal(state.timers.length, 1);
+  await state.retry();
+  const scripts = state.elements.filter(node => node.tag === 'script');
+  assert.equal(scripts.length, 2);
+  scripts[1].onload();
+  assert.equal(state.recording, true);
+  assert.equal(state.storage.get('dealett-preview-consent-v1'), consent);
+  assert.equal(state.elements.filter(node => node.className === 'preview-consent').length, 1);
+  state.listeners.focus();
+  assert.equal(state.timers.length, 0);
+});
+test('configuration download recovers and mounts once', async () => {
+  const state = await setup({ configFailures: 1 });
+  assert.equal(state.panel, undefined);
+  await state.retry();
+  assert.equal(state.configRequests, 2);
+  assert.equal(state.elements.filter(node => node.className === 'preview-consent').length, 1);
+  state.load();
+  assert.equal(state.recording, true);
+});
+test('recovery is bounded after repeated network failure', async () => {
+  const state = await setup({ configFailures: 20 });
+  for (let i = 0; i < 6; i++) { state.listeners.online(); await state.retry(); }
+  assert.equal(state.configRequests, 4);
+  assert.equal(state.timers.length, 0);
+});
+test('pending recovery respects withdrawal and offline or hidden state', async () => {
+  for (const condition of ['withdrawn', 'offline', 'hidden']) {
+    const state = await setup();
+    state.elements.find(node => node.tag === 'script').onerror();
+    if (condition === 'withdrawn') state.click('reject');
+    if (condition === 'offline') state.context.navigator.onLine = false;
+    if (condition === 'hidden') state.context.document.visibilityState = 'hidden';
+    await state.retry();
+    assert.equal(state.elements.filter(node => node.tag === 'script').length, 1);
+    assert.equal(state.recording, false);
+  }
+});
+test('wake events do not restart healthy or intentionally disabled replay', async () => {
+  for (const replay of [true, false]) {
+    const state = await setup({ saved: { analytics: true, replay, at: Date.now() } });
+    state.load();
+    state.sdk.startSessionRecording = () => { throw new Error('Unexpected restart'); };
+    for (const event of ['focus', 'online', 'pageshow', 'visibilitychange']) state.listeners[event]();
+    assert.equal(state.timers.length, 0);
+    assert.equal(state.recording, replay);
+  }
 });

@@ -10,6 +10,25 @@
   let config;
   let panel;
   let settings;
+  let configLoading = false;
+  let recoveryTimer;
+  let recoveryAttempts = 0;
+  const scheduleRecovery = () => {
+    if (client || loading || configLoading || recoveryTimer || recoveryAttempts >= 3 ||
+        document.visibilityState === 'hidden' || navigator.onLine === false || privatePage) return;
+    if (config && !allowed()) return;
+    recoveryTimer = setTimeout(() => {
+      recoveryTimer = null;
+      if (client || loading || configLoading || document.visibilityState === 'hidden' || navigator.onLine === false) return;
+      if (config) {
+        consent = readConsent();
+        if (!allowed()) return;
+      }
+      recoveryAttempts += 1;
+      if (config) applyConsent();
+      else loadConfig();
+    }, 10000);
+  };
   const readConsent = () => {
     try {
       const value = JSON.parse(localStorage.getItem(consentKey));
@@ -54,7 +73,8 @@
     script.async = true;
     script.onload = () => {
       loading = false;
-      if (!allowed() || !window.posthog?.init) return;
+      if (!allowed()) return;
+      if (!window.posthog?.init) { script.remove(); scheduleRecovery(); return; }
       window.posthog.init(config.projectToken, {
         api_host: config.apiHost,
         ui_host: 'https://eu.posthog.com',
@@ -103,7 +123,7 @@
         },
       });
     };
-    script.onerror = () => { loading = false; script.remove(); };
+    script.onerror = () => { loading = false; script.remove(); scheduleRecovery(); };
     document.head.append(script);
   };
   const save = (analytics, replay) => {
@@ -219,8 +239,14 @@
       }
     }, { passive: true });
   };
-  fetch('/assets/preview-analytics.json', { credentials: 'omit', cache: 'no-store' })
-    .then((response) => response.ok ? response.json() : null)
+  const loadConfig = () => {
+    if (config || configLoading) return;
+    configLoading = true;
+    return fetch('/assets/preview-analytics.json', { credentials: 'omit', cache: 'no-store' })
+    .then((response) => {
+      if (!response.ok) throw new Error('Analytics configuration unavailable');
+      return response.json();
+    })
     .then((value) => {
       if (!/^phc_[a-zA-Z0-9]+$/.test(value?.projectToken || '') || value.apiHost !== 'https://eu.i.posthog.com') return;
       config = value;
@@ -231,5 +257,12 @@
       }
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
       else mount();
-    }).catch(() => {});
+    }).catch(() => {}).finally(() => {
+      configLoading = false;
+      if (!config) scheduleRecovery();
+    });
+  };
+  for (const event of ['online', 'focus', 'pageshow']) window.addEventListener(event, scheduleRecovery);
+  document.addEventListener('visibilitychange', scheduleRecovery);
+  loadConfig();
 })();
