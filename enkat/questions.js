@@ -11,7 +11,8 @@ export const questions = [
     hint: 'Välj gärna flera.',
     multiple: true,
     exclusive: 'Ingen särskild',
-    options: ['Telia', 'Tele2', 'Telenor', 'Tre', 'Halebop', 'Annan operatör', 'Ingen särskild']
+    writeIn: 'Annan operatör',
+    options: ['Telia', 'Tele2', 'Telenor', 'Tre', 'Annan operatör', 'Ingen särskild']
   },
   {
     id: 'intent',

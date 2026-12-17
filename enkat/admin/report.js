@@ -1,4 +1,4 @@
-import { questions as shortQuestions } from '/questions.js?v=short1'
+import { questions as shortQuestions } from '/questions.js?v=short2'
 import { questions as legacyQuestions } from './legacy-questions.js'
 import { brands, mentions, distribution } from './statistics.js'
 
@@ -147,6 +147,11 @@ function render(data, source, short) {
       if (q.id === 'switch') panel.classList.add('new-page')
       results.append(panel)
       for (const [label, n] of rows) add(q.title + ' ' + context, label, n, valid)
+    }
+    if (short && feedbackCount) {
+      $('#responses').replaceChildren(privateText('Annan operatör · Visar de ' + count(feedback.length) +
+        ' senaste av ' + count(feedbackCount), feedback))
+      $('#private').hidden = false
     }
     if (!short) {
       const names = 'Namn som räknas vid helordsträff är ' + brands.join(', ') +

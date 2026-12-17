@@ -134,7 +134,7 @@ footer button { font-weight: 520 }
   .track progress { opacity: 1 }
   .track::before, .track span { display: none }
 }
-textarea { width: 100%; resize: vertical; font-size: 1.06rem; line-height: 1.5; min-height: 125px; margin-top: 1.25rem; display: block }
+textarea { width: 100%; resize: vertical; font-size: 1.06rem; line-height: 1.5; min-height: 4.5rem; min-width: 0; display: block }
 textarea::placeholder { color: #647086 }
 .limit { text-align: right; font-size: .83rem; margin-top: 5px }
 .suggestions { display: flex; flex-wrap: wrap; gap: 10px }

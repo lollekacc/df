@@ -178,3 +178,17 @@ test('three questions accept multiple distinct operators and report separately f
   assert.deepEqual(data.feedback, [])
   assert.deepEqual((await report()).feedback, ['Feedback'])
 })
+
+test('operator write-ins stay separate from the public counts', async () => {
+  const { post, report, sqlite } = fixture()
+  const send = body => post(body, undefined, 'short')
+  const answers = { difficulty: 'Ganska svårt', operators: ['Tre'], intent: 'Vet inte', feedback: 'Vimla och Fello' }
+  await send({ event: 'start' })
+  sqlite.exec('UPDATE survey_short SET started = started - 5000')
+  assert.equal((await send({ event: 'submit', answers })).status, 400)
+  answers.operators.push('Annan operatör')
+  assert.equal((await send({ event: 'submit', answers })).status, 200)
+  const data = await report('?version=short')
+  assert.deepEqual(data.feedback, ['Vimla och Fello'])
+  assert.deepEqual(data.answers.operators.map(row => row.value), ['Tre', 'Annan operatör'])
+})

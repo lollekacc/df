@@ -1,4 +1,4 @@
-import { questions } from './questions.js?v=short1'
+import { questions } from './questions.js?v=short2'
 
 const $ = selector => document.querySelector(selector)
 const form = $('form')
@@ -99,6 +99,7 @@ function choices(q) {
   group.setAttribute('aria-labelledby', 'title')
   if (!q.multiple) group.setAttribute('aria-required', 'true')
   group.setAttribute('aria-describedby', q.hint ? 'hint error' : 'error')
+  const field = q.writeIn && element('textarea')
   for (const option of q.options) {
     const label = element('label')
     const input = element('input')
@@ -116,6 +117,10 @@ function choices(q) {
           }
         }
         answers[q.id] = inputs.filter(item => item.checked).map(item => item.value)
+        if (field && !answers[q.id].includes(q.writeIn)) {
+          field.value = ''
+          delete answers.feedback
+        }
       } else {
         answers[q.id] = option
       }
@@ -123,6 +128,19 @@ function choices(q) {
     })
     label.append(input, option)
     group.append(label)
+    if (option === q.writeIn) {
+      field.rows = 2
+      field.maxLength = 200
+      field.placeholder = 'Skriv en eller flera andra operatörer'
+      field.setAttribute('aria-label', field.placeholder)
+      field.value = answers.feedback || ''
+      field.oninput = () => {
+        if (field.value.trim() && !input.checked) input.click()
+        if (field.value.trim()) answers.feedback = field.value
+        else delete answers.feedback
+      }
+      group.append(field)
+    }
   }
   return group
 }

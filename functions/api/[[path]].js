@@ -56,7 +56,9 @@ async function withinLimit(db, ip, bucket) {
 
 function validateAnswers(input, questions) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return null
-  if (Object.keys(input).some(id => !questions.some(q => q.id === id))) return null
+  const writeIn = questions.find(q => q.writeIn)
+  if (Object.keys(input).some(id => !questions.some(q => q.id === id) &&
+    !(writeIn && id === 'feedback'))) return null
   const answers = {}
   for (const q of questions) {
     const raw = input[q.id] ?? ''
@@ -73,6 +75,11 @@ function validateAnswers(input, questions) {
     if (q.options && !q.options.includes(value)) return null
     if (value.length > q.maxLength) return null
     answers[q.id] = value
+  }
+  if (writeIn && 'feedback' in input) {
+    if (!answers[writeIn.id].includes(writeIn.writeIn) ||
+      typeof input.feedback !== 'string' || input.feedback.length > 200) return null
+    if (input.feedback.trim()) answers.feedback = input.feedback.trim()
   }
   return answers
 }
