@@ -85,11 +85,6 @@ em svg { position: absolute; width: 109%; height: .23em; left: -3%; bottom: .035
     radial-gradient(ellipse 45% 40% at 45% 60%, #9ec9ff7a, transparent);
 }
 .coast { display: block; width: 100%; height: auto; stroke: #0a2146; stroke-width: 3.3 }
-.motion { display: none; position: absolute; bottom: 3%; right: 3%; width: 44px; border-radius: 50%; color: var(--muted) }
-.motion svg { width: 32px; height: 32px; border: 1px solid #1637752b; border-radius: 50%; padding: 6px; stroke-width: 3; background: #ffffff70 }
-.motion:hover svg { background: white; border-color: currentColor }
-.motion path:last-child { fill: currentColor; stroke-width: 2 }
-.paused .motion path:first-child, .art:not(.paused) .motion path:last-child { display: none }
 p { line-height: 1.57; color: var(--muted); font-size: 1rem }
 .copy p { font-size: clamp(1.05rem, 1.31vw, 1.22rem); letter-spacing: -.012em; max-width: 26.5em; margin-top: .75em; text-wrap: pretty }
 .copy p:first-of-type { margin-top: clamp(24px, 3.2vh, 42px) }

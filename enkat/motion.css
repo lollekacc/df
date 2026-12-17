@@ -3,7 +3,6 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   em svg { animation: ink .58s .25s var(--ease) backwards }
-  .motion { display: inline-flex }
   .art::before { animation: sunlight 16s ease-in-out infinite alternate }
   .handset { animation: float 6.8s ease-in-out infinite; transform-origin: 300px 300px }
   .shadow { animation: shade 6.8s ease-in-out infinite; transform-origin: 288px 523px }
@@ -23,7 +22,6 @@
   .spark { transform-box: fill-box; transform-origin: center; animation: glint 8s 3.6s ease-in-out infinite }
   .spark + .spark { animation-delay: 7s }
   .coast > g:last-child .spark { animation-delay: 3.85s }
-  .paused::before, .paused .coast * { animation-play-state: paused }
   @media (hover: hover) and (pointer: fine) {
     .depth { transform: translate(var(--dx, 0), var(--dy, 0)); transition: transform .6s var(--ease) }
     .foreground { transform: translate(calc(2 * var(--dx, 0px)), calc(2 * var(--dy, 0px))) }

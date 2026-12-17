@@ -283,7 +283,6 @@ for (const opener of document.querySelectorAll('[data-dialog]')) {
 }
 
 const art = $('.art')
-const motion = $('.motion')
 const pointerMotion = matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)')
 
 function resetDepth() {
@@ -291,13 +290,8 @@ function resetDepth() {
   art.style.removeProperty('--dy')
 }
 
-motion.onclick = () => {
-  const paused = art.classList.toggle('paused')
-  motion.setAttribute('aria-label', paused ? 'Spela animationen' : 'Pausa animationen')
-  resetDepth()
-}
 art.addEventListener('pointermove', event => {
-  if (!pointerMotion.matches || art.classList.contains('paused') || event.pointerType !== 'mouse') return
+  if (!pointerMotion.matches || event.pointerType !== 'mouse') return
   const box = art.getBoundingClientRect()
   art.style.setProperty('--dx', ((event.clientX - box.left) / box.width - .5) * 10 + 'px')
   art.style.setProperty('--dy', ((event.clientY - box.top) / box.height - .5) * 8 + 'px')
