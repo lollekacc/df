@@ -4,20 +4,96 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>Enkät · Dealett</title>
-  <style>
-    body { margin: 0; min-height: 100svh; display: grid; place-items: center; background: #f7f6ef; color: #13382c; font: 1.125rem system-ui, sans-serif; }
-    main { padding: 2rem; }
-    strong { font-size: 1.4rem; letter-spacing: -.05em; }
-    h1 { margin: 2rem 0 1rem; font-size: clamp(2.5rem, 7vw, 5rem); line-height: 1.04; letter-spacing: -.055em; }
-    p { line-height: 1.5; }
-  </style>
+  <meta name="theme-color" content="#fcfbf7">
+  <title>Hur väljer du mobilabonnemang? · Dealett</title>
+  <link rel="icon" href="/favicon.png">
+  <link rel="preload" href="/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/survey.css">
+  <script type="module" src="/survey.js"></script>
 </head>
 <body>
-  <main>
-    <strong>Dealett</strong>
-    <h1>Enkäten är på väg.</h1>
-    <p>Här kommer du snart att kunna dela dina åsikter.</p>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="m12 2 8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5l8-3Z"/><path d="m8.5 11.5 2.5 2.6 4.8-5.2"/></symbol>
+  </svg>
+  <header class="wrap">
+    <img class="brand" src="/dealett.png" alt="Dealett" width="1790" height="385">
+    <button class="info" type="button" aria-haspopup="dialog" data-dialog="about">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4.5M12 8h.01"/></svg>
+      Om enkäten
+    </button>
+  </header>
+  <main class="wrap">
+    <section id="intro">
+      <div class="copy">
+        <h1 tabindex="-1">Lätt att hitta ett<br>abonnemang.<br><em>Svårare att <span>välja.<svg viewBox="0 0 180 22" preserveAspectRatio="none" aria-hidden="true"><path d="M2 17Q76 -6 172 6Q183 8 175 11C121 7 54 12 6 21Z"/></svg></span></em></h1>
+        <p>Att jämföra mobilabonnemang innebär ofta att hoppa mellan operatörernas hemsidor och själv reda ut villkoren.</p>
+        <p>Idén med <strong>Dealett</strong> är att samla alternativen på ett ställe. Jämför själv eller låt en AI-guide förklara vad som passar dig utifrån täckning, resor och familjens behov.</p>
+        <div class="actions">
+          <button type="button" class="primary" id="start" disabled>Starta enkäten <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <span class="time"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.5 2"/></svg>7 frågor · ca 2 min</span>
+        </div>
+        <noscript>Du behöver aktivera JavaScript för att svara på enkäten.</noscript>
+        <p id="test-info" hidden>Förhandsvisning · Inga svar sparas.</p>
+        <p id="entry-error" role="alert"></p>
+      </div>
+      <img class="art" src="/coast.svg" width="640" height="580" alt="" fetchpriority="high">
+    </section>
+
+    <section id="survey" hidden>
+      <div class="step-bar">
+        <span id="counter"></span>
+        <span id="test-flag" hidden>Förhandsvisning · svar sparas inte</span>
+      </div>
+      <progress id="progress" aria-labelledby="counter"></progress>
+      <form novalidate>
+        <div id="question"></div>
+        <label class="trap" aria-hidden="true">Webbplats<input name="website" type="text" autocomplete="off" tabindex="-1"></label>
+        <p id="error" role="alert"></p>
+        <div class="controls">
+          <button type="button" id="back"><svg aria-hidden="true"><use href="#arrow"/></svg>Tillbaka</button>
+          <button type="submit" class="primary"><span id="next"></span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+      </form>
+    </section>
+
+    <section id="done" hidden>
+      <img src="/sent.svg" width="198" height="126" alt="">
+      <h1 tabindex="-1">Tack för dina svar!</h1>
+      <p>Du hjälper oss att bygga en tjänst som gör det enklare att jämföra mobilabonnemang.</p>
+      <p class="test-end" hidden>Förhandsvisning · Inga svar har skickats eller sparats.</p>
+    </section>
   </main>
+  <footer class="wrap">
+    <span><svg aria-hidden="true"><use href="#shield"/></svg>Du tecknar inget abonnemang när du svarar.</span>
+    <button type="button" aria-haspopup="dialog" data-dialog="privacy">Integritet och villkor</button>
+  </footer>
+
+  <dialog id="about" aria-labelledby="about-title">
+    <button type="button" class="close" aria-label="Stäng"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <h2 id="about-title">Om enkäten</h2>
+    <p>Vi undersöker hur du väljer mobilabonnemang och om du skulle använda Dealett. Vi vill också veta vad som skulle få dig att välja en annan lösning. Alla svar är lika värdefulla.</p>
+    <h3>Vad är Dealett?</h3>
+    <p>Dealett är under utveckling. Idén är att du kan jämföra abonnemang från flera operatörer på samma sida, på egen hand eller med en AI-guide.</p>
+    <p>Guiden utgår från frågor om dig och ditt hushåll. Den tar hänsyn till sådant som täckning där du brukar vara, villkor utomlands och om det lönar sig att samla familjens abonnemang. Den visar vilka alternativ som passar dina behov och förklarar varför. <strong>Du väljer själv.</strong></p>
+    <h3>Vad innebär det att delta?</h3>
+    <p>Det är frivilligt. Du behöver inte lämna några kontaktuppgifter. Du kan gå tillbaka och ändra dina svar innan du skickar dem eller avbryta genom att stänga sidan.</p>
+  </dialog>
+  <dialog id="privacy" aria-labelledby="privacy-title">
+    <button type="button" class="close" aria-label="Stäng"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <h2 id="privacy-title">Integritet och villkor</h2>
+    <p id="contact"></p>
+    <p>Syftet är att undersöka intresset för Dealett. Deltagandet är frivilligt och innebär varken köp, avtal, utskick eller ersättning. Frågor om erbjudanden gäller tänkta situationer.</p>
+    <h3>Vad sparas?</h3>
+    <p>När du startar registrerar vi en slumpmässig kod, tidpunkt, vilken typ av kanal du kom via och hur långt du kommer i enkäten. Det gör att vi kan mäta hur många som slutför den. Vi använder inga analyskakor.</p>
+    <p>Svaren sparas först när du skickar dem. Skriv inte in namn, kontaktuppgifter eller andra personuppgifter. Endast sammanställd statistik delas med operatörer, utan fritext.</p>
+    <h3>Skydd och lagring</h3>
+    <p>Cloudflare hanterar driften och behandlar bland annat IP-adresser för att leverera och skydda tjänsten. För att begränsa missbruk används en kod baserad på IP-adressen som byts varje timme. Själva IP-adressen sparas inte i enkätdatabasen.</p>
+    <p>Enkätuppgifterna sparas så länge de behövs för undersökningen och uppföljningen. De raderas manuellt när behovet upphör. Vi behandlar uppgifterna utifrån vårt berättigade intresse av att undersöka efterfrågan och förebygga missbruk.</p>
+    <h3>Dina rättigheter</h3>
+    <p>Du kan kontakta oss för att begära tillgång, rättelse, radering eller begränsning av dina uppgifter eller invända mot behandlingen. Utan identifierande uppgifter kan det vara svårt att hitta just ditt svar. Du kan lämna klagomål till Integritetsskyddsmyndigheten (IMY).</p>
+  </dialog>
 </body>
 </html>

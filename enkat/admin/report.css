@@ -1,0 +1,137 @@
+@font-face {
+  font-family: "DM Sans";
+  src: url(/dm-sans.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --ink: #0c203f;
+  --muted: #4a5970;
+  --accent: #224ddc;
+  --line: #dcdfe5;
+  --paper: #fff;
+  --wash: #fcfbf7;
+  font: 16px/1.5 "DM Sans", sans-serif;
+  color: var(--ink);
+  background: var(--wash);
+  font-variant-numeric: tabular-nums;
+}
+* { box-sizing: border-box }
+[hidden], :empty#status { display: none }
+body, h1, h2, h3, dl, dd, p { margin: 0 }
+header, main { width: min(94%, 1180px); margin-inline: auto }
+header, .heading, .actions, #filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+header { height: 84px; border-bottom: 1px solid var(--line) }
+main { padding-block: 36px 80px }
+h1 { font-size: clamp(1.7rem, 4vw, 2.45rem); letter-spacing: -.05em; line-height: 1.15 }
+h1:focus { outline: none }
+h2 { margin: 2rem 0 1rem; letter-spacing: -.04em }
+h3 { font-size: 1.12rem; line-height: 1.3; letter-spacing: -.025em }
+p { color: var(--muted); font-size: .94rem; margin-block: .6rem }
+label { font-size: .9rem; font-weight: 600 }
+button, input, select {
+  font: inherit;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--paper);
+  min-height: 46px;
+  padding: .6rem .9rem;
+  border: 1px solid #abb8cf;
+  border-radius: 9px;
+}
+input, select { display: block; width: 100%; margin-top: .32rem; font-size: 1rem }
+button, select, summary { cursor: pointer }
+button { font-size: .94rem; font-weight: 650 }
+button:hover { background: #e8efff }
+.primary { color: white; background: var(--accent); border-color: transparent }
+.primary:hover { background: #163eb1 }
+button:disabled { opacity: .6; cursor: default }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
+.panel, .metrics {
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  padding: clamp(18px, 2.3vw, 30px);
+  background: var(--paper);
+  min-width: 0;
+}
+#login { max-width: 440px; margin: min(10vh, 7rem) auto 0; padding: clamp(22px, 4vw, 42px) }
+#login p { margin-bottom: 1.65rem }
+#login button { margin-top: 1rem; width: 100% }
+#status { max-width: 440px; margin: 1rem auto; text-align: center; color: var(--ink) }
+#filters { justify-content: start; align-items: end; margin: 30px 0 22px }
+#filters label { flex: 1 1 170px; max-width: 250px; min-width: 0 }
+#subtitle { font-weight: 600 }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 18px;
+  margin-bottom: 18px;
+  background: var(--ink);
+  color: white;
+}
+.metrics dt { color: #ccd9f7; font-size: .92em }
+.metrics dd { font-size: clamp(1.55rem, 2.6vw, 2.3rem); font-weight: 650; letter-spacing: -.045em }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px }
+.panel dl, table { margin-top: 20px; font-size: .92rem }
+.line, .line dd {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  align-items: center;
+  gap: 10px;
+}
+.line { min-height: 35px; padding-block: .4rem; border-top: 1px solid var(--line) }
+.line dd { grid-template-columns: 1fr minmax(4ch, auto) 7ch; text-align: right }
+progress { width: 100%; height: 8px; border: 0; border-radius: 8px; overflow: hidden; background: #edf1fa }
+progress::-webkit-progress-bar { background: #edf1fa }
+progress::-webkit-progress-value { background: var(--accent); border-radius: 8px }
+progress::-moz-progress-bar { background: var(--accent); border-radius: 8px }
+table { border-collapse: collapse; width: 100%; text-align: right }
+td, th { padding: .55rem .1rem; border-bottom: 1px solid var(--line) }
+th:first-child { text-align: left }
+thead th { color: var(--muted); font-size: .9em; font-weight: 500 }
+summary { font-weight: 650 }
+details { margin-top: 12px }
+li { overflow-wrap: anywhere; margin-bottom: .7rem; white-space: pre-wrap }
+@media (max-width: 980px) {
+  .grid { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-width: 540px) {
+  header, main { width: calc(100% - 32px) }
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: .86rem; gap: 12px }
+  .metrics dd { overflow-wrap: anywhere }
+  .line { display: block; padding-block: .65rem }
+  #filters label { max-width: none }
+  #filters button { width: 100% }
+  table { font-size: .8rem; overflow-wrap: anywhere }
+  .actions { gap: 6px }
+  .actions button { padding-inline: .7rem }
+}
+@page {
+  size: A4;
+  margin: 14mm;
+  @bottom-left { content: "Dealett    /    Mobilabonnemang"; font: 9pt "DM Sans", sans-serif }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 9pt "DM Sans", sans-serif }
+}
+@media print {
+  :root { background: white; font-size: 10pt }
+  header, main { width: 100%; height: auto; padding: 0; margin-bottom: 12pt; border: 0 }
+  button, #filters, #private, #status, #login, .actions { display: none !important }
+  .grid { display: block }
+  .metrics { grid-template-columns: repeat(5, 1fr); gap: 5pt }
+  .metrics, .metrics dt { color: var(--ink); background: white }
+  .metrics dd { font-size: 16pt }
+  .panel, .metrics { border: 0; border-radius: 0; margin-bottom: 12pt; padding: 0; break-inside: avoid }
+  .line, td, th { min-height: 0; padding-block: .16rem }
+  .panel dl, table { margin-top: 6pt }
+  .line { display: grid; grid-template-columns: 5fr 4fr }
+  progress { print-color-adjust: exact }
+  .results-title, .new-page { break-before: page; margin-top: 0 }
+  h2 { break-after: avoid }
+  .method { break-inside: avoid }
+}

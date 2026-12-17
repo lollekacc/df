@@ -1,0 +1,108 @@
+import assert from 'node:assert/strict'
+import { DatabaseSync } from 'node:sqlite'
+import test from 'node:test'
+import { onRequest } from '../functions/api/[[path]].js'
+import { questions } from '../enkat/questions.js'
+
+function fixture() {
+  const sqlite = new DatabaseSync(':memory:')
+  const DB = {
+    prepare(sql) {
+      return {
+        bind(...args) { this.args = args; return this },
+        run() { return { results: sqlite.prepare(sql).all(...(this.args ?? [])) } },
+        first() { return this.run().results[0] }
+      }
+    },
+    batch(statements) { return statements.map(statement => statement.run()) }
+  }
+  const env = {
+    DB, ADMIN_TOKEN: crypto.randomUUID(),
+    PRIVACY_CONTROLLER: 'Test', PRIVACY_CONTACT: 'test@example.org'
+  }
+  const get = (path, token) => onRequest({
+    env, request: new Request('https://example.test/api/' + path,
+      { headers: token ? { Authorization: 'Bearer ' + token } : {} })
+  })
+  const id = crypto.randomUUID()
+  const post = (body, origin = 'https://example.test') => onRequest({
+    env, request: new Request('https://example.test/api/survey', {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json', 'CF-Connecting-IP': '192.0.2.3' },
+      body: JSON.stringify({ id, source: 'qr', ...body })
+    })
+  })
+  const report = async (filters = '') => (await get('report' + filters, env.ADMIN_TOKEN)).json()
+  const answers = Object.fromEntries(questions.map(q => [q.id, q.options?.[0] ?? (q.optional ? 'Feedback' : '3')]))
+  return { sqlite, env, get, post, report, answers }
+}
+
+test('requires a working binding and operator contact before collecting, and separate admin credentials for reporting', async () => {
+  const { get, post, env } = fixture()
+  assert.equal((await get('report')).status, 401)
+  assert.equal((await get('report', crypto.randomUUID())).status, 401)
+  assert.equal((await get('report', env.ADMIN_TOKEN)).headers.get('Cache-Control'), 'private, no-store')
+  env.ADMIN_TOKEN = ''
+  assert.equal((await get('report')).status, 503)
+  assert.equal((await get('health')).status, 200)
+  env.PRIVACY_CONTACT = ''
+  assert.equal((await post({ event: 'start' })).status, 503)
+  assert.equal((await (await get('health')).json()).preview, true)
+  env.DB = null
+  assert.equal((await (await get('health')).json()).preview, true)
+  assert.equal((await post({ event: 'submit', answers: {} })).status, 503)
+})
+
+test('rejects invalid requests, bot fields and out-of-scope answers without counting a start', async () => {
+  const { post, report, answers } = fixture()
+  for (const body of [
+    { event: 'start', id: 'my-name' }, { event: 'start', website: 'bot' },
+    { event: 'step', step: 0 }, { event: 'step', step: questions.length + 1 },
+    { event: 'submit', answers: { ...answers, operators: ' ' } },
+    { event: 'submit', answers: { ...answers, feedback: 'x'.repeat(801) } },
+    { event: 'submit', answers: { ...answers, intent: 'unsupported' } },
+    { event: 'submit', answers: { ...answers, email: 'mail@example.org' } }
+  ]) assert.equal((await post(body)).status, 400)
+  assert.equal((await post({ event: 'start' }, 'https://outside.test')).status, 400)
+  assert.equal((await report()).started, 0)
+})
+
+test('keeps earliest source, furthest progress, old responses and exactly one immutable completed submission', async () => {
+  const { post, report, answers, sqlite } = fixture()
+  await post({ event: 'start' })
+  await post({ event: 'step', step: 3, source: 'other' })
+  await post({ event: 'step', step: 2 })
+  assert.deepEqual((await report()).steps.slice(0, 4), [1, 1, 1, 0])
+  assert.equal(sqlite.prepare('SELECT answers FROM survey').get().answers, null)
+  sqlite.prepare('UPDATE survey SET started = ?').run(Date.parse('2021-01-02T23:59:59Z'))
+  for (let i = 0; i < 2; i++) assert.equal((await post({ event: 'submit', answers })).status, 200)
+  assert.equal((await post({ event: 'submit', answers: { ...answers, operators: 'different' } })).status, 409)
+  await post({ event: 'start' })
+  const all = await report()
+  assert.equal(all.from, '2021-01-02')
+  assert.deepEqual(all.sources, [{ source: 'qr', started: 1, completed: 1, valid: 1 }])
+  assert.deepEqual(all.answers.operators, [{ value: '3', count: 1 }])
+  assert.deepEqual(all.feedback, ['Feedback'])
+  assert.equal((await report('?from=2021-01-02&to=2021-01-02&source=qr')).valid, 1)
+  assert.equal((await report('?from=2021-01-03')).started, 0)
+  assert.equal((await report('?source=other')).started, 0)
+  assert.equal((await report('?from=2021-02-29')).error, 'invalid')
+})
+
+test('counts overlapping quality flags once, excludes flagged data, and supports partial responses', async () => {
+  const { post, report, answers, sqlite } = fixture()
+  await post({ event: 'submit', answers: { ...answers, operators: 'aaaaa' } })
+  await post({ event: 'step', id: crypto.randomUUID(), source: 'arbitrary text', step: 2 })
+  const result = await report()
+  assert.equal(result.started, 2)
+  assert.equal(result.completed, 1)
+  assert.equal(result.valid, 0)
+  assert.equal(result.flagged, 1)
+  assert.deepEqual(result.quality, { fast: 1, operators: 1 })
+  assert.deepEqual(result.answers.operators, [])
+  assert.deepEqual(result.feedback, [])
+  assert.equal((await report('?source=other')).started, 1)
+  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM hourly_counts').get().n, 1)
+  sqlite.exec('UPDATE hourly_counts SET n = 600')
+  assert.equal((await post({ event: 'start' })).status, 429)
+})

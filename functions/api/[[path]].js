@@ -1,0 +1,214 @@
+import { questions } from '../../enkat/questions.js'
+
+const sources = ['google', 'facebook', 'instagram', 'linkedin', 'tiktok', 'email', 'qr', 'direct', 'other']
+const hour = 3600000
+const day = 24 * hour
+const iso = ms => new Date(ms).toISOString().slice(0, 10)
+const encode = value => new TextEncoder().encode(value)
+const invalid = () => response({ ok: false, error: 'invalid' }, 400)
+const unavailable = () => response({ ok: false, error: 'unavailable' }, 503)
+
+function response(data, status = 200) {
+  return Response.json(data, { status, headers: {
+    'Cache-Control': 'private, no-store',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Robots-Tag': 'noindex'
+  } })
+}
+
+async function prepare(db, bucket) {
+  await db.batch([
+    db.prepare(`CREATE TABLE IF NOT EXISTS survey (
+      id TEXT PRIMARY KEY, started INTEGER NOT NULL, source TEXT NOT NULL,
+      step INTEGER NOT NULL, completed INTEGER, answers TEXT, flags INTEGER NOT NULL
+    )`),
+    db.prepare('CREATE INDEX IF NOT EXISTS survey_started ON survey(started)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS hourly_keys (bucket INTEGER PRIMARY KEY, secret TEXT NOT NULL)'),
+    db.prepare(`CREATE TABLE IF NOT EXISTS hourly_counts (
+      bucket INTEGER NOT NULL, digest TEXT NOT NULL, n INTEGER NOT NULL,
+      PRIMARY KEY (bucket, digest)
+    ) WITHOUT ROWID`),
+    db.prepare('DELETE FROM hourly_keys WHERE bucket < ?').bind(bucket),
+    db.prepare('DELETE FROM hourly_counts WHERE bucket < ?').bind(bucket)
+  ])
+}
+
+async function withinLimit(db, ip, bucket) {
+  if (!ip) return true
+  const [, result] = await db.batch([
+    db.prepare('INSERT OR IGNORE INTO hourly_keys VALUES (?, ?)').bind(bucket, crypto.randomUUID()),
+    db.prepare('SELECT secret FROM hourly_keys WHERE bucket = ?').bind(bucket)
+  ])
+  const key = await crypto.subtle.importKey('raw', encode(result.results[0].secret),
+    { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  const digest = new Uint8Array(await crypto.subtle.sign('HMAC', key, encode(ip)))
+  const accepted = await db.prepare(`INSERT INTO hourly_counts VALUES (?, ?, 1)
+    ON CONFLICT(bucket, digest) DO UPDATE SET n = n + 1 WHERE n < 600 RETURNING n`)
+    .bind(bucket, btoa(String.fromCharCode(...digest))).first()
+  return !!accepted
+}
+
+function validateAnswers(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return null
+  if (Object.keys(input).some(id => !questions.some(q => q.id === id))) return null
+  const answers = {}
+  for (const q of questions) {
+    const raw = input[q.id] ?? ''
+    if (typeof raw !== 'string') return null
+    const value = raw.trim()
+    if (!value && !q.optional) return null
+    if (q.options && !q.options.includes(value)) return null
+    if (value.length > q.maxLength) return null
+    answers[q.id] = value
+  }
+  return answers
+}
+
+async function readEvent(request) {
+  if (!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type'))) return null
+  const origin = request.headers.get('Origin')
+  if (origin && origin !== new URL(request.url).origin) return null
+  if (!request.body || Number(request.headers.get('Content-Length')) > 8192) return null
+  const reader = request.body.getReader()
+  const decoder = new TextDecoder()
+  let bytes = 0
+  let text = ''
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+    bytes += value.byteLength
+    if (bytes > 8192) {
+      await reader.cancel()
+      return null
+    }
+    text += decoder.decode(value, { stream: true })
+  }
+  return JSON.parse(text + decoder.decode())
+}
+
+async function survey(request, db, now, bucket) {
+  const body = await readEvent(request).catch(() => null)
+  if (!body || body.website || !['start', 'step', 'submit'].includes(body.event)) return invalid()
+  if (typeof body.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.id)) return invalid()
+  const final = body.event === 'submit'
+  const step = final ? questions.length : body.event === 'start' ? 1 : body.step
+  if (!Number.isInteger(step) || step < 1 || step > questions.length) return invalid()
+  const answers = final ? validateAnswers(body.answers) : null
+  if (final && !answers) return invalid()
+  const source = sources.includes(body.source) ? body.source : 'other'
+  const operators = answers?.operators.replace(/\s/g, '')
+  const lowQuality = final && (!/[\p{L}\p{N}]/u.test(operators) || /^(.)\1{4,}$/iu.test(operators))
+  const id = body.id.toLowerCase()
+  const payload = final ? JSON.stringify(answers) : null
+  await prepare(db, bucket)
+  if (!await withinLimit(db, request.headers.get('CF-Connecting-IP'), bucket)) {
+    return response({ ok: false, error: 'rate_limit' }, 429)
+  }
+  const upsert = db.prepare(`INSERT INTO survey (id, started, source, step, completed, answers, flags)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET
+      step = max(step, excluded.step), completed = excluded.completed, answers = excluded.answers,
+      flags = (excluded.flags & 2) | CASE WHEN excluded.completed - started < ? THEN 1 ELSE 0 END
+    WHERE completed IS NULL`).bind(id, now, source, step, final ? now : null, payload,
+      final ? (lowQuality ? 3 : 1) : 0, questions.length * 1000)
+  if (final) {
+    const [, stored] = await db.batch([upsert, db.prepare('SELECT answers FROM survey WHERE id = ?').bind(id)])
+    if (stored.results[0].answers !== payload) return response({ ok: false, error: 'conflict' }, 409)
+  } else {
+    await upsert.run()
+  }
+  return response({ ok: true })
+}
+
+async function authorized(request, token) {
+  if (typeof token !== 'string' || token.trim().length < 32) return false
+  const auth = request.headers.get('Authorization')
+  if (!auth?.startsWith('Bearer ')) return false
+  const digest = async value => new Uint8Array(await crypto.subtle.digest('SHA-256', encode(value)))
+  const [given, expected] = await Promise.all([digest(auth.slice(7)), digest(token)])
+  let diff = 0
+  for (let i = 0; i < given.length; i++) diff |= given[i] ^ expected[i]
+  return diff === 0
+}
+
+function validDate(value) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) &&
+    iso(Date.parse(value)) === value
+}
+
+async function report(params, db, now, bucket) {
+  const requestedFrom = params.get('from')
+  const to = params.get('to') || iso(now)
+  const source = params.get('source')
+  if ((requestedFrom && (!validDate(requestedFrom) || to < requestedFrom)) ||
+    !validDate(to) || (source && !sources.includes(source))) return invalid()
+  await prepare(db, bucket)
+  const oldest = requestedFrom ? null : await db.prepare('SELECT min(started) AS oldest FROM survey').first()
+  const from = requestedFrom || iso(Math.min(oldest.oldest ?? now, Date.parse(to)))
+  const where = 'started >= ? AND started < ?' + (source ? ' AND source = ?' : '')
+  const query = sql => db.prepare(sql).bind(Date.parse(from), Date.parse(to) + day, ...(source ? [source] : []))
+  const valid = where + ' AND completed IS NOT NULL AND flags = 0'
+  const hasFeedback = "json_extract(answers, '$.feedback') <> ''"
+  const [cohorts, responses, feedback] = await db.batch([
+    query(`SELECT source, step, flags, count(*) AS started, count(completed) AS completed,
+      sum(CASE WHEN flags = 0 AND ${hasFeedback} THEN 1 ELSE 0 END) AS feedback
+      FROM survey WHERE ${where} GROUP BY source, step, flags`),
+    query(`SELECT a.key, a.value, count(*) AS n FROM survey, json_each(answers) a
+      WHERE ${valid} AND a.key <> 'feedback' GROUP BY a.key, a.value ORDER BY n DESC, a.value`),
+    query(`SELECT json_extract(answers, '$.feedback') AS value FROM survey
+      WHERE ${valid} AND ${hasFeedback} ORDER BY completed DESC LIMIT 500`)
+  ])
+  const totals = { started: 0, completed: 0, flagged: 0, valid: 0, feedbackCount: 0 }
+  const quality = { fast: 0, operators: 0 }
+  const bySource = new Map()
+  const steps = questions.map(() => 0)
+  for (const row of cohorts.results) {
+    const group = bySource.get(row.source) || { source: row.source, started: 0, completed: 0, valid: 0 }
+    group.started += row.started
+    group.completed += row.completed
+    if (!row.flags) group.valid += row.completed
+    bySource.set(row.source, group)
+    totals.started += row.started
+    totals.completed += row.completed
+    totals.feedbackCount += row.feedback
+    if (row.flags) totals.flagged += row.completed
+    else totals.valid += row.completed
+    if (row.flags & 1) quality.fast += row.completed
+    if (row.flags & 2) quality.operators += row.completed
+    for (let i = 0; i < row.step; i++) steps[i] += row.started
+  }
+  const answers = Object.fromEntries(questions.filter(q => q.id !== 'feedback').map(q => [q.id, []]))
+  for (const row of responses.results) answers[row.key].push({ value: row.value, count: row.n })
+  return response({ ...totals, quality, from, to, sources: [...bySource.values()], steps, answers,
+    feedback: feedback.results.map(row => row.value) })
+}
+
+export async function onRequest({ request, env }) {
+  const { pathname, searchParams } = new URL(request.url)
+  const now = Date.now()
+  const bucket = Math.floor(now / hour)
+  const db = env.DB
+  try {
+    if (pathname === '/api/report' && request.method === 'GET') {
+      if (!db || !env.ADMIN_TOKEN || env.ADMIN_TOKEN.trim().length < 32) return unavailable()
+      if (!await authorized(request, env.ADMIN_TOKEN)) return response({ ok: false, error: 'unauthorized' }, 401)
+      return await report(searchParams, db, now, bucket)
+    }
+    const contact = env.PRIVACY_CONTACT?.trim()
+    const controller = env.PRIVACY_CONTROLLER?.trim()
+    if (!db || !controller || !contact || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) {
+      if (pathname === '/api/health' && request.method === 'GET') return response({ ok: true, preview: true })
+      return unavailable()
+    }
+    if (pathname === '/api/health' && request.method === 'GET') {
+      await prepare(db, bucket)
+      return response({ ok: true, contact, controller })
+    }
+    if (pathname === '/api/survey' && request.method === 'POST') {
+      return await survey(request, db, now, bucket)
+    }
+    return response({ ok: false, error: 'not_found' }, 404)
+  } catch {
+    return unavailable()
+  }
+}

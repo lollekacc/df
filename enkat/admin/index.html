@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>Enkätresultat · Dealett</title>
+  <link rel="icon" href="/favicon.png">
+  <link rel="stylesheet" href="/admin/report.css">
+  <script type="module" src="/admin/report.js"></script>
+</head>
+<body>
+  <header>
+    <img src="/dealett.png" alt="Dealett" width="130" height="28">
+    <button id="logout" hidden>Logga ut</button>
+  </header>
+  <main>
+    <form id="login" method="post" class="panel" autocomplete="off">
+      <h1>Enkätresultat</h1>
+      <p>Logga in för att se svar och hämta rapporter.</p>
+      <label for="key">Administratörsnyckel</label>
+      <input id="key" type="password" autocomplete="off" required spellcheck="false">
+      <button class="primary">Logga in</button>
+      <noscript>Du behöver aktivera JavaScript för att se rapporten.</noscript>
+    </form>
+    <section id="dashboard" hidden>
+      <div class="heading">
+        <h1 tabindex="-1">Mobilabonnemang</h1>
+        <div class="actions">
+          <button id="csv">Hämta CSV</button>
+          <button id="print" class="primary">Skriv ut / spara PDF</button>
+        </div>
+      </div>
+      <form id="filters">
+        <label>Från och med<input type="date" name="from" required></label>
+        <label>Till och med<input type="date" name="to" required></label>
+        <label>Trafikkälla<select name="source"></select></label>
+        <button>Visa resultat</button>
+      </form>
+      <p id="subtitle"></p>
+    </section>
+    <p id="status" role="status"></p>
+    <div id="report"></div>
+    <section id="private" hidden>
+      <h2>Fritextsvar</h2>
+      <p>Endast för intern granskning. Fritext ingår inte i CSV eller utskrift.</p>
+      <div id="responses"></div>
+    </section>
+  </main>
+</body>
+</html>
