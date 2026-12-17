@@ -7,13 +7,6 @@ export const questions = [
     options: ['Mycket enkelt', 'Ganska enkelt', 'Varken enkelt eller svårt', 'Ganska svårt', 'Mycket svårt', 'Jag har aldrig jämfört']
   },
   {
-    id: 'operators',
-    title: 'Vilka mobiloperatörer skulle du vilja kunna jämföra på Dealett?',
-    hint: 'Skriv en eller flera. Du kan också välja ett av svaren nedan.',
-    suggestions: ['Ingen särskild', 'Vet inte'],
-    maxLength: 200
-  },
-  {
     id: 'intent',
     title: 'Om du skulle byta mobilabonnemang, hur sannolikt är det att du skulle använda Dealett för att jämföra alternativen innan du bestämmer dig?',
     options: likelihood
@@ -41,5 +34,12 @@ export const questions = [
     hint: 'Skriv gärna vad du skulle vilja ändra eller veta mer om. Utelämna personuppgifter.',
     optional: true,
     maxLength: 800
+  },
+  {
+    id: 'operators',
+    title: 'Vilka mobiloperatörer skulle du vilja kunna jämföra på Dealett?',
+    hint: 'Skriv en eller flera. Du kan också välja ett av svaren nedan.',
+    suggestions: ['Ingen särskild', 'Vet inte'],
+    maxLength: 200
   }
 ]
