@@ -77,11 +77,10 @@ function send(event, step) {
   })
 }
 
-function show(selector) {
+function show(selector, heading = $(selector + ' h1')) {
   for (const section of document.querySelectorAll('main > section')) {
     section.hidden = !section.matches(selector)
   }
-  const heading = $(selector + ' h1')
   heading.focus({ preventScroll: true })
   window.scrollTo(0, 0)
 }
@@ -154,6 +153,8 @@ function render(index) {
   const returning = index < current
   current = index
   error.textContent = ''
+  $('#idea').hidden = index !== 1
+  $('#about-dealett').hidden = index < 1
   if (index < 0) {
     show('#intro')
     start.firstChild.textContent = 'Fortsätt enkäten '
@@ -181,7 +182,7 @@ function render(index) {
   progress.value = index + 1
   progress.parentElement.style.setProperty('--fraction', progress.position)
   next.textContent = index < questions.length - 1 ? 'Nästa' : mode === 'preview' ? 'Avsluta testet' : 'Skicka mina svar'
-  show('#survey')
+  show('#survey', index === 1 ? $('#idea-title') : title)
   if (index > highest) {
     highest = index
     if (index > 0 && mode === 'live') send('step', index + 1).catch(() => {})

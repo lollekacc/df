@@ -109,6 +109,16 @@ footer button { font-weight: 520 }
 .track::before { content: ''; background: var(--blue); border-radius: inherit; transform: scaleX(var(--fraction)); transform-origin: left }
 .track span { transform: translateX(calc((var(--fraction) - 1) * 100%)) }
 .track svg { width: 18px; height: 24px; position: absolute; top: -9px; right: -9px }
+#idea {
+  margin-bottom: 1.65rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid #c9dcfb;
+  border-radius: 20px;
+  background: linear-gradient(120deg, #eaf3ff, #f4f8ff);
+}
+#idea svg { float: right; width: clamp(58px, 17vw, 112px); height: auto; margin: 0 0 .4rem .8rem }
+#idea h2 { font-size: clamp(1.38rem, 4vw, 1.85rem); line-height: 1.15; letter-spacing: -.04em }
+#idea p { margin-top: .65rem; font-size: 1.025rem; line-height: 1.48; color: var(--ink); text-wrap: pretty }
 #question h1 { font-size: clamp(1.55rem,2.4vw,2.15rem); line-height: 1.17; letter-spacing: -.043em; text-wrap: pretty }
 .hint { margin-top: .85rem }
 .answers { display: grid; gap: .58rem; margin-top: 1.6rem }
