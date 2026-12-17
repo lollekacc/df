@@ -99,7 +99,28 @@ function choices(q) {
   if (!q.multiple) group.setAttribute('aria-required', 'true')
   group.setAttribute('aria-describedby', q.hint ? 'hint error' : 'error')
   const field = q.writeIn && element('textarea')
+  function updateMultiple(changed) {
+    const inputs = [...group.querySelectorAll('input')]
+    if (changed.checked && changed.value === q.exclusive) {
+      for (const input of inputs) input.checked = input === changed
+      if (field) field.value = ''
+    } else if (changed.checked || field?.value.trim()) {
+      for (const input of inputs) {
+        if (input.value === q.exclusive) input.checked = false
+      }
+    }
+    answers[q.id] = inputs.filter(input => input.checked).map(input => input.value)
+    if (field?.value.trim()) {
+      answers[q.id].push(q.writeIn)
+      answers.feedback = field.value.trim()
+    } else {
+      delete answers.feedback
+    }
+    error.textContent = ''
+  }
+
   for (const option of q.options) {
+    if (option === q.writeIn) continue
     const label = element('label')
     const input = element('input')
     input.type = q.multiple ? 'checkbox' : 'radio'
@@ -108,43 +129,22 @@ function choices(q) {
     input.required = !q.multiple
     input.checked = q.multiple ? answers[q.id]?.includes(option) : answers[q.id] === option
     input.addEventListener('change', () => {
-      if (q.multiple) {
-        const inputs = [...group.querySelectorAll('input')]
-        for (const other of inputs) {
-          if (input.checked && other !== input && (option === q.exclusive || other.value === q.exclusive)) {
-            other.checked = false
-          }
-        }
-        answers[q.id] = inputs.filter(item => item.checked).map(item => item.value)
-        if (field && !answers[q.id].includes(q.writeIn)) {
-          field.value = ''
-          delete answers.feedback
-        }
-      } else {
-        answers[q.id] = option
-      }
+      if (q.multiple) return updateMultiple(input)
+      answers[q.id] = option
       error.textContent = ''
     })
     label.append(input, option)
-    if (option === q.writeIn) {
-      const card = element('div', '', 'write-in')
-      card.setAttribute('role', 'group')
-      card.setAttribute('aria-label', option)
-      field.rows = 2
-      field.maxLength = 200
-      field.placeholder = 'Skriv en eller flera andra operatörer'
-      field.setAttribute('aria-label', field.placeholder)
-      field.value = answers.feedback || ''
-      field.oninput = () => {
-        if (field.value.trim() && !input.checked) input.click()
-        if (field.value.trim()) answers.feedback = field.value
-        else delete answers.feedback
-      }
-      card.append(label, field)
-      group.append(card)
-    } else {
-      group.append(label)
-    }
+    group.append(label)
+  }
+  if (field) {
+    const label = element('label', q.writeIn, 'write-in')
+    field.rows = 2
+    field.maxLength = 200
+    field.placeholder = 'Skriv en eller flera operatörer'
+    field.value = answers.feedback || ''
+    field.oninput = () => updateMultiple(field)
+    label.append(field)
+    group.append(label)
   }
   return group
 }
