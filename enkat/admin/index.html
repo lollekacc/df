@@ -7,8 +7,8 @@
   <meta name="referrer" content="no-referrer">
   <title>Enkätresultat · Dealett</title>
   <link rel="icon" href="/favicon.png">
-  <link rel="stylesheet" href="/admin/report.css">
-  <script type="module" src="/admin/report.js"></script>
+  <link rel="stylesheet" href="/admin/report.css?v=launch1">
+  <script type="module" src="/admin/report.js?v=launch1"></script>
 </head>
 <body>
   <header>
@@ -32,6 +32,13 @@
           <button id="print" class="primary">Skriv ut / spara PDF</button>
         </div>
       </div>
+      <details class="panel" id="registrations">
+        <summary>Mejladresser för lanseringen</summary>
+        <p>Alla anmälningar, oavsett enkätfilter. Endast för lanseringsmejlet.</p>
+        <ol id="emails"></ol>
+        <p role="status" id="email-status"></p>
+        <button id="more-emails" hidden>Visa fler</button>
+      </details>
       <form id="filters">
         <label>Enkät<select name="version"><option value="short">3 frågor</option><option value="legacy">7 frågor (tidigare)</option></select></label>
         <label>Från och med<input type="date" name="from" required></label>

@@ -147,6 +147,45 @@ async function survey(request, db, now, bucket, short) {
   return response({ ok: true })
 }
 
+async function prepareLaunch(db) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS launch_emails (
+    email TEXT UNIQUE NOT NULL COLLATE NOCASE, consented INTEGER NOT NULL
+  )`).run()
+}
+
+async function register(request, db, now, bucket) {
+  const body = await readEvent(request).catch(() => null)
+  if (body?.consent !== true || typeof body.email !== 'string' || typeof body.id !== 'string') return invalid()
+  const email = body.email.trim()
+  const [name, domain, extra] = email.split('@')
+  if (email.length > 254 || !name || name.length > 64 || extra !== undefined ||
+    !/^[a-z0-9.!#$%&'*+/=?^_{|}~-]+$/i.test(name) || /^\.|\.\.|\.$/.test(name) ||
+    !domain || !domain.includes('.') || !domain.split('.').every(part =>
+      /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(part))) return invalid()
+  await prepare(db, bucket)
+  if (!await withinLimit(db, request.headers.get('CF-Connecting-IP'), bucket)) {
+    return response({ ok: false, error: 'rate_limit' }, 429)
+  }
+  const done = await db.prepare('SELECT 1 FROM survey_short WHERE id = ? AND completed >= ?')
+    .bind(body.id, now - day).first()
+  if (!done) return invalid()
+  await prepareLaunch(db)
+  await db.prepare('INSERT INTO launch_emails (email, consented) VALUES (?, ?) ON CONFLICT(email) DO NOTHING')
+    .bind(email, now).run()
+  return response({ ok: true })
+}
+
+async function launchList(db, params) {
+  const before = Number(params.get('before') || Number.MAX_SAFE_INTEGER)
+  if (!Number.isSafeInteger(before) || before < 1) return invalid()
+  await prepareLaunch(db)
+  const rows = await db.prepare('SELECT rowid AS cursor, email FROM launch_emails WHERE rowid < ? ORDER BY rowid DESC LIMIT 101')
+    .bind(before).all()
+  const page = rows.results.slice(0, 100)
+  return response({ ok: true, emails: page.map(row => row.email),
+    next: rows.results.length > 100 ? page.at(-1).cursor : null })
+}
+
 async function authorized(request, token) {
   if (typeof token !== 'string' || token.trim().length < 32) return false
   const auth = request.headers.get('Authorization')
@@ -223,9 +262,10 @@ export async function onRequest({ request, env }) {
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
   const db = production || local ? env.DB : null
   try {
-    if (pathname === '/api/report' && request.method === 'GET') {
+    if (['/api/report', '/api/launch'].includes(pathname) && request.method === 'GET') {
       if (!db || !env.ADMIN_TOKEN || env.ADMIN_TOKEN.trim().length < 32) return unavailable()
       if (!await authorized(request, env.ADMIN_TOKEN)) return response({ ok: false, error: 'unauthorized' }, 401)
+      if (pathname === '/api/launch') return await launchList(db, searchParams)
       return await report(searchParams, db, now, bucket, searchParams.get('version') === 'short')
     }
     const controller = env.PRIVACY_CONTROLLER?.trim() || (production ? 'Dealett AB' : '')
@@ -238,6 +278,9 @@ export async function onRequest({ request, env }) {
       const email = env.PRIVACY_CONTACT?.trim()
       const contact = email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : undefined
       return response({ ok: true, controller, contact })
+    }
+    if (pathname === '/api/launch' && request.method === 'POST') {
+      return await register(request, db, now, bucket)
     }
     if (['/api/survey', '/api/short'].includes(pathname) && request.method === 'POST') {
       return await survey(request, db, now, bucket, pathname === '/api/short')

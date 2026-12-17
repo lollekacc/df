@@ -11,6 +11,7 @@ function fixture(base = 'https://enkat.dealett.se') {
       return {
         bind(...args) { this.args = args; return this },
         run() { return { results: sqlite.prepare(sql).all(...(this.args ?? [])) } },
+        all() { return this.run() },
         first() { return this.run().results[0] }
       }
     },
@@ -191,4 +192,32 @@ test('operator write-ins stay separate from the public counts', async () => {
   const data = await report('?version=short')
   assert.deepEqual(data.feedback, ['Vimla och Fello'])
   assert.deepEqual(data.answers.operators.map(row => row.value), ['Tre', 'Annan operatör'])
+})
+
+test('launch signup needs consent and a completed survey, stays private and deduplicates addresses', async () => {
+  const { get, post, sqlite, env, report } = fixture()
+  const register = overrides => post({ email: 'Test@example.org', consent: true, ...overrides }, undefined, 'launch')
+  const list = path => get('launch' + path, env.ADMIN_TOKEN).then(res => res.json())
+  assert.equal((await get('launch')).status, 401)
+  await post({ event: 'start' }, undefined, 'short')
+  assert.equal((await register()).status, 400)
+  await post({ event: 'submit', answers: {
+    difficulty: 'Ganska svårt', operators: ['Tre'], intent: 'Vet inte'
+  } }, undefined, 'short')
+  assert.deepEqual((await list('')).emails, [])
+  for (const bad of [{ consent: false }, { email: 'x@' }, { email: 'x@y@z.se' }]) {
+    assert.equal((await register(bad)).status, 400)
+  }
+  assert.equal((await register()).status, 200)
+  assert.equal((await register({ email: 'test@example.org' })).status, 200)
+  assert.deepEqual((await list('')).emails, ['Test@example.org'])
+  assert.ok(!JSON.stringify(await report('?version=short')).includes('@'))
+  assert.ok(!sqlite.prepare('SELECT answers FROM survey_short').get().answers.includes('@'))
+  for (let i = 0; i < 100; i++) sqlite.prepare('INSERT INTO launch_emails VALUES (?, 1)').run(i + '@example.org')
+  const first = await list('')
+  assert.equal(first.emails.length, 100)
+  assert.deepEqual((await list('?before=' + first.next)).emails, ['Test@example.org'])
+  env.SURVEY_PAUSED = 'true'
+  assert.equal((await register()).status, 503)
+  assert.equal((await get('launch', env.ADMIN_TOKEN)).status, 200)
 })

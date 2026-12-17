@@ -205,8 +205,55 @@ function clearReport() {
   $('#print').disabled = true
 }
 
+const registrations = $('#registrations')
+const moreEmails = $('#more-emails')
+let emailRequest
+
+function clearEmails() {
+  emailRequest?.abort()
+  emailRequest = null
+  $('#emails').replaceChildren()
+  $('#email-status').textContent = ''
+  moreEmails.hidden = true
+}
+
+async function loadEmails(before) {
+  if (!token || !registrations.open) return
+  const request = new AbortController()
+  emailRequest = request
+  const status = $('#email-status')
+  status.textContent = 'Hämtar mejladresser…'
+  moreEmails.hidden = true
+  try {
+    const result = await fetch('/api/launch' + (before ? '?before=' + before : ''), {
+      headers: { Authorization: 'Bearer ' + token }, cache: 'no-store', redirect: 'error',
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(15000)])
+    })
+    if (request !== emailRequest) return
+    if (result.status === 401) return lock('Logga in igen.')
+    if (!result.ok) throw new Error()
+    const data = await result.json()
+    if (request !== emailRequest) return
+    const list = $('#emails')
+    for (const address of data.emails) list.append(element('li', address))
+    status.textContent = list.childElementCount ? '' : 'Inga anmälningar ännu.'
+    moreEmails.hidden = !data.next
+    moreEmails.onclick = () => loadEmails(data.next)
+  } catch {
+    if (request !== emailRequest) return
+    status.textContent = 'Kunde inte hämta listan. Stäng och öppna den igen för att försöka på nytt.'
+  }
+}
+
+registrations.ontoggle = () => {
+  clearEmails()
+  if (registrations.open) loadEmails()
+}
+
 function lock(message = '') {
   token = ''
+  registrations.open = false
+  clearEmails()
   clearTimeout(expiry)
   activeRequest?.abort()
   activeRequest = null

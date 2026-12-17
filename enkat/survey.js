@@ -245,7 +245,30 @@ form.onsubmit = async event => {
   }
   $('#question').replaceChildren()
   for (const key of Object.keys(answers)) delete answers[key]
+  $('#launch').hidden = mode !== 'live'
   show('#done')
+}
+
+const signup = $('#launch')
+signup.onsubmit = async event => {
+  event.preventDefault()
+  const button = signup.querySelector('button')
+  if (mode !== 'live' || signup.hidden || button.disabled) return
+  const field = $('#launch-email')
+  const status = $('#launch-status')
+  button.disabled = field.disabled = true
+  status.textContent = 'Sparar…'
+  try {
+    await request('launch', { id, email: field.value.trim(), consent: true })
+    signup.reset()
+    signup.hidden = true
+    status.textContent = 'Tack! Vi mejlar dig när Dealett öppnar.'
+  } catch (reason) {
+    status.textContent = reason.message === 'invalid' ? 'Kontrollera mejladressen och försök igen.' :
+      'Dina enkätsvar är sparade. Kunde inte bekräfta mejlanmälan. Försök igen senare.'
+    button.disabled = field.disabled = false
+    field.focus()
+  }
 }
 
 for (const opener of document.querySelectorAll('[data-dialog]')) {

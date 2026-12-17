@@ -150,6 +150,13 @@ textarea::placeholder { color: #647086 }
 .flight { width: 198px; height: 126px; stroke-width: 2.4; overflow: visible }
 #done h1 { font-size: clamp(2.4rem,4vw,3.8rem); margin: .6em 0 .4em }
 #done p { font-size: 1.18rem; text-wrap: balance }
+#launch { margin: 1.6rem auto 0; padding-top: 1.5rem; border-top: 1px solid var(--line) }
+#launch label { font-size: 1.25rem; font-weight: 650; text-wrap: balance; display: block }
+#launch #launch-info { font-size: .96rem; margin: .55rem auto 1rem; max-width: 48ch }
+#launch div { display: flex; gap: .6rem; flex-wrap: wrap }
+#launch input { flex: 2 1 15rem; min-width: 0; min-height: 52px; border: 1px solid #aeb9ca; border-radius: 30px; padding: 0 1.2rem }
+#launch button { flex: 1 0 auto }
+#launch-status:not(:empty) { margin-top: 1rem; color: var(--ink); font-weight: 600 }
 #done .test-end { font-size: .9rem; margin-top: 1rem }
 dialog { width: min(570px,92%); border: none; border-radius: 24px; padding: 2.4rem; color: var(--ink); max-height: 85svh; overscroll-behavior: contain }
 dialog::backdrop { background: #0c203f66 }

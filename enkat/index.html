@@ -9,9 +9,9 @@
   <link rel="icon" href="/favicon.png">
   <link rel="preload" href="/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/survey.css?v=short4">
+  <link rel="stylesheet" href="/survey.css?v=launch1">
   <link rel="stylesheet" href="/motion.css">
-  <script type="module" src="/survey.js?v=short4"></script>
+  <script type="module" src="/survey.js?v=launch1"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -112,6 +112,15 @@
       </svg>
       <h1 tabindex="-1">Tack för dina svar!</h1>
       <p>Du hjälper oss att bygga en tjänst som gör det enklare att jämföra mobilabonnemang.</p>
+      <form id="launch" hidden method="post">
+        <label for="launch-email">Vill du få ett mejl när Dealett öppnar?</label>
+        <p id="launch-info">Frivilligt. Vi sparar din adress separat från dina svar och använder den bara för ett mejl när vi öppnar.</p>
+        <div>
+          <input id="launch-email" type="email" placeholder="Din mejladress" autocomplete="email" maxlength="254" required aria-describedby="launch-info">
+          <button class="primary" type="submit">Ja, mejla mig</button>
+        </div>
+      </form>
+      <p id="launch-status" role="status"></p>
       <p class="test-end" hidden>Förhandsvisning · Inga svar har skickats eller sparats.</p>
     </section>
   </main>
@@ -138,6 +147,8 @@
     <h3>Vad sparas?</h3>
     <p>När du startar registrerar vi en slumpmässig kod, tidpunkt, vilken typ av kanal du kom via och hur långt du kommer i enkäten. Det gör att vi kan mäta hur många som slutför den. Vi använder inga analyskakor.</p>
     <p>Svaren sparas först när du skickar dem. Undvik personuppgifter i fritextfältet. Endast sammanställd statistik delas med operatörer, utan fritext.</p>
+    <h3>Mejl vid lansering</h3>
+    <p>Efter enkäten kan du samtycka till ett mejl när Dealett öppnar. Vi sparar mejladressen och tidpunkten för anmälan separat från enkätsvaren. Du kan återkalla ditt samtycke genom att kontakta oss. Vi raderar adressen när du återkallar ditt samtycke eller efter utskicket.</p>
     <h3>Skydd och lagring</h3>
     <p>Cloudflare hanterar driften och behandlar bland annat IP-adresser för att leverera och skydda tjänsten. För att begränsa missbruk används en kod baserad på IP-adressen som byts varje timme. Själva IP-adressen sparas inte i enkätdatabasen.</p>
     <p>Enkätuppgifterna sparas så länge de behövs för undersökningen och uppföljningen. De raderas manuellt när behovet upphör. Vi behandlar uppgifterna utifrån vårt berättigade intresse av att undersöka efterfrågan och förebygga missbruk.</p>
