@@ -155,7 +155,7 @@ async function prepareLaunch(db) {
 
 async function register(request, db, now, bucket) {
   const body = await readEvent(request).catch(() => null)
-  if (body?.consent !== true || typeof body.email !== 'string' || typeof body.id !== 'string') return invalid()
+  if (body?.consent !== true || body.adult !== true || typeof body.email !== 'string' || typeof body.id !== 'string') return invalid()
   const email = body.email.trim()
   const [name, domain, extra] = email.split('@')
   if (email.length > 254 || !name || name.length > 64 || extra !== undefined ||

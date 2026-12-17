@@ -194,9 +194,9 @@ test('operator write-ins stay separate from the public counts', async () => {
   assert.deepEqual(data.answers.operators.map(row => row.value), ['Tre', 'Annan operatör'])
 })
 
-test('launch signup needs consent and a completed survey, stays private and deduplicates addresses', async () => {
+test('launch signup needs adult confirmation, consent and a completed survey, stays private and deduplicates addresses', async () => {
   const { get, post, sqlite, env, report } = fixture()
-  const register = overrides => post({ email: 'Test@example.org', consent: true, ...overrides }, undefined, 'launch')
+  const register = overrides => post({ email: 'Test@example.org', consent: true, adult: true, ...overrides }, undefined, 'launch')
   const list = path => get('launch' + path, env.ADMIN_TOKEN).then(res => res.json())
   assert.equal((await get('launch')).status, 401)
   await post({ event: 'start' }, undefined, 'short')
@@ -204,6 +204,10 @@ test('launch signup needs consent and a completed survey, stays private and dedu
   await post({ event: 'submit', answers: {
     difficulty: 'Ganska svårt', operators: ['Tre'], intent: 'Vet inte'
   } }, undefined, 'short')
+  assert.deepEqual((await list('')).emails, [])
+  for (const adult of [undefined, false, 'true', 1]) {
+    assert.equal((await register({ adult })).status, 400)
+  }
   assert.deepEqual((await list('')).emails, [])
   for (const bad of [{ consent: false }, { email: 'x@' }, { email: 'x@y@z.se' }]) {
     assert.equal((await register(bad)).status, 400)

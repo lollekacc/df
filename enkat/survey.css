@@ -149,7 +149,9 @@ textarea::placeholder { color: #647086 }
 #launch label { font-size: 1.25rem; font-weight: 650; text-wrap: balance; display: block }
 #launch #launch-info { font-size: .96rem; margin: .55rem auto 1rem; max-width: 48ch }
 #launch div { display: flex; gap: .6rem; flex-wrap: wrap }
-#launch input { flex: 2 1 15rem; min-width: 0; min-height: 52px; border: 1px solid #aeb9ca; border-radius: 30px; padding: 0 1.2rem }
+#launch .age-confirmation { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; margin: -.6rem auto .5rem; width: fit-content; font-size: .875rem; font-weight: 500; cursor: pointer }
+#launch-adult { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--blue); cursor: pointer }
+#launch-email { flex: 2 1 15rem; min-width: 0; min-height: 52px; border: 1px solid #aeb9ca; border-radius: 30px; padding: 0 1.2rem }
 #launch button { flex: 1 0 auto }
 #launch-status:not(:empty) { margin-top: 1rem; color: var(--ink); font-weight: 600 }
 #done .test-end { font-size: .9rem; margin-top: 1rem }

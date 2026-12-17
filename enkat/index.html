@@ -9,9 +9,9 @@
   <link rel="icon" href="/favicon.png">
   <link rel="preload" href="/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/survey.css?v=launch2">
+  <link rel="stylesheet" href="/survey.css?v=launch3">
   <link rel="stylesheet" href="/motion.css?v=flow1">
-  <script type="module" src="/survey.js?v=launch2"></script>
+  <script type="module" src="/survey.js?v=launch3"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -112,6 +112,7 @@
       <form id="launch" hidden method="post">
         <label for="launch-email">Vill du få ett mejl när Dealett öppnar?</label>
         <p id="launch-info">Frivilligt. Vi sparar din adress separat från dina svar och använder den bara för ett mejl när vi öppnar.</p>
+        <label class="age-confirmation"><input type="checkbox" id="launch-adult" required>Jag är 18 år eller äldre.</label>
         <div>
           <input id="launch-email" type="email" placeholder="Din mejladress" autocomplete="email" maxlength="254" required aria-describedby="launch-info">
           <button class="primary" type="submit">Ja, mejla mig</button>
