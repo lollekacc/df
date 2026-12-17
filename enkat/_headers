@@ -7,6 +7,10 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Cache-Control: no-cache
 
+/survey.js
+  ! Cache-Control
+  Cache-Control: private, no-store
+
 /admin/*
   ! Cache-Control
   Cache-Control: private, no-store
