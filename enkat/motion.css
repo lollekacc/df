@@ -7,8 +7,8 @@
     font-weight: 700;
     position: relative;
     isolation: isolate;
-    background: conic-gradient(from var(--start-angle, 0deg), #c18aff, #65a2ff, #39e0ff, #60edac, #ffdf51, #ffbd38, #c18aff);
-    animation: start-orbit 6s linear infinite;
+    background: linear-gradient(to right, #c18aff, #65a2ff, #39e0ff, #60edac, #ffdf51, #ffbd38, #c18aff) 0% 50% / 200% 100% repeat-x;
+    animation: start-flow 6s linear infinite;
   }
   #start:enabled::before {
     content: '';
@@ -129,12 +129,6 @@
   65% { transform: scale(1.07) }
 }
 
-@property --start-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
-@keyframes start-orbit {
-  to { --start-angle: 360deg }
+@keyframes start-flow {
+  to { background-position: 200% 50% }
 }
