@@ -69,7 +69,6 @@ main { flex: 1; display: grid; grid-template-columns: minmax(0,1fr); align-items
 .copy { position: relative; z-index: 1; container-type: inline-size }
 .copy h1 { font-size: min(11.4cqw, 4.5rem) }
 .copy em { font-size: .99em }
-.explanation { margin-bottom: 1.25rem; font-style: italic }
 h1,h2,h3,p { margin: 0; -webkit-hyphens: none; hyphens: none }
 h1 { font-size: clamp(3rem, 5.12vw, 4.78rem); font-weight: 620; line-height: 1.045; letter-spacing: -.064em }
 em { display: inline-block; font: italic 490 1.11em/.99 Newsreader, Georgia, serif; color: var(--blue); letter-spacing: -.055em; margin: .095em 0 .025em }

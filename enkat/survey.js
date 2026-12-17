@@ -1,4 +1,4 @@
-import { questions } from './questions.js?v=short2'
+import { questions } from './questions.js?v=short4'
 
 const $ = selector => document.querySelector(selector)
 const form = $('form')
@@ -163,15 +163,10 @@ function render(index) {
   const panel = element('div')
   panel.id = 'question'
   if (returning) panel.className = 'returning'
-  if (q.intro) {
-    const intro = element('p', q.intro, 'explanation')
-    intro.id = 'explanation'
-    panel.append(intro)
-  }
   const title = element('h1', q.title)
   title.id = 'title'
   title.tabIndex = -1
-  title.setAttribute('aria-describedby', q.intro ? 'counter explanation' : 'counter')
+  title.setAttribute('aria-describedby', 'counter')
   panel.append(title)
   if (q.hint) {
     const hint = element('p', q.hint, 'hint')
