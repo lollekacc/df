@@ -1,0 +1,112 @@
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none }
+}
+@media (prefers-reduced-motion: no-preference) {
+  em svg { animation: ink .58s .25s var(--ease) backwards }
+  .motion { display: inline-flex }
+  .art::before { animation: sunlight 16s ease-in-out infinite alternate }
+  .handset { animation: float 6.8s ease-in-out infinite; transform-origin: 300px 300px }
+  .shadow { animation: shade 6.8s ease-in-out infinite; transform-origin: 288px 523px }
+  .sim { animation: float 7.6s -3s ease-in-out infinite reverse; transform-origin: 440px 320px }
+  .ripples { animation: ripple 4.7s ease-in-out infinite alternate }
+  .wake { animation: ripple 5.3s ease-in-out infinite alternate-reverse }
+  .boat { animation: sail 16s ease-in-out infinite alternate; transform-origin: 108px 358px }
+  .gulls { animation: glide 22s -6s ease-in-out infinite alternate }
+  .gull { animation: glide 15s ease-in-out infinite alternate-reverse }
+  .chat { animation: message 12s ease-in-out infinite; transform-origin: 198px 250px }
+  .dot { animation: typing 6s .6s ease-in-out infinite }
+  .dot + .dot { animation-delay: .73s }
+  .dot + .dot + .dot { animation-delay: .86s }
+  .signal { animation: pulse 6s 2s ease-in-out infinite }
+  .signal + .signal { animation-delay: 2.15s }
+  .signal + .signal + .signal { animation-delay: 2.3s }
+  .spark { transform-box: fill-box; transform-origin: center; animation: glint 8s 3.6s ease-in-out infinite }
+  .spark + .spark { animation-delay: 7s }
+  .coast > g:last-child .spark { animation-delay: 3.85s }
+  .paused::before, .paused .coast * { animation-play-state: paused }
+  @media (hover: hover) and (pointer: fine) {
+    .depth { transform: translate(var(--dx, 0), var(--dy, 0)); transition: transform .6s var(--ease) }
+    .foreground { transform: translate(calc(2 * var(--dx, 0px)), calc(2 * var(--dy, 0px))) }
+    .primary:enabled:hover svg { transform: translateX(4px) }
+    #back:enabled:hover svg { transform: translateX(-3px) rotate(180deg) }
+    #back svg { transition: transform .18s }
+  }
+  .primary:enabled:active, .suggestions button:active { transition-duration: .08s; transform: scale(.965) }
+  .track::before, .track span { transition: transform .46s var(--ease) }
+  .track::before { animation: start-line .48s var(--ease) }
+  .track span { animation: start-spark .48s var(--ease) }
+  #question { animation: step .26s var(--ease) }
+  #question.returning { --offset: -14px }
+  input[type=radio]:checked::after { animation: ink .18s .04s ease-out backwards }
+  dialog[open], #done h1, #done p { animation: enter .28s var(--ease) backwards }
+  #done p { animation-delay: .08s }
+  .trail { stroke-dasharray: 220; animation: trace .78s ease-in-out }
+  .plane { transform-origin: 110px 85px; animation: fly .88s both }
+  .flourish { transform-origin: 110px 70px; animation: reveal .4s .64s var(--ease) backwards }
+}
+@keyframes ink {
+  from { clip-path: inset(0 100% 0 0) }
+  to { clip-path: inset(0) }
+}
+@keyframes sunlight {
+  from { transform: translate(-3%, 2%); opacity: .8 }
+  to { transform: translate(3%, -2%) }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(-2px) rotate(-.6deg) }
+  50% { transform: translateY(-15px) rotate(.9deg) }
+}
+@keyframes shade {
+  0%, 100% { opacity: .82 }
+  50% { transform: scale(.84, .75); opacity: .46 }
+}
+@keyframes ripple {
+  from { transform: translate(-9px, 1px); opacity: .65 }
+  to { transform: translate(8px, -1px) }
+}
+@keyframes sail {
+  0% { transform: translate(-6px, 0) rotate(-2deg) }
+  25% { transform: translate(0, -3px) rotate(1.5deg) }
+  50% { transform: translate(10px, 1px) rotate(-1deg) }
+  75% { transform: translate(21px, -3px) rotate(2deg) }
+  100% { transform: translate(28px, 0) rotate(-1deg) }
+}
+@keyframes glide {
+  0% { transform: translate(-32px, 1px) }
+  45% { transform: translate(-6px, -18px) }
+  100% { transform: translate(32px, -8px) }
+}
+@keyframes message {
+  0%, 100% { transform: translateY(0) }
+  30% { transform: translateY(-7px) }
+  62% { transform: translateY(1px) }
+  87%, 98% { transform: translateY(-4px); opacity: 1 }
+  90%, 94% { transform: scale(.78); opacity: 0 }
+}
+@keyframes typing {
+  0%, 10%, 20%, 100% { transform: translateY(0) }
+  5%, 15% { transform: translateY(-8px) }
+}
+@keyframes pulse {
+  0%, 22%, 100% { opacity: 1 }
+  10% { opacity: .32 }
+}
+@keyframes glint {
+  0%, 14%, 100% { transform: scale(1) }
+  7% { transform: scale(1.18) rotate(13deg) }
+}
+@keyframes start-line { from { transform: scaleX(0) } }
+@keyframes start-spark { from { transform: translateX(-100%) } }
+@keyframes step { from { opacity: 0; transform: translateX(var(--offset, 14px)) } }
+@keyframes enter { from { opacity: 0; transform: translateY(8px) } }
+@keyframes trace { from { stroke-dashoffset: 220 } }
+@keyframes fly {
+  0% { transform: translate(-116px, 8px) rotate(55deg) scale(.45); opacity: 0; animation-timing-function: ease-out }
+  36% { transform: translate(-58px, 32px) rotate(21deg) scale(.72); opacity: 1; animation-timing-function: ease-in-out }
+  82% { transform: translate(4px, -4px) rotate(-5deg) scale(1.03); animation-timing-function: ease-out }
+  100% { transform: none }
+}
+@keyframes reveal {
+  from { transform: scale(.65); opacity: 0 }
+  65% { transform: scale(1.07) }
+}

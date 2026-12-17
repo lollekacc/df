@@ -155,6 +155,7 @@ function textAnswer(q) {
 }
 
 function render(index) {
+  const returning = index < current
   current = index
   error.textContent = ''
   if (index < 0) {
@@ -165,6 +166,7 @@ function render(index) {
   const q = questions[index]
   const panel = element('div')
   panel.id = 'question'
+  if (returning) panel.className = 'returning'
   const title = element('h1', q.title)
   title.id = 'title'
   title.tabIndex = -1
@@ -178,8 +180,10 @@ function render(index) {
   panel.append(q.options ? choices(q) : textAnswer(q))
   $('#question').replaceWith(panel)
   $('#counter').textContent = 'Fråga ' + (index + 1) + ' av ' + questions.length
-  $('#progress').max = questions.length
-  $('#progress').value = index + 1
+  const progress = $('#progress')
+  progress.max = questions.length
+  progress.value = index + 1
+  progress.parentElement.style.setProperty('--fraction', progress.position)
   next.textContent = index < questions.length - 1 ? 'Nästa' : mode === 'preview' ? 'Avsluta testet' : 'Skicka mina svar'
   show('#survey')
   if (index > highest) {
@@ -258,5 +262,27 @@ for (const opener of document.querySelectorAll('[data-dialog]')) {
     if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close()
   })
 }
+
+const art = $('.art')
+const motion = $('.motion')
+const pointerMotion = matchMedia('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)')
+
+function resetDepth() {
+  art.style.removeProperty('--dx')
+  art.style.removeProperty('--dy')
+}
+
+motion.onclick = () => {
+  const paused = art.classList.toggle('paused')
+  motion.setAttribute('aria-label', paused ? 'Spela animationen' : 'Pausa animationen')
+  resetDepth()
+}
+art.addEventListener('pointermove', event => {
+  if (!pointerMotion.matches || art.classList.contains('paused') || event.pointerType !== 'mouse') return
+  const box = art.getBoundingClientRect()
+  art.style.setProperty('--dx', ((event.clientX - box.left) / box.width - .5) * 10 + 'px')
+  art.style.setProperty('--dy', ((event.clientY - box.top) / box.height - .5) * 8 + 'px')
+})
+art.addEventListener('pointerleave', resetDepth)
 
 configure()
