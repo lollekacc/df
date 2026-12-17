@@ -2,6 +2,11 @@
   * { transition: none }
 }
 @media (prefers-reduced-motion: no-preference) {
+  #start:enabled {
+    background: linear-gradient(110deg, #6932ce, #224ddc 34%, #086ca4 65%, #4534cf) 0% 50% / 260% 100%;
+    animation: start-glow 3.5s ease-in-out infinite alternate;
+  }
+  #start:enabled:is(:hover, :focus-visible) { animation-play-state: paused; filter: brightness(.93) }
   em svg { animation: ink .58s .25s var(--ease) backwards }
   .art::before { animation: sunlight 16s ease-in-out infinite alternate }
   .handset { animation: float 6.8s ease-in-out infinite; transform-origin: 300px 300px }
@@ -107,4 +112,15 @@
 @keyframes reveal {
   from { transform: scale(.65); opacity: 0 }
   65% { transform: scale(1.07) }
+}
+
+@keyframes start-glow {
+  from {
+    background-position: 0% 50%;
+    box-shadow: inset 0 1px 1px #ffffff42, -5px 6px 20px -5px #6932ce70, 5px 5px 16px -6px #224ddc66;
+  }
+  to {
+    background-position: 100% 50%;
+    box-shadow: inset 0 1px 1px #ffffff42, -5px 7px 23px -4px #008bc980, 6px 6px 22px -5px #4534cf80;
+  }
 }
