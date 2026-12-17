@@ -118,12 +118,15 @@ footer button { font-weight: 520 }
 #question h1 { font-size: clamp(1.55rem,2.4vw,2.15rem); line-height: 1.17; letter-spacing: -.043em; text-wrap: pretty }
 .hint { margin-top: .85rem }
 .answers { display: grid; gap: .58rem; margin-top: 1.6rem }
-.answers label, textarea, .suggestions button { background: white; border: 1px solid #cdd3dd; border-radius: 14px; padding: .8rem 1.1rem }
+.answers label, .write-in, textarea, .suggestions button { background: white; border: 1px solid #cdd3dd; border-radius: 14px; padding: .8rem 1.1rem }
 .answers label { display: flex; align-items: center; gap: .9rem; cursor: pointer; min-height: 54px; font-weight: 510; transition: border-color .15s, background-color .2s, color .2s, box-shadow .2s }
 @media (hover: hover) {
-  .answers label:hover, .suggestions button:hover { border-color: #6984dc; box-shadow: 0 3px 10px #224ddc0d }
+  .answers > :hover, .suggestions button:hover { border-color: #6984dc; box-shadow: 0 3px 10px #224ddc0d }
 }
-.answers label:has(:checked), .suggestions [aria-pressed=true] { background: #edf2ff; border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue), 0 4px 12px #224ddc12; color: #1238a5 }
+.answers > :has(:checked), .suggestions [aria-pressed=true] { background: #edf2ff; border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue), 0 4px 12px #224ddc12; color: #1238a5 }
+.write-in { min-width: 0; padding: 0; overflow: hidden }
+.write-in label { background: transparent; border: 0 }
+.write-in textarea { background: transparent; border: 0; border-top: 1px solid #dce1ea; border-radius: 0; outline-offset: -3px }
 .answers input { accent-color: var(--blue); width: 1.25rem; height: 1.25rem; flex-shrink: 0; margin: 0; cursor: pointer }
 @media (forced-colors: none) {
   input[type=radio] { appearance: none; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid #7e8ba0; transition: background-color .16s, border-color .16s }

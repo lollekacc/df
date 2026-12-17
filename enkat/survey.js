@@ -127,8 +127,10 @@ function choices(q) {
       error.textContent = ''
     })
     label.append(input, option)
-    group.append(label)
     if (option === q.writeIn) {
+      const card = element('div', '', 'write-in')
+      card.setAttribute('role', 'group')
+      card.setAttribute('aria-label', option)
       field.rows = 2
       field.maxLength = 200
       field.placeholder = 'Skriv en eller flera andra operatörer'
@@ -139,7 +141,10 @@ function choices(q) {
         if (field.value.trim()) answers.feedback = field.value
         else delete answers.feedback
       }
-      group.append(field)
+      card.append(label, field)
+      group.append(card)
+    } else {
+      group.append(label)
     }
   }
   return group
