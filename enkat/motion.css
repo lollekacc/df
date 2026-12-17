@@ -8,12 +8,12 @@
     position: relative;
     isolation: isolate;
     background-image:
-      radial-gradient(ellipse 29% 108% at 32% 110%, #40e2ff 5%, transparent 98%),
-      radial-gradient(ellipse 28% 100% at 70% -12%, #ffda59 8%, transparent 98%),
-      radial-gradient(ellipse 24% 130% at 25% -10%, #baacff 16%, transparent 100%),
-      radial-gradient(ellipse 30% 145% at 51% 112%, #528aff 20%, transparent 100%),
-      radial-gradient(ellipse 26% 140% at 74% 5%, #ffbd38 12%, transparent 100%),
-      linear-gradient(90deg, #578fff, #719eff 22%, #40dcff 40%, #6098ff 54%, #ffca47 70%, #ffcc55 78%, #b4adff 87%, #578fff);
+      radial-gradient(ellipse 17% 103% at 25% 0%, #ffbf35 20%, transparent 100%),
+      radial-gradient(ellipse 17% 103% at 75% 100%, #ffca48 20%, transparent 100%),
+      radial-gradient(ellipse 12% 106% at 46% 0%, #bcaaff 14%, transparent 100%),
+      radial-gradient(ellipse 17.3% 120% at 22% 108%, #36dfff 15%, transparent 100%),
+      radial-gradient(ellipse 17.3% 120% at 76% -8%, #36dfff 15%, transparent 100%),
+      linear-gradient(90deg, #4d80fa, #5489ff 32%, #4d80fa 64%, #5083ff 82%, #4d80fa);
     background-size: 150% 100%, 150% 100%, 200% 100%, 200% 100%, 200% 100%, 200% 100%;
     background-repeat: repeat-x;
     animation: start-flow 6s linear infinite;
