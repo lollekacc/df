@@ -5,8 +5,21 @@
   #start:enabled {
     color: #081b40;
     font-weight: 700;
-    background: linear-gradient(110deg, #c18aff, #65a2ff 23%, #39e0ff 46%, #60edac 68%, #ffdf51 88%, #ffbd38) 0% 50% / 230% 100%;
-    animation: start-glow 3s ease-in-out infinite alternate;
+    position: relative;
+    isolation: isolate;
+    background: conic-gradient(from var(--start-angle, 0deg), #c18aff, #65a2ff, #39e0ff, #60edac, #ffdf51, #ffbd38, #c18aff);
+    animation: start-orbit 6s linear infinite;
+  }
+  #start:enabled::before {
+    content: '';
+    position: absolute;
+    inset: 3px 0 -4px;
+    z-index: -1;
+    border-radius: inherit;
+    background: inherit;
+    filter: blur(10px);
+    opacity: .8;
+    pointer-events: none;
   }
   #start:enabled:is(:hover, :focus-visible) { filter: brightness(1.05) }
   em svg { animation: ink .58s .25s var(--ease) backwards }
@@ -116,16 +129,12 @@
   65% { transform: scale(1.07) }
 }
 
-@keyframes start-glow {
-  from {
-    background-position: 0% 50%;
-    box-shadow: -6px 6px 22px -5px #9747ff99, 6px 6px 20px -5px #168cff99;
-  }
-  50% {
-    box-shadow: -6px 6px 22px -5px #168cff99, 6px 6px 20px -5px #00dba985;
-  }
-  to {
-    background-position: 100% 50%;
-    box-shadow: -6px 6px 22px -5px #00dba985, 6px 6px 20px -5px #ffb526b3;
-  }
+@property --start-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes start-orbit {
+  to { --start-angle: 360deg }
 }
