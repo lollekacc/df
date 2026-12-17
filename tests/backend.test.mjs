@@ -4,7 +4,7 @@ import test from 'node:test'
 import { onRequest } from '../functions/api/[[path]].js'
 import { questions } from '../enkat/questions.js'
 
-function fixture() {
+function fixture(base = 'https://enkat.dealett.se') {
   const sqlite = new DatabaseSync(':memory:')
   const DB = {
     prepare(sql) {
@@ -21,12 +21,12 @@ function fixture() {
     PRIVACY_CONTROLLER: 'Test', PRIVACY_CONTACT: 'test@example.org'
   }
   const get = (path, token) => onRequest({
-    env, request: new Request('https://example.test/api/' + path,
+    env, request: new Request(base + '/api/' + path,
       { headers: token ? { Authorization: 'Bearer ' + token } : {} })
   })
   const id = crypto.randomUUID()
-  const post = (body, origin = 'https://example.test') => onRequest({
-    env, request: new Request('https://example.test/api/survey', {
+  const post = (body, origin = base) => onRequest({
+    env, request: new Request(base + '/api/survey', {
       method: 'POST',
       headers: { Origin: origin, 'Content-Type': 'application/json', 'CF-Connecting-IP': '192.0.2.3' },
       body: JSON.stringify({ id, source: 'qr', ...body })
@@ -36,6 +36,18 @@ function fixture() {
   const answers = Object.fromEntries(questions.map(q => [q.id, q.options?.[0] ?? (q.optional ? 'Feedback' : '3')]))
   return { sqlite, env, get, post, report, answers }
 }
+
+test('Pages aliases stay in preview and cannot touch the database even with live bindings', async () => {
+  for (const host of ['dealett-enkat.pages.dev', 'build.dealett-enkat.pages.dev', 'other.pages.dev.']) {
+    const { get, post, answers, env, sqlite } = fixture('https://' + host)
+    assert.deepEqual(await (await get('health')).json(), { ok: true, preview: true })
+    assert.equal((await get('report', env.ADMIN_TOKEN)).status, 503)
+    assert.equal((await post({ event: 'start' })).status, 503)
+    assert.equal((await post({ event: 'step', step: 2 })).status, 503)
+    assert.equal((await post({ event: 'submit', answers })).status, 503)
+    assert.equal(sqlite.prepare('SELECT count(*) AS n FROM sqlite_master').get().n, 0)
+  }
+})
 
 test('requires a working binding and operator contact before collecting, and separate admin credentials for reporting', async () => {
   const { get, post, env } = fixture()
@@ -78,7 +90,9 @@ test('keeps earliest source, furthest progress, old responses and exactly one im
   for (let i = 0; i < 2; i++) assert.equal((await post({ event: 'submit', answers })).status, 200)
   assert.equal((await post({ event: 'submit', answers: { ...answers, operators: 'different' } })).status, 409)
   await post({ event: 'start' })
+  await post({ event: 'step', step: 2 })
   const all = await report()
+  assert.equal(all.steps.at(-1), 1)
   assert.equal(all.from, '2021-01-02')
   assert.deepEqual(all.sources, [{ source: 'qr', started: 1, completed: 1, valid: 1 }])
   assert.deepEqual(all.answers.operators, [{ value: '3', count: 1 }])
@@ -91,8 +105,12 @@ test('keeps earliest source, furthest progress, old responses and exactly one im
 
 test('counts overlapping quality flags once, excludes flagged data, and supports partial responses', async () => {
   const { post, report, answers, sqlite } = fixture()
+  assert.equal((await post({ event: 'step', step: 2 })).status, 200)
+  assert.equal((await report()).started, 0)
   await post({ event: 'submit', answers: { ...answers, operators: 'aaaaa' } })
-  await post({ event: 'step', id: crypto.randomUUID(), source: 'arbitrary text', step: 2 })
+  const id = crypto.randomUUID()
+  await post({ event: 'start', id, source: 'arbitrary text' })
+  await post({ event: 'step', id, step: 2 })
   const result = await report()
   assert.equal(result.started, 2)
   assert.equal(result.completed, 1)

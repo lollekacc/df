@@ -20,6 +20,7 @@
   font-family: DM, system-ui, sans-serif;
   color: var(--ink);
   background: var(--paper);
+  overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
 }
 * { box-sizing: border-box }
@@ -49,14 +50,14 @@ svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-wi
 .wrap { width: min(86%, 1260px); margin-inline: auto }
 header, footer, footer span, .time, .controls, .step-bar, .actions { display: flex; align-items: center }
 header, footer, .controls, .step-bar { justify-content: space-between }
-header { padding: clamp(20px, 4.3vh, 52px) 0 }
+header { padding: clamp(20px, 4.3vh, 52px) 0; gap: 12px }
 .brand { width: clamp(138px, 12vw, 174px); height: auto; mix-blend-mode: multiply }
 .info { font-size: .96rem; font-weight: 550; letter-spacing: -.015em }
 .info svg { width: 21px; height: 21px }
-main { flex: 1; display: grid; align-items: center; padding: 2rem 0 3rem }
+main { flex: 1; display: grid; grid-template-columns: minmax(0,1fr); align-items: center; padding: 2rem 0 3rem }
 #intro { display: grid; grid-template-columns: 49% 51%; align-items: center }
 .copy { position: relative; z-index: 1 }
-h1,h2,h3,p { margin: 0 }
+h1,h2,h3,p { margin: 0; hyphens: auto }
 h1 { font-size: clamp(3rem, 5.12vw, 4.78rem); font-weight: 620; line-height: 1.045; letter-spacing: -.064em }
 em { display: inline-block; font: italic 490 1.11em/.99 Newsreader, Georgia, serif; color: var(--blue); letter-spacing: -.055em; margin: .095em 0 .025em }
 em span { position: relative }
@@ -66,8 +67,8 @@ p { line-height: 1.57; color: var(--muted); font-size: 1rem }
 .copy p { font-size: clamp(1.05rem, 1.31vw, 1.22rem); letter-spacing: -.012em; max-width: 26.5em; margin-top: .75em; text-wrap: pretty }
 .copy p:first-of-type { margin-top: clamp(24px, 3.2vh, 42px) }
 strong { font-weight: 700; color: var(--ink) }
-.actions { gap: clamp(20px, 2vw, 30px); margin-top: clamp(26px, 4.3vh, 42px) }
-.primary { border-radius: 100px; background: var(--blue); color: white; padding: 0 1.55rem 0 1.8rem; min-height: 58px; font-size: 1.075rem; letter-spacing: -.016em; gap: 1.15rem }
+.actions { gap: clamp(20px, 2vw, 30px); margin-top: clamp(26px, 4.3vh, 42px); flex-wrap: wrap }
+.primary { border-radius: 100px; background: var(--blue); color: white; padding: .5em 1.55rem .5em 1.8rem; min-height: 58px; font-size: 1.075rem; letter-spacing: -.016em; gap: 1.15rem }
 .primary svg { width: 1.45em; height: 1.45em; transition: transform .18s }
 .primary:enabled:hover { background: #153ab3; color: white; box-shadow: 0 6px 16px #163ba41c }
 .primary:enabled:hover svg { transform: translateX(3px) }
@@ -79,7 +80,7 @@ footer { padding: 1.3rem 0; border-top: 1px solid var(--line); gap: 15px; font-s
 footer span { gap: 8px }
 footer button { font-weight: 520 }
 .copy #test-info { color: var(--muted); font-size: .875rem; margin-top: .9rem }
-#survey { width: min(100%, 640px); margin: 0 auto }
+#survey { width: min(100%, 640px); align-self: start; margin: clamp(0px, 50svh - 465px, 100px) auto 0 }
 #counter { color: var(--blue); font-weight: 650; font-size: 1rem }
 #test-flag { font-size: .82rem; color: var(--muted); text-align: right }
 progress { appearance: none; border: 0; height: 6px; border-radius: 8px; background: #e3e7ed; width: 100%; margin: 14px 0 30px; display: block; overflow: hidden }
@@ -100,8 +101,8 @@ textarea::placeholder { color: #647086 }
 .suggestions { display: flex; flex-wrap: wrap; gap: 10px }
 .suggestions button { border-radius: 30px; font-size: .95rem; font-weight: 500; padding: .55rem 1.15rem }
 .trap { position: absolute; clip-path: inset(100%); width: 1px; height: 1px; overflow: hidden }
-.controls { margin-top: 1.7rem }
-.controls .primary { min-height: 52px; font-size: 1rem; gap: .7rem }
+.controls { margin-top: 1.7rem; flex-wrap: wrap; gap: 12px }
+.controls .primary { min-height: 52px; font-size: 1rem; gap: .7rem; margin-left: auto }
 #back svg { transform: rotate(180deg) }
 #error, .copy #entry-error { color: #a71a25; margin-top: 1rem; font-size: 1rem }
 #done { text-align: center; max-width: 590px; margin: auto }
@@ -142,12 +143,12 @@ dialog p { margin-top: .75rem; overflow-wrap: anywhere }
   .copy { width: 100% }
   .copy p { max-width: 100%; font-size: 1.025rem; line-height: 1.48 }
   .copy p:first-of-type { margin-top: 1.3rem }
-  .actions { margin-top: 1.5rem; gap: 14px; flex-wrap: wrap }
+  .actions { margin-top: 1.5rem; gap: 14px }
   .time { gap: 5px }
   footer { padding: 1.1rem 0 .8rem; flex-direction: column; gap: 0; text-align: center; font-size: .82rem }
-  .step-bar { gap: .5rem }
+  .step-bar { gap: .5rem; flex-wrap: wrap }
   #counter { white-space: nowrap; font-size: .91rem }
-  #test-flag { font-size: .75rem; text-wrap: balance }
+  #test-flag { font-size: .75rem; text-wrap: balance; text-align: left }
   progress { margin: 12px 0 23px }
   .answers { margin-top: 1.25rem; gap: .5rem }
   .answers label { padding: .68rem .95rem; min-height: 50px }
@@ -167,4 +168,10 @@ dialog p { margin-top: .75rem; overflow-wrap: anywhere }
   .art { max-height: 71vh; object-fit: contain }
   footer { padding: 10px 0 }
   h1 { font-size: min(5.1vw,9vh) }
+}
+@media (max-height: 800px) {
+  progress { margin-bottom: 18px }
+  .answers { margin-top: 1rem; gap: .4rem }
+  .answers label { padding-block: .6rem; min-height: 48px }
+  .controls { margin-top: 1.2rem }
 }

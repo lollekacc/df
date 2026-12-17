@@ -104,6 +104,11 @@ async function survey(request, db, now, bucket) {
   if (!await withinLimit(db, request.headers.get('CF-Connecting-IP'), bucket)) {
     return response({ ok: false, error: 'rate_limit' }, 429)
   }
+  if (body.event === 'step') {
+    await db.prepare('UPDATE survey SET step = ? WHERE id = ? AND completed IS NULL AND step < ?')
+      .bind(step, id, step).run()
+    return response({ ok: true })
+  }
   const upsert = db.prepare(`INSERT INTO survey (id, started, source, step, completed, answers, flags)
     VALUES (?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET
@@ -184,10 +189,10 @@ async function report(params, db, now, bucket) {
 }
 
 export async function onRequest({ request, env }) {
-  const { pathname, searchParams } = new URL(request.url)
+  const { hostname, pathname, searchParams } = new URL(request.url)
   const now = Date.now()
   const bucket = Math.floor(now / hour)
-  const db = env.DB
+  const db = hostname.replace(/\.$/, '').endsWith('.pages.dev') ? null : env.DB
   try {
     if (pathname === '/api/report' && request.method === 'GET') {
       if (!db || !env.ADMIN_TOKEN || env.ADMIN_TOKEN.trim().length < 32) return unavailable()

@@ -1,4 +1,5 @@
 import { questions } from '/questions.js'
+import { brands, mentions, distribution } from './statistics.js'
 
 const $ = selector => document.querySelector(selector)
 const sources = {
@@ -9,8 +10,6 @@ const stages = {
   difficulty: 'Jämförelse', operators: 'Operatörer', intent: 'Använda Dealett',
   switch: 'Operatörsbyte', channel: 'Köpkanal', gift: 'Presentkort', feedback: 'Synpunkter'
 }
-const brands = ['Telia', 'Tele2', 'Telenor', 'Tre', 'Comviq', 'Halebop', 'Hallon', 'Vimla', 'Fello',
-  'Chilimobil', 'Bredband2', 'Lycamobile', 'Katshing', 'Fibio', 'Sappa']
 const count = n => n.toLocaleString('sv-SE')
 const percent = (n, base) => base ? (100 * n / base).toFixed(1).replace('.', ',') : ''
 const share = (n, base) => base ? percent(n, base) + ' %' : '–'
@@ -20,19 +19,6 @@ function element(tag, value = '', className = '') {
   node.textContent = value
   node.className = className
   return node
-}
-
-function mentions(rows, suggestions) {
-  const counts = new Map([...brands, ...suggestions, 'Övriga svar'].map(name => [name, 0]))
-  for (const { value, count } of rows) {
-    const text = value.toLocaleLowerCase('sv-SE').trim().replace(/[.!?]+$/, '')
-    const words = text.replace(/\btele\s+2\b/g, 'tele2').split(/[^\p{L}\p{N}]+/u)
-    const matched = brands.filter(brand => words.includes(brand.toLowerCase()))
-    if (text === '3') matched.push('Tre')
-    if (!matched.length) matched.push(suggestions.find(s => s.toLowerCase() === text) || 'Övriga svar')
-    for (const name of matched) counts.set(name, counts.get(name) + count)
-  }
-  return [...counts].filter(([, n]) => n).sort((a, b) => b[1] - a[1])
 }
 
 function chart(title, rows, base, note) {
@@ -150,19 +136,18 @@ function render(data, source) {
         continue
       }
       const operators = q.id === 'operators'
-      const rows = operators ? mentions(answers[q.id], q.suggestions) :
-        q.options.map(option => [option, answers[q.id].find(entry => entry.value === option)?.count ?? 0])
+      const rows = operators ? mentions(answers[q.id], q.suggestions) : distribution(answers[q.id], q.options)
       const context = operators ?
-        'En träff per namn och svar. Flera namn kan förekomma, även i nekande svar. Stavningsvarianter kan missas.' :
+        'Antal svar som nämner varje operatör. Flera namn kan förekomma, även i nekande svar. Stavningsvarianter kan missas.' :
         q.hint || ''
       const subtitle = 'Bas ' + count(valid) + ' svar. ' + context
-      const distribution = chart((i + 1) + '. ' + q.title, rows, valid, subtitle)
-      if (q.id === 'switch') distribution.classList.add('new-page')
-      results.append(distribution)
+      const panel = chart((i + 1) + '. ' + q.title, rows, valid, subtitle)
+      if (q.id === 'switch') panel.classList.add('new-page')
+      results.append(panel)
       for (const [label, n] of rows) add(q.title + ' ' + context, label, n, valid)
     }
     const names = 'Namn som räknas vid helordsträff är ' + brands.join(', ') +
-      '. Även ”Tele 2” och det enskilda svaret ”3” räknas. Svar utan träff eller förvalt alternativ grupperas som ”Övriga svar”.'
+      '. ”Tele 2” räknas som Tele2. ”3” och ”Tre” räknas som Tre när de står ensamma eller i en lista med operatörsnamn. Svar utan träff eller förvalt alternativ grupperas som ”Övriga svar”.'
     report.append(element('p', names))
     add('Metod', names, '', '')
     const responses = $('#responses')
