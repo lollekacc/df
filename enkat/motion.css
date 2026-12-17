@@ -7,7 +7,15 @@
     font-weight: 700;
     position: relative;
     isolation: isolate;
-    background: linear-gradient(to right, #c18aff, #65a2ff, #39e0ff, #60edac, #ffdf51, #ffbd38, #c18aff) 0% 50% / 200% 100% repeat-x;
+    background-image:
+      radial-gradient(ellipse 29% 108% at 32% 110%, #43ecff 5%, transparent 98%),
+      radial-gradient(ellipse 28% 100% at 70% -12%, #fff06b 8%, transparent 98%),
+      radial-gradient(ellipse 24% 130% at 25% -10%, #c28aff 16%, transparent 100%),
+      radial-gradient(ellipse 30% 145% at 51% 112%, #55f3af 20%, transparent 100%),
+      radial-gradient(ellipse 26% 140% at 74% 5%, #ffbd38 12%, transparent 100%),
+      linear-gradient(90deg, #639fff, #84a1ff 22%, #43dcff 46%, #84edbd 65%, #ca95ff 86%, #639fff);
+    background-size: 150% 100%, 150% 100%, 200% 100%, 200% 100%, 200% 100%, 200% 100%;
+    background-repeat: repeat-x;
     animation: start-flow 6s linear infinite;
   }
   #start:enabled::before {
@@ -130,5 +138,5 @@
 }
 
 @keyframes start-flow {
-  to { background-position: 200% 50% }
+  to { background-position-x: 300%, 300%, 200%, 200%, 200%, 200% }
 }
