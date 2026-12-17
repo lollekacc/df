@@ -1,4 +1,5 @@
-import { questions } from '../../enkat/questions.js'
+import { questions as legacyQuestions } from '../../enkat/admin/legacy-questions.js'
+import { questions as shortQuestions } from '../../enkat/questions.js'
 
 const sources = ['google', 'facebook', 'instagram', 'linkedin', 'tiktok', 'email', 'qr', 'direct', 'other']
 const hour = 3600000
@@ -22,6 +23,11 @@ async function prepare(db, bucket) {
       id TEXT PRIMARY KEY, started INTEGER NOT NULL, source TEXT NOT NULL,
       step INTEGER NOT NULL, completed INTEGER, answers TEXT, flags INTEGER NOT NULL
     )`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS survey_short (
+      id TEXT PRIMARY KEY, started INTEGER NOT NULL, source TEXT NOT NULL,
+      step INTEGER NOT NULL, completed INTEGER, answers TEXT, flags INTEGER NOT NULL
+    )`),
+    db.prepare('CREATE INDEX IF NOT EXISTS survey_short_started ON survey_short(started)'),
     db.prepare('CREATE INDEX IF NOT EXISTS survey_started ON survey(started)'),
     db.prepare('CREATE TABLE IF NOT EXISTS hourly_keys (bucket INTEGER PRIMARY KEY, secret TEXT NOT NULL)'),
     db.prepare(`CREATE TABLE IF NOT EXISTS hourly_counts (
@@ -48,12 +54,19 @@ async function withinLimit(db, ip, bucket) {
   return !!accepted
 }
 
-function validateAnswers(input) {
+function validateAnswers(input, questions) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return null
   if (Object.keys(input).some(id => !questions.some(q => q.id === id))) return null
   const answers = {}
   for (const q of questions) {
     const raw = input[q.id] ?? ''
+    if (q.multiple) {
+      if (!Array.isArray(raw) || !raw.length || raw.length > q.options.length ||
+        new Set(raw).size !== raw.length || raw.some(value => !q.options.includes(value)) ||
+        (raw.includes(q.exclusive) && raw.length > 1)) return null
+      answers[q.id] = q.options.filter(value => raw.includes(value))
+      continue
+    }
     if (typeof raw !== 'string') return null
     const value = raw.trim()
     if (!value && !q.optional) return null
@@ -86,18 +99,20 @@ async function readEvent(request) {
   return JSON.parse(text + decoder.decode())
 }
 
-async function survey(request, db, now, bucket) {
+async function survey(request, db, now, bucket, short) {
+  const table = short ? 'survey_short' : 'survey'
+  const questions = short ? shortQuestions : legacyQuestions
   const body = await readEvent(request).catch(() => null)
   if (!body || body.website || !['start', 'step', 'submit'].includes(body.event)) return invalid()
   if (typeof body.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.id)) return invalid()
   const final = body.event === 'submit'
   const step = final ? questions.length : body.event === 'start' ? 1 : body.step
   if (!Number.isInteger(step) || step < 1 || step > questions.length) return invalid()
-  const answers = final ? validateAnswers(body.answers) : null
+  const answers = final ? validateAnswers(body.answers, questions) : null
   if (final && !answers) return invalid()
   const source = sources.includes(body.source) ? body.source : 'other'
-  const operators = answers?.operators.replace(/\s/g, '')
-  const lowQuality = final && (!/[\p{L}\p{N}]/u.test(operators) || /^(.)\1{4,}$/iu.test(operators))
+  const operators = short ? null : answers?.operators.replace(/\s/g, '')
+  const lowQuality = final && !short && (!/[\p{L}\p{N}]/u.test(operators) || /^(.)\1{4,}$/iu.test(operators))
   const id = body.id.toLowerCase()
   const payload = final ? JSON.stringify(answers) : null
   await prepare(db, bucket)
@@ -105,11 +120,11 @@ async function survey(request, db, now, bucket) {
     return response({ ok: false, error: 'rate_limit' }, 429)
   }
   if (body.event === 'step') {
-    await db.prepare('UPDATE survey SET step = ? WHERE id = ? AND completed IS NULL AND step < ?')
+    await db.prepare(`UPDATE ${table} SET step = ? WHERE id = ? AND completed IS NULL AND step < ?`)
       .bind(step, id, step).run()
     return response({ ok: true })
   }
-  const upsert = db.prepare(`INSERT INTO survey (id, started, source, step, completed, answers, flags)
+  const upsert = db.prepare(`INSERT INTO ${table} (id, started, source, step, completed, answers, flags)
     VALUES (?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET
       step = max(step, excluded.step), completed = excluded.completed, answers = excluded.answers,
@@ -117,7 +132,7 @@ async function survey(request, db, now, bucket) {
     WHERE completed IS NULL`).bind(id, now, source, step, final ? now : null, payload,
       final ? (lowQuality ? 3 : 1) : 0, questions.length * 1000)
   if (final) {
-    const [, stored] = await db.batch([upsert, db.prepare('SELECT answers FROM survey WHERE id = ?').bind(id)])
+    const [, stored] = await db.batch([upsert, db.prepare(`SELECT answers FROM ${table} WHERE id = ?`).bind(id)])
     if (stored.results[0].answers !== payload) return response({ ok: false, error: 'conflict' }, 409)
   } else {
     await upsert.run()
@@ -141,14 +156,16 @@ function validDate(value) {
     iso(Date.parse(value)) === value
 }
 
-async function report(params, db, now, bucket) {
+async function report(params, db, now, bucket, short) {
+  const table = short ? 'survey_short' : 'survey'
+  const questions = short ? shortQuestions : legacyQuestions
   const requestedFrom = params.get('from')
   const to = params.get('to') || iso(now)
   const source = params.get('source')
   if ((requestedFrom && (!validDate(requestedFrom) || to < requestedFrom)) ||
     !validDate(to) || (source && !sources.includes(source))) return invalid()
   await prepare(db, bucket)
-  const oldest = requestedFrom ? null : await db.prepare('SELECT min(started) AS oldest FROM survey').first()
+  const oldest = requestedFrom ? null : await db.prepare(`SELECT min(started) AS oldest FROM ${table}`).first()
   const from = requestedFrom || iso(Math.min(oldest.oldest ?? now, Date.parse(to)))
   const where = 'started >= ? AND started < ?' + (source ? ' AND source = ?' : '')
   const query = sql => db.prepare(sql).bind(Date.parse(from), Date.parse(to) + day, ...(source ? [source] : []))
@@ -157,10 +174,10 @@ async function report(params, db, now, bucket) {
   const [cohorts, responses, feedback] = await db.batch([
     query(`SELECT source, step, flags, count(*) AS started, count(completed) AS completed,
       sum(CASE WHEN flags = 0 AND ${hasFeedback} THEN 1 ELSE 0 END) AS feedback
-      FROM survey WHERE ${where} GROUP BY source, step, flags`),
-    query(`SELECT a.key, a.value, count(*) AS n FROM survey, json_each(answers) a
+      FROM ${table} WHERE ${where} GROUP BY source, step, flags`),
+    query(`SELECT a.key, a.value, count(*) AS n FROM ${table}, json_each(answers) a
       WHERE ${valid} AND a.key <> 'feedback' GROUP BY a.key, a.value ORDER BY n DESC, a.value`),
-    query(`SELECT json_extract(answers, '$.feedback') AS value FROM survey
+    query(`SELECT json_extract(answers, '$.feedback') AS value FROM ${table}
       WHERE ${valid} AND ${hasFeedback} ORDER BY completed DESC LIMIT 500`)
   ])
   const totals = { started: 0, completed: 0, flagged: 0, valid: 0, feedbackCount: 0 }
@@ -183,7 +200,10 @@ async function report(params, db, now, bucket) {
     for (let i = 0; i < row.step; i++) steps[i] += row.started
   }
   const answers = Object.fromEntries(questions.filter(q => q.id !== 'feedback').map(q => [q.id, []]))
-  for (const row of responses.results) answers[row.key].push({ value: row.value, count: row.n })
+  for (const row of responses.results) {
+    const values = short && row.key === 'operators' ? JSON.parse(row.value) : [row.value]
+    for (const value of values) answers[row.key].push({ value, count: row.n })
+  }
   return response({ ...totals, quality, from, to, sources: [...bySource.values()], steps, answers,
     feedback: feedback.results.map(row => row.value) })
 }
@@ -199,7 +219,7 @@ export async function onRequest({ request, env }) {
     if (pathname === '/api/report' && request.method === 'GET') {
       if (!db || !env.ADMIN_TOKEN || env.ADMIN_TOKEN.trim().length < 32) return unavailable()
       if (!await authorized(request, env.ADMIN_TOKEN)) return response({ ok: false, error: 'unauthorized' }, 401)
-      return await report(searchParams, db, now, bucket)
+      return await report(searchParams, db, now, bucket, searchParams.get('version') === 'short')
     }
     const controller = env.PRIVACY_CONTROLLER?.trim() || (production ? 'Dealett AB' : '')
     if (!db || !controller || env.SURVEY_PAUSED === 'true') {
@@ -212,8 +232,8 @@ export async function onRequest({ request, env }) {
       const contact = email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : undefined
       return response({ ok: true, controller, contact })
     }
-    if (pathname === '/api/survey' && request.method === 'POST') {
-      return await survey(request, db, now, bucket)
+    if (['/api/survey', '/api/short'].includes(pathname) && request.method === 'POST') {
+      return await survey(request, db, now, bucket, pathname === '/api/short')
     }
     return response({ ok: false, error: 'not_found' }, 404)
   } catch {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { questions } from '../enkat/questions.js'
+import { questions } from '../enkat/admin/legacy-questions.js'
 import { distribution, mentions } from '../enkat/admin/statistics.js'
 
 const operators = questions.find(q => q.id === 'operators')

@@ -1,4 +1,4 @@
-import { questions } from './questions.js'
+import { questions } from './questions.js?v=short1'
 
 const $ = selector => document.querySelector(selector)
 const form = $('form')
@@ -71,7 +71,7 @@ async function configure() {
 }
 
 function send(event, step) {
-  return request('survey', {
+  return request('short', {
     id, event, source, step, website: form.elements.website.value,
     answers: event === 'submit' ? answers : undefined
   })
@@ -95,63 +95,36 @@ function element(tag, text, className) {
 
 function choices(q) {
   const group = element('div', '', 'answers')
-  group.setAttribute('role', 'radiogroup')
+  group.setAttribute('role', q.multiple ? 'group' : 'radiogroup')
   group.setAttribute('aria-labelledby', 'title')
-  group.setAttribute('aria-required', 'true')
+  if (!q.multiple) group.setAttribute('aria-required', 'true')
   group.setAttribute('aria-describedby', q.hint ? 'hint error' : 'error')
   for (const option of q.options) {
     const label = element('label')
     const input = element('input')
-    input.type = 'radio'
+    input.type = q.multiple ? 'checkbox' : 'radio'
     input.name = q.id
     input.value = option
-    input.required = true
-    input.checked = answers[q.id] === option
+    input.required = !q.multiple
+    input.checked = q.multiple ? answers[q.id]?.includes(option) : answers[q.id] === option
     input.addEventListener('change', () => {
-      answers[q.id] = option
+      if (q.multiple) {
+        const inputs = [...group.querySelectorAll('input')]
+        for (const other of inputs) {
+          if (input.checked && other !== input && (option === q.exclusive || other.value === q.exclusive)) {
+            other.checked = false
+          }
+        }
+        answers[q.id] = inputs.filter(item => item.checked).map(item => item.value)
+      } else {
+        answers[q.id] = option
+      }
       error.textContent = ''
     })
     label.append(input, option)
     group.append(label)
   }
   return group
-}
-
-function textAnswer(q) {
-  const field = element('div')
-  const input = element('textarea')
-  input.name = q.id
-  input.maxLength = q.maxLength
-  input.required = !q.optional
-  input.placeholder = q.optional ? 'Dina tankar (frivilligt)' : 'Skriv en eller flera operatörer'
-  input.value = answers[q.id] || ''
-  input.rows = q.optional ? 5 : 3
-  input.setAttribute('aria-labelledby', 'title')
-  input.setAttribute('aria-describedby', 'hint limit error')
-  const limit = element('p', '', 'limit')
-  limit.id = 'limit'
-  const suggestions = element('div', '', 'suggestions')
-  field.append(input, limit, suggestions)
-  for (const suggestion of q.suggestions || []) {
-    const shortcut = element('button', suggestion)
-    shortcut.type = 'button'
-    shortcut.onclick = () => {
-      input.value = input.value === suggestion ? '' : suggestion
-      update()
-    }
-    suggestions.append(shortcut)
-  }
-  function update() {
-    answers[q.id] = input.value
-    error.textContent = ''
-    limit.textContent = input.value.length + ' / ' + q.maxLength
-    for (const button of suggestions.children) {
-      button.setAttribute('aria-pressed', String(button.textContent === input.value.trim()))
-    }
-  }
-  input.addEventListener('input', update)
-  update()
-  return field
 }
 
 function render(index) {
@@ -167,17 +140,22 @@ function render(index) {
   const panel = element('div')
   panel.id = 'question'
   if (returning) panel.className = 'returning'
+  if (q.intro) {
+    const intro = element('p', q.intro, 'explanation')
+    intro.id = 'explanation'
+    panel.append(intro)
+  }
   const title = element('h1', q.title)
   title.id = 'title'
   title.tabIndex = -1
-  title.setAttribute('aria-describedby', 'counter')
+  title.setAttribute('aria-describedby', q.intro ? 'counter explanation' : 'counter')
   panel.append(title)
   if (q.hint) {
     const hint = element('p', q.hint, 'hint')
     hint.id = 'hint'
     panel.append(hint)
   }
-  panel.append(q.options ? choices(q) : textAnswer(q))
+  panel.append(choices(q))
   $('#question').replaceWith(panel)
   $('#counter').textContent = 'Fråga ' + (index + 1) + ' av ' + questions.length
   const progress = $('#progress')
@@ -223,9 +201,9 @@ form.onsubmit = async event => {
   event.preventDefault()
   if (busy) return
   const q = questions[current]
-  if (!q.optional && !answers[q.id]?.trim()) {
-    error.textContent = q.options ? 'Välj ett alternativ för att fortsätta.' : 'Skriv ett svar eller välj ett av alternativen.'
-    $('#question input, #question textarea').focus()
+  if (!answers[q.id]?.length) {
+    error.textContent = q.multiple ? 'Välj minst ett alternativ för att fortsätta.' : 'Välj ett alternativ för att fortsätta.'
+    $('#question input').focus()
     return
   }
   if (current < questions.length - 1) return render(current + 1)

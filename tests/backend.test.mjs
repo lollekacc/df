@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
 import test from 'node:test'
 import { onRequest } from '../functions/api/[[path]].js'
-import { questions } from '../enkat/questions.js'
+import { questions } from '../enkat/admin/legacy-questions.js'
 
 function fixture(base = 'https://enkat.dealett.se') {
   const sqlite = new DatabaseSync(':memory:')
@@ -25,8 +25,8 @@ function fixture(base = 'https://enkat.dealett.se') {
       { headers: token ? { Authorization: 'Bearer ' + token } : {} })
   })
   const id = crypto.randomUUID()
-  const post = (body, origin = base) => onRequest({
-    env, request: new Request(base + '/api/survey', {
+  const post = (body, origin = base, path = 'survey') => onRequest({
+    env, request: new Request(base + '/api/' + path, {
       method: 'POST',
       headers: { Origin: origin, 'Content-Type': 'application/json', 'CF-Connecting-IP': '192.0.2.3' },
       body: JSON.stringify({ id, source: 'qr', ...body })
@@ -155,4 +155,26 @@ test('counts overlapping quality flags once, excludes flagged data, and supports
   assert.equal(sqlite.prepare('SELECT count(*) AS n FROM hourly_counts').get().n, 1)
   sqlite.exec('UPDATE hourly_counts SET n = 600')
   assert.equal((await post({ event: 'start' })).status, 429)
+})
+
+test('three questions accept multiple distinct operators and report separately from older surveys', async () => {
+  const { post, report, sqlite, answers } = fixture()
+  const send = body => post(body, undefined, 'short')
+  const submit = operators => send({ event: 'submit', answers: {
+    difficulty: 'Ganska svårt', operators, intent: 'Varken sannolikt eller osannolikt'
+  } })
+  await post({ event: 'start' })
+  sqlite.exec('UPDATE survey SET started = started - 10000')
+  await post({ event: 'submit', answers })
+  await send({ event: 'start' })
+  sqlite.exec('UPDATE survey_short SET started = started - 5000')
+  for (const invalid of [[], 'Tre', ['Tre', 'Tre'], ['Telia', 'Ingen särskild'], ['unknown']]) {
+    assert.equal((await submit(invalid)).status, 400)
+  }
+  assert.equal((await submit(['Tre', 'Telia'])).status, 200)
+  const data = await report('?version=short')
+  assert.deepEqual(data.steps, [1, 1, 1])
+  assert.deepEqual(data.answers.operators, [{ value: 'Telia', count: 1 }, { value: 'Tre', count: 1 }])
+  assert.deepEqual(data.feedback, [])
+  assert.deepEqual((await report()).feedback, ['Feedback'])
 })

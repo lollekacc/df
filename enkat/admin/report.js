@@ -1,4 +1,5 @@
-import { questions } from '/questions.js'
+import { questions as shortQuestions } from '/questions.js?v=short1'
+import { questions as legacyQuestions } from './legacy-questions.js'
 import { brands, mentions, distribution } from './statistics.js'
 
 const $ = selector => document.querySelector(selector)
@@ -76,10 +77,11 @@ function privateText(title, entries) {
   return details
 }
 
-function render(data, source) {
+function render(data, source, short) {
+  const questions = short ? shortQuestions : legacyQuestions
   const { started, completed, valid, flagged, steps, answers, feedback, feedbackCount, quality } = data
-  const filter = [data.from, data.to, sources[source]]
-  $('#subtitle').textContent = data.from + ' – ' + data.to + ' (UTC) · ' + sources[source]
+  const filter = [data.from, data.to, sources[source] + ' · ' + questions.length + ' frågor']
+  $('#subtitle').textContent = data.from + ' – ' + data.to + ' (UTC) · ' + filter[2]
   const csv = [['Startdatum UTC', 'Slutdatum UTC', 'Urval', 'Mått', 'Kategori', 'Antal', 'Bas', 'Andel (%)']]
   function add(metric, label, n, base) {
     csv.push([...filter, metric, label, n, base, percent(n, base)])
@@ -100,11 +102,11 @@ function render(data, source) {
     return
   }
   const method = [
-    'Frivillig webbenkät med självrekryterade deltagare. Resultaten är inte representativa för alla mobilkunder. Intresse för att jämföra och viljan att köpa mäts var för sig. Inga köp har observerats.',
+    'Frivillig webbenkät med självrekryterade deltagare. Resultaten är inte representativa för alla mobilkunder.',
     'Urvalet följer startdatum i UTC. Slutförandegraden inkluderar samtliga inskickade svar, även flaggade. Samma person kan ha startat flera enkäter.',
     'Ur analysen utesluts svar som tog mindre än ' + questions.length + ' sekunder totalt eller saknade registrerad start (' + count(quality.fast) +
-      ') och svar där operatörsfältet saknar bokstäver och siffror eller består av samma tecken minst fem gånger i rad (' +
-      count(quality.operators) + '). Kriterierna kan överlappa.'
+      (short ? ').' : ') och svar där operatörsfältet saknar bokstäver och siffror eller består av samma tecken minst fem gånger i rad (' +
+      count(quality.operators) + '). Kriterierna kan överlappa.')
   ]
   add('Översikt', 'Startade', started, started)
   add('Översikt', 'Inskickade', completed, started)
@@ -135,29 +137,31 @@ function render(data, source) {
           'Frivillig fråga. Bas ' + count(valid) + ' svar.'))
         continue
       }
-      const operators = q.id === 'operators'
+      const operators = !short && q.id === 'operators'
       const rows = operators ? mentions(answers[q.id], q.suggestions) : distribution(answers[q.id], q.options)
       const context = operators ?
         'Antal svar som nämner varje operatör. Flera namn kan förekomma, även i nekande svar. Stavningsvarianter kan missas.' :
-        q.hint || ''
+        q.multiple ? 'Flera val möjliga. Summan kan överstiga 100 %.' : q.hint || ''
       const subtitle = 'Bas ' + count(valid) + ' svar. ' + context
       const panel = chart((i + 1) + '. ' + q.title, rows, valid, subtitle)
       if (q.id === 'switch') panel.classList.add('new-page')
       results.append(panel)
       for (const [label, n] of rows) add(q.title + ' ' + context, label, n, valid)
     }
-    const names = 'Namn som räknas vid helordsträff är ' + brands.join(', ') +
-      '. ”Tele 2” räknas som Tele2. ”3” och ”Tre” räknas som Tre när de står ensamma eller i en lista med operatörsnamn. Svar utan träff eller förvalt alternativ grupperas som ”Övriga svar”.'
-    report.append(element('p', names))
-    add('Metod', names, '', '')
-    const responses = $('#responses')
-    responses.replaceChildren(privateText('Operatörer · Exakta formuleringar (' + count(answers.operators.length) + ')',
-      answers.operators.map(row => count(row.count) + ' × ' + row.value)))
-    if (feedbackCount) {
-      responses.append(privateText('Synpunkter · Visar de ' + count(feedback.length) +
-        ' senaste av ' + count(feedbackCount), feedback))
+    if (!short) {
+      const names = 'Namn som räknas vid helordsträff är ' + brands.join(', ') +
+        '. ”Tele 2” räknas som Tele2. ”3” och ”Tre” räknas som Tre när de står ensamma eller i en lista med operatörsnamn. Svar utan träff eller förvalt alternativ grupperas som ”Övriga svar”.'
+      report.append(element('p', names))
+      add('Metod', names, '', '')
+      const responses = $('#responses')
+      responses.replaceChildren(privateText('Operatörer · Exakta formuleringar (' + count(answers.operators.length) + ')',
+        answers.operators.map(row => count(row.count) + ' × ' + row.value)))
+      if (feedbackCount) {
+        responses.append(privateText('Synpunkter · Visar de ' + count(feedback.length) +
+          ' senaste av ' + count(feedbackCount), feedback))
+      }
+      $('#private').hidden = false
     }
-    $('#private').hidden = false
   } else {
     report.append(element('p', completed ? 'Alla inskickade svar i urvalet har flaggats.' : 'Inga svar har skickats in i det här urvalet.'))
   }
@@ -243,7 +247,7 @@ async function load(params) {
       .then(response => response.ok && response.json()).catch(() => null)
     if (activeRequest !== request) return
     const source = params.get('source') || ''
-    render(data, source)
+    render(data, source, params.get('version') === 'short')
     token = secret
     clearTimeout(expiry)
     expiry = setTimeout(() => lock('Logga in igen för att se rapporten.'), 15 * 60 * 1000)
@@ -270,9 +274,12 @@ async function load(params) {
   }
 }
 
+filters.elements.version.onchange = () => {
+  load(new URLSearchParams({ version: filters.elements.version.value }))
+}
 login.onsubmit = event => {
   event.preventDefault()
-  load(new URLSearchParams())
+  load(new URLSearchParams({ version: 'short' }))
 }
 filters.onsubmit = event => {
   event.preventDefault()
