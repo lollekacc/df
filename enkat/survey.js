@@ -55,8 +55,9 @@ async function configure() {
       $('#test-flag').hidden = false
       $('#contact').textContent = 'Det här är ett test. Inga svar eller enkätsteg skickas till Dealett. Informationen nedan gäller när enkäten öppnas för svar.'
     } else {
-      if (!controller || !contact) throw new Error('incomplete')
-      $('#contact').textContent = 'Personuppgiftsansvarig: ' + controller + '. Kontakt: ' + contact
+      if (!controller) throw new Error('incomplete')
+      $('#contact').textContent = controller + ' är personuppgiftsansvarig för enkäten.' +
+        (contact ? ' Du når oss på ' + contact + '.' : '')
       mode = 'live'
     }
   } catch {

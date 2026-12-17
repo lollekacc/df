@@ -189,25 +189,28 @@ async function report(params, db, now, bucket) {
 }
 
 export async function onRequest({ request, env }) {
-  const { hostname, pathname, searchParams } = new URL(request.url)
+  const { origin, hostname, pathname, searchParams } = new URL(request.url)
   const now = Date.now()
   const bucket = Math.floor(now / hour)
-  const db = hostname.replace(/\.$/, '').endsWith('.pages.dev') ? null : env.DB
+  const production = origin === 'https://enkat.dealett.se'
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
+  const db = production || local ? env.DB : null
   try {
     if (pathname === '/api/report' && request.method === 'GET') {
       if (!db || !env.ADMIN_TOKEN || env.ADMIN_TOKEN.trim().length < 32) return unavailable()
       if (!await authorized(request, env.ADMIN_TOKEN)) return response({ ok: false, error: 'unauthorized' }, 401)
       return await report(searchParams, db, now, bucket)
     }
-    const contact = env.PRIVACY_CONTACT?.trim()
-    const controller = env.PRIVACY_CONTROLLER?.trim()
-    if (!db || !controller || !contact || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) {
+    const controller = env.PRIVACY_CONTROLLER?.trim() || (production ? 'Dealett AB' : '')
+    if (!db || !controller || env.SURVEY_PAUSED === 'true') {
       if (pathname === '/api/health' && request.method === 'GET') return response({ ok: true, preview: true })
       return unavailable()
     }
     if (pathname === '/api/health' && request.method === 'GET') {
       await prepare(db, bucket)
-      return response({ ok: true, contact, controller })
+      const email = env.PRIVACY_CONTACT?.trim()
+      const contact = email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : undefined
+      return response({ ok: true, controller, contact })
     }
     if (pathname === '/api/survey' && request.method === 'POST') {
       return await survey(request, db, now, bucket)

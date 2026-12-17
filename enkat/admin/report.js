@@ -234,7 +234,7 @@ async function load(params) {
       return
     }
     if (result.status === 503) {
-      status.textContent = 'Rapporten är inte tillgänglig. Kontrollera D1-databasen, administratörsnyckeln och kontaktuppgifterna för integritetsfrågor innan insamlingen startar.'
+      status.textContent = 'Rapporten är inte tillgänglig. Kontrollera D1-databasen och administratörsnyckeln.'
       return
     }
     if (!result.ok) throw new Error()
@@ -253,8 +253,9 @@ async function load(params) {
     dashboard.hidden = $('#logout').hidden = false
     login.hidden = true
     $('#csv').disabled = $('#print').disabled = !data.started
-    status.textContent = ready?.ok && !ready.preview ? '' :
-      'Det går inte att verifiera insamlingen. Kontrollera D1, PRIVACY_CONTACT och PRIVACY_CONTROLLER innan enkäten öppnas.'
+    status.textContent = !ready?.ok ? 'Det går inte att verifiera insamlingen just nu.' :
+      ready.preview ? 'Förhandsvisning. Inga nya svar eller starter sparas.' :
+      'Insamlingen är aktiv. Klicka på Visa resultat för att uppdatera siffrorna.'
     $('h1[tabindex]').focus()
   } catch {
     if (activeRequest !== request) return

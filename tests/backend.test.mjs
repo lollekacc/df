@@ -37,9 +37,10 @@ function fixture(base = 'https://enkat.dealett.se') {
   return { sqlite, env, get, post, report, answers }
 }
 
-test('Pages aliases stay in preview and cannot touch the database even with live bindings', async () => {
-  for (const host of ['dealett-enkat.pages.dev', 'build.dealett-enkat.pages.dev', 'other.pages.dev.']) {
-    const { get, post, answers, env, sqlite } = fixture('https://' + host)
+test('only the HTTPS survey origin can use the production binding', async () => {
+  for (const origin of ['https://dealett-enkat.pages.dev', 'https://build.dealett-enkat.pages.dev',
+    'https://preview.dealett.se', 'https://example.org', 'http://enkat.dealett.se']) {
+    const { get, post, answers, env, sqlite } = fixture(origin)
     assert.deepEqual(await (await get('health')).json(), { ok: true, preview: true })
     assert.equal((await get('report', env.ADMIN_TOKEN)).status, 503)
     assert.equal((await post({ event: 'start' })).status, 503)
@@ -49,7 +50,40 @@ test('Pages aliases stay in preview and cannot touch the database even with live
   }
 })
 
-test('requires a working binding and operator contact before collecting, and separate admin credentials for reporting', async () => {
+test('production records starts for Dealett AB without a public email and only saves answers on submit', async () => {
+  const { get, post, env, report, sqlite, answers } = fixture()
+  delete env.PRIVACY_CONTROLLER
+  delete env.PRIVACY_CONTACT
+  assert.deepEqual(await (await get('health')).json(), { ok: true, controller: 'Dealett AB' })
+  assert.equal((await post({ event: 'start' })).status, 200)
+  await post({ event: 'step', step: 2 })
+  const progress = await report()
+  assert.equal(progress.started, 1)
+  assert.equal(progress.completed, 0)
+  assert.equal(sqlite.prepare('SELECT answers FROM survey').get().answers, null)
+  assert.equal((await post({ event: 'submit', answers })).status, 200)
+  assert.equal((await report()).completed, 1)
+  env.PRIVACY_CONTACT = 'invalid'
+  assert.equal((await (await get('health')).json()).contact, undefined)
+  env.PRIVACY_CONTACT = 'test@example.org'
+  assert.equal((await (await get('health')).json()).contact, 'test@example.org')
+})
+
+test('pausing collection blocks new and in-progress submissions but retains access to existing reports', async () => {
+  const { get, post, env, report, answers } = fixture()
+  await post({ event: 'start' })
+  env.SURVEY_PAUSED = 'true'
+  assert.equal((await (await get('health')).json()).preview, true)
+  assert.equal((await post({ event: 'start', id: crypto.randomUUID() })).status, 503)
+  assert.equal((await post({ event: 'step', step: 2 })).status, 503)
+  assert.equal((await post({ event: 'submit', answers })).status, 503)
+  const data = await report()
+  assert.equal(data.started, 1)
+  assert.equal(data.steps[1], 0)
+  assert.equal(data.completed, 0)
+})
+
+test('requires a working binding for collection and separate admin credentials for reporting', async () => {
   const { get, post, env } = fixture()
   assert.equal((await get('report')).status, 401)
   assert.equal((await get('report', crypto.randomUUID())).status, 401)
@@ -57,10 +91,8 @@ test('requires a working binding and operator contact before collecting, and sep
   env.ADMIN_TOKEN = ''
   assert.equal((await get('report')).status, 503)
   assert.equal((await get('health')).status, 200)
-  env.PRIVACY_CONTACT = ''
-  assert.equal((await post({ event: 'start' })).status, 503)
-  assert.equal((await (await get('health')).json()).preview, true)
   env.DB = null
+  assert.equal((await post({ event: 'start' })).status, 503)
   assert.equal((await (await get('health')).json()).preview, true)
   assert.equal((await post({ event: 'submit', answers: {} })).status, 503)
 })
