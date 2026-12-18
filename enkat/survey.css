@@ -216,7 +216,7 @@ footer button { font-weight: 520 }
 .hint { margin-top: .5rem }
 .answers { display: grid; gap: .5rem; margin-top: 1.35rem }
 .answers[role=group] { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(7.5rem, 45%)), 1fr)); margin-top: .7rem }
-.answers[role=group] > :nth-last-child(-n+2) { grid-column: 1 / -1 }
+.answers[role=group] > .write-in { grid-column: 1 / -1 }
 .answers label {
   display: flex;
   align-items: center;

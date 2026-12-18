@@ -111,17 +111,8 @@ function choices(q) {
   if (!q.multiple) group.setAttribute('aria-required', 'true')
   group.setAttribute('aria-describedby', q.hint ? 'hint error' : 'error')
   const field = q.writeIn && element('textarea')
-  function updateMultiple(changed) {
-    const inputs = [...group.querySelectorAll('input')]
-    if (changed.checked && changed.value === q.exclusive) {
-      for (const input of inputs) input.checked = input === changed
-      if (field) field.value = ''
-    } else if (changed.checked || field?.value.trim()) {
-      for (const input of inputs) {
-        if (input.value === q.exclusive) input.checked = false
-      }
-    }
-    answers[q.id] = inputs.filter(input => input.checked).map(input => input.value)
+  function updateMultiple() {
+    answers[q.id] = Array.from(group.querySelectorAll('input:checked'), input => input.value)
     if (field?.value.trim()) {
       answers[q.id].push(q.writeIn)
       answers.feedback = field.value.trim()
@@ -132,7 +123,7 @@ function choices(q) {
   }
 
   for (const option of q.options) {
-    if (option === q.writeIn) continue
+    if (option === q.writeIn || option === q.exclusive) continue
     const label = element('label')
     const input = element('input')
     input.type = q.multiple ? 'checkbox' : 'radio'
@@ -141,7 +132,7 @@ function choices(q) {
     input.required = !q.multiple
     input.checked = q.multiple ? answers[q.id]?.includes(option) : answers[q.id] === option
     input.addEventListener('change', () => {
-      if (q.multiple) return updateMultiple(input)
+      if (q.multiple) return updateMultiple()
       answers[q.id] = option
       if (mode !== 'offline') error.textContent = ''
       if (current === 0 && mode === 'live') begin()
@@ -155,7 +146,7 @@ function choices(q) {
     field.maxLength = 200
     field.placeholder = 'Skriv en eller flera operatörer'
     field.value = answers.feedback || ''
-    field.oninput = () => updateMultiple(field)
+    field.oninput = updateMultiple
     label.append(field)
     group.append(label)
   }
