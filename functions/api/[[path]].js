@@ -217,7 +217,7 @@ async function sendChecklist(request, db, now, bucket, key) {
         to: [email],
         ...checklistMessage()
       }),
-      redirect: 'error',
+      redirect: 'manual',
       signal: AbortSignal.timeout(8000)
     })
     const payload = await result.json().catch(() => null)
