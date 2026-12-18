@@ -63,8 +63,11 @@ async function configure() {
         (contact ? ' Du når oss på ' + contact + '.' : '')
       automaticChecklist = checklistEmail === true
       if (automaticChecklist) {
-        $('#checklist-info').textContent = 'Mejla mig checklistan'
         $('#checklist-privacy').textContent = 'Du kan använda checklistan utan att ange en mejladress. När du beställer checklistan på mejl samtycker du till att vi skickar den via Resend. Resend behandlar din adress och checklistan och sparar mejluppgifterna i 30 dagar. Dina enkätsvar skickas inte till Resend. Vi sparar ingen mejladress för checklistan i enkätdatabasen. För att begränsa upprepade utskick använder vi tillfälliga koder som byts varje timme.'
+      }
+      if (!automaticChecklist) {
+        $('#mail-info').textContent = 'Få en påminnelse när Dealett öppnar. Du kan skicka checklistan till dig själv via din mejlapp.'
+        $('#mail .primary span').textContent = 'Ja, påminn mig'
       }
       mode = 'live'
     }
@@ -318,58 +321,72 @@ function showCompletion() {
 }
 
 const mail = $('#mail')
-const sendChecklist = $('#send-checklist')
-const notifyLaunch = $('#notify-launch')
+const mailField = $('#mail-email')
 const mailStatus = $('#mail-status')
+const mailButton = $('#mail button[type=submit]')
+let checklistSent = false
+
+for (const domain of mail.querySelectorAll('.domains button')) {
+  domain.onclick = () => {
+    const name = mailField.value.split('@')[0].trim()
+    mailField.focus()
+    if (!name) {
+      mailStatus.textContent = 'Skriv delen före @ först.'
+      return
+    }
+    mailField.value = name + domain.textContent
+    mailStatus.textContent = ''
+  }
+}
+mailField.oninput = () => { mailStatus.textContent = '' }
 
 mail.onsubmit = async event => {
   event.preventDefault()
-  const button = mail.querySelector('button')
-  if ($('#done').hidden || mail.hidden || button.disabled) return
-  const options = [sendChecklist, notifyLaunch].filter(choice => !choice.closest('label').hidden)
-  const choices = options.filter(choice => choice.checked)
-  if (!choices.length) {
-    mailStatus.textContent = 'Välj vad du vill få på mejl.'
-    options[0].focus()
-    return
-  }
-  if (!mail.reportValidity()) return
+  if ($('#done').hidden || mail.hidden || mailButton.disabled || !mail.reportValidity()) return
   if (mode === 'preview') {
     mail.reset()
     mailStatus.textContent = 'Testet är klart. Ingen adress har sparats och inget mejl har skickats.'
     return
   }
   if (mode !== 'live') return
-  const email = $('#mail-email').value.trim()
+  const email = mailField.value.trim()
   const data = { id, email, adult: $('#mail-adult').checked, consent: true }
   const controls = [...mail.elements]
   controls.forEach(control => { control.disabled = true })
   mailStatus.textContent = 'Skickar…'
-  const messages = await Promise.all(choices.map(async choice => {
-    const isChecklist = choice === sendChecklist
-    if (isChecklist && !automaticChecklist) {
-      window.location.href = checklistDraft(email)
-      return 'Skicka utkastet i din mejlapp. Om den inte öppnas, kontrollera att du har valt en standardapp för mejl.'
-    }
-    try {
-      await request(isChecklist ? 'checklist' : 'launch', data)
-      choice.checked = false
-      choice.closest('label').hidden = true
-      return isChecklist ? 'Checklistan är skickad!' : 'Vi mejlar dig när Dealett öppnar.'
-    } catch (reason) {
-      if (reason.message === 'invalid') return 'Kontrollera din mejladress och försök igen.'
-      if (!isChecklist) return 'Vi kunde inte bekräfta mejlanmälan. Försök igen senare.'
-      automaticChecklist = false
-      $('#checklist-info').textContent = 'Öppna checklistan i min mejlapp'
-      return 'Vi kunde inte bekräfta utskicket av checklistan. Välj Skicka igen för att öppna ett utkast i din mejlapp.'
-    }
-  }))
+  const [launch, delivery] = await Promise.allSettled([
+    request('launch', data),
+    automaticChecklist && !checklistSent ? request('checklist', data) : null
+  ])
   controls.forEach(control => { control.disabled = false })
-  mailStatus.textContent = [...new Set(messages)].join(' ')
-  if (choices.some(choice => !choice.checked)) $('#mail-info').hidden = true
-  if (choices.every(choice => !choice.checked)) {
-    mail.reset()
-    mail.hidden = true
+  if (automaticChecklist && delivery.status === 'fulfilled') checklistSent = true
+
+  if (launch.status === 'rejected') {
+    if (checklistSent) {
+      mailField.readOnly = true
+      $('.domains').hidden = true
+      $('#mail .primary span').textContent = 'Försök igen med påminnelsen'
+      mailStatus.textContent = 'Checklistan är skickad. Vi kunde inte bekräfta påminnelsen. Försök igen.'
+    } else {
+      mailStatus.textContent = launch.reason.message === 'invalid'
+        ? 'Kontrollera din mejladress och försök igen.'
+        : 'Vi kunde inte bekräfta din anmälan. Försök igen senare.'
+      mailField.focus()
+    }
+    return
+  }
+
+  mail.reset()
+  mail.hidden = true
+  if (checklistSent) {
+    mailStatus.textContent = 'Checklistan är på väg till din inkorg! Vi mejlar dig igen när Dealett öppnar.'
+  } else {
+    mailStatus.textContent = 'Vi mejlar dig när Dealett öppnar. ' +
+      (automaticChecklist ? 'Vi kunde inte bekräfta utskicket av checklistan. ' : '') +
+      'Du kan skicka den till dig själv via din mejlapp.'
+    const draft = $('#mail-draft')
+    draft.href = checklistDraft(email)
+    draft.hidden = false
   }
 }
 
