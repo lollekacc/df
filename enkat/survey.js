@@ -163,21 +163,16 @@ function typeIntroduction() {
   }
   const pending = document.createRange()
   pending.selectNodeContents(paragraph)
-  const cursor = document.createRange()
   CSS.highlights.set('idea-pending', new Highlight(pending))
-  CSS.highlights.set('idea-cursor', new Highlight(cursor))
   const start = performance.now()
   function type() {
     const letter = letters[Math.floor((performance.now() - start) / 11)]
     if (!letter || current !== 1) {
       CSS.highlights.delete('idea-pending')
-      CSS.highlights.delete('idea-cursor')
       return
     }
     const [node, offset] = letter
     pending.setStart(node, offset)
-    cursor.setStart(node, offset)
-    cursor.setEnd(node, offset + 1)
     requestAnimationFrame(type)
   }
   type()
