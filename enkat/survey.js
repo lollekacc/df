@@ -177,7 +177,7 @@ function typeIntroduction() {
   CSS.highlights.set('idea-cursor', new Highlight(cursor))
   const start = performance.now()
   function type() {
-    const letter = letters[Math.floor((performance.now() - start) / 22)]
+    const letter = letters[Math.floor((performance.now() - start) / 11)]
     if (!letter || current !== 1) {
       CSS.highlights.delete('idea-pending')
       CSS.highlights.delete('idea-cursor')
