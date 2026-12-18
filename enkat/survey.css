@@ -61,6 +61,7 @@ svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-wi
 header, footer, footer span, .time, .controls, .step-bar { display: flex; align-items: center }
 header, footer, .controls, .step-bar { justify-content: space-between }
 header { padding: clamp(12px, 2.3svh, 32px) 0; gap: 12px }
+.home { display: flex; align-items: center; min-height: 44px }
 .brand { width: clamp(138px, 12vw, 174px); height: auto; mix-blend-mode: multiply }
 .info { font-size: .96rem; font-weight: 550; letter-spacing: -.015em }
 .info svg { width: 21px; height: 21px }
