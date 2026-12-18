@@ -266,16 +266,31 @@ textarea::placeholder { color: currentColor; opacity: .84 }
 #done h1 { font-size: clamp(2rem, 3.8vw, 2.6rem); margin: .6em 0 .4em; line-height: 1.07; letter-spacing: -.045em }
 #done > p { font-size: 1.08rem; text-wrap: balance }
 .mail-form { text-align: center; margin: 1.6rem auto 0; padding-top: 1.5rem; border-top: 1px solid #132d4f26 }
-.mail-form label { font-size: 1.25rem; font-weight: 650; text-wrap: balance; display: block }
+.mail-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0 }
+.mail-form legend { font-size: 1.25rem; font-weight: 650; text-wrap: balance; margin: auto }
+.mail-form fieldset label {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  text-align: left;
+  font-weight: 550;
+  padding: .8rem;
+  margin-bottom: .5rem;
+  border: 1px solid #b9cde5;
+  border-radius: 14px;
+  background: #ffffffb3;
+  cursor: pointer;
+}
+.mail-form fieldset label:has(:checked) { background: #e6efff; border-color: var(--blue); color: #153879 }
 .mail-form p { text-wrap: balance; font-size: .96rem; margin: .55rem auto 1rem; max-width: 48ch }
 .mail-form div { display: flex; gap: .6rem; flex-wrap: wrap }
 .mail-form .age-confirmation { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; margin: -.6rem auto .5rem; width: fit-content; font-size: .875rem; font-weight: 500; cursor: pointer }
-.mail-form input[type=checkbox] { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--blue); cursor: pointer }
+.mail-form input[type=checkbox] { flex: none; width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--blue); cursor: pointer }
 .mail-form input[type=email] { color: var(--ink); flex: 2 1 15rem; min-width: 0; min-height: 50px; border: 1px solid #aeb9ca; border-radius: 30px; padding: 0 1.2rem }
 .mail-form button { flex: 1 0 auto }
 .mail-form + [role=status]:not(:empty) { margin-top: 1rem; font-weight: 600 }
 #done .test-end { font-size: .9rem; margin-top: 1rem }
-#checklist { margin-top: 1.5rem }
+#checklist { text-align: left; margin-top: 1.5rem; border-top: 1px solid #132d4f26; padding-top: 1.5rem }
 .checklist-heading { display: flex; align-items: center; justify-content: space-between; gap: .6rem }
 .checklist-heading svg { width: min(21%, 92px); height: auto }
 .checklist-heading h2 { font-size: clamp(1.7rem, 3.4vw, 2.2rem); line-height: 1.08; letter-spacing: -.05em; text-wrap: balance }
@@ -308,8 +323,6 @@ textarea::placeholder { color: currentColor; opacity: .84 }
 #checklist-items [role=group] label { margin-left: 1rem; padding: .45rem 0 }
 #checklist-items [role=group] strong { font-size: .96rem }
 #checklist-items [role=group] { padding-bottom: .35rem }
-#checklist-form { margin-top: 0 }
-#checklist-status { text-align: center }
 dialog { width: min(570px,92%); border: none; border-radius: 24px; padding: 2.4rem; color: var(--ink); max-height: 85svh; overscroll-behavior: contain }
 dialog::backdrop { background: #0c203f66 }
 dialog h2 { font-size: 1.8rem; letter-spacing: -.04em; padding-right: 36px }
@@ -330,7 +343,6 @@ dialog p { margin-top: .75rem; overflow-wrap: anywhere }
   .controls .primary { min-height: 46px }
 }
 @media (min-width: 991px) {
-  #checklist { grid-area: 2 / 2 }
   #survey:has(#idea:not([hidden])) { padding-block: 39px 33px }
   #idea { margin-bottom: .85rem; padding-bottom: .8rem }
   #idea p { font-size: .94rem; line-height: 1.4 }

@@ -9,9 +9,9 @@
   <link rel="icon" href="/favicon.png">
   <link rel="preload" href="/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/survey.css?v=shield1">
+  <link rel="stylesheet" href="/survey.css?v=ending1">
   <link rel="stylesheet" href="/motion.css?v=typing1">
-  <script type="module" src="/survey.js?v=typing1"></script>
+  <script type="module" src="/survey.js?v=ending1"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -128,52 +128,45 @@
       </svg>
       <h1 tabindex="-1">Tack för dina svar!</h1>
       <p>Du hjälper oss att bygga en tjänst som gör det enklare att jämföra mobilabonnemang.</p>
-      <form id="launch" class="mail-form" hidden method="post">
-        <label for="launch-email">Vill du få ett mejl när Dealett öppnar?</label>
-        <p id="launch-info">Frivilligt. Vi sparar din adress separat från dina svar och använder den bara för ett mejl när vi öppnar.</p>
-        <label class="age-confirmation"><input type="checkbox" id="launch-adult" required>Jag är 18 år eller äldre.</label>
-        <div>
-          <input id="launch-email" type="email" placeholder="Din mejladress" autocomplete="email" maxlength="254" required aria-describedby="launch-info">
-          <button class="primary" type="submit">Ja, mejla mig</button>
-        </div>
-      </form>
-      <p id="launch-status" role="status"></p>
       <p class="test-end" hidden>Förhandsvisning · Inga svar har skickats eller sparats.</p>
-    </section>
-
-    <section id="checklist" class="glass" hidden aria-labelledby="checklist-title">
-      <div class="reflection" aria-hidden="true"></div>
-      <div class="checklist-heading">
-        <h2 id="checklist-title">Det här måste du <em>tänka på</em> <span>inför ditt nästa abonnemangsköp</span></h2>
-        <svg viewBox="0 0 116 112" aria-hidden="true" stroke-width="2.6">
-          <circle cx="56" cy="58" r="44" fill="#d2e7ff" stroke="none"/>
-          <g transform="rotate(-9 56 56)">
-            <rect x="23" y="16" width="64" height="84" rx="8" fill="#224ddc"/>
-            <rect x="29" y="22" width="52" height="71" rx="4" fill="white"/>
-            <path d="M42 25v-6a4 4 0 0 1 4-4h3a6 6 0 0 1 12 0h3a4 4 0 0 1 4 4v6Z" fill="#ffca48"/>
-            <path d="m37 42 3 3 6-7m-9 22 3 3 6-7m-9 22 3 3 6-7" stroke="#224ddc" stroke-width="3.5"/>
-            <path d="M53 42h19M53 60h16M53 78h12"/>
-          </g>
-          <g transform="rotate(32 88 64)">
-            <path d="M82 42a6 6 0 0 1 12 0v42l-6 13-6-13Z" fill="#ffca48"/>
-            <path d="M82 84h12l-6 13Z" fill="white"/>
-            <path d="M82 47h12M88 94v3"/>
-          </g>
-          <path d="M98 8q1 11 10 13-9 2-10 13-1-11-10-13 9-2 10-13Z" fill="#ffca48"/>
-          <path d="m11 44-6-3m9-5-4-7" stroke="#224ddc" stroke-width="3"/>
-        </svg>
+      <div id="checklist" role="group" aria-labelledby="checklist-title">
+        <div class="checklist-heading">
+          <h2 id="checklist-title">Det här måste du <em>tänka på</em> <span>inför ditt nästa abonnemangsköp</span></h2>
+          <svg viewBox="0 0 116 112" aria-hidden="true" stroke-width="2.6">
+            <circle cx="56" cy="58" r="44" fill="#d2e7ff" stroke="none"/>
+            <g transform="rotate(-9 56 56)">
+              <rect x="23" y="16" width="64" height="84" rx="8" fill="#224ddc"/>
+              <rect x="29" y="22" width="52" height="71" rx="4" fill="white"/>
+              <path d="M42 25v-6a4 4 0 0 1 4-4h3a6 6 0 0 1 12 0h3a4 4 0 0 1 4 4v6Z" fill="#ffca48"/>
+              <path d="m37 42 3 3 6-7m-9 22 3 3 6-7m-9 22 3 3 6-7" stroke="#224ddc" stroke-width="3.5"/>
+              <path d="M53 42h19M53 60h16M53 78h12"/>
+            </g>
+            <g transform="rotate(32 88 64)">
+              <path d="M82 42a6 6 0 0 1 12 0v42l-6 13-6-13Z" fill="#ffca48"/>
+              <path d="M82 84h12l-6 13Z" fill="white"/>
+              <path d="M82 47h12M88 94v3"/>
+            </g>
+            <path d="M98 8q1 11 10 13-9 2-10 13-1-11-10-13 9-2 10-13Z" fill="#ffca48"/>
+            <path d="m11 44-6-3m9-5-4-7" stroke="#224ddc" stroke-width="3"/>
+          </svg>
+        </div>
+        <div id="checklist-items"></div>
       </div>
-      <div id="checklist-items"></div>
-      <form id="checklist-form" class="mail-form" method="post">
-        <label for="checklist-email">Vill du få checklistan på mejl?</label>
-        <p id="checklist-info">Ange din egen adress. Din mejlapp öppnas med checklistan redo att skickas.</p>
-        <label class="age-confirmation"><input type="checkbox" id="checklist-adult" required>Jag är 18 år eller äldre.</label>
+      <form id="mail" class="mail-form" method="post">
+        <fieldset>
+          <legend>Vad vill du få på mejl?</legend>
+          <p id="mail-info">Frivilligt. Välj ett eller båda alternativen.</p>
+          <label><input type="checkbox" id="send-checklist"><span id="checklist-info">Öppna checklistan med mina markeringar i min mejlapp</span></label>
+          <label><input type="checkbox" id="notify-launch">Mejla mig när Dealett öppnar</label>
+        </fieldset>
+        <p>Vi sparar din mejladress separat från dina svar om du väljer ett mejl vid lanseringen.</p>
+        <label class="age-confirmation"><input type="checkbox" id="mail-adult" required>Jag är 18 år eller äldre.</label>
         <div>
-          <input id="checklist-email" type="email" placeholder="Din mejladress" autocomplete="email" maxlength="254" required aria-describedby="checklist-info">
-          <button class="primary" type="submit"><span id="checklist-action">Skicka</span> <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <input id="mail-email" type="email" placeholder="Din mejladress" aria-label="Din mejladress" autocomplete="email" maxlength="254" required>
+          <button class="primary" type="submit">Skicka <svg aria-hidden="true"><use href="#arrow"/></svg></button>
         </div>
       </form>
-      <p id="checklist-status" role="status"></p>
+      <p id="mail-status" role="status"></p>
     </section>
   </main>
   <footer class="wrap">
@@ -204,7 +197,7 @@
     <h3>Mejl vid lansering</h3>
     <p>Efter enkäten kan du samtycka till ett mejl när Dealett öppnar. Vi sparar mejladressen och tidpunkten för anmälan separat från enkätsvaren. Du kan återkalla ditt samtycke genom att kontakta oss. Vi raderar adressen när du återkallar ditt samtycke eller efter utskicket.</p>
     <h3>Din checklista</h3>
-    <p id="checklist-privacy">Du kan använda checklistan utan att ange en mejladress. Om du mejlar den till dig själv öppnas ett utkast i din egen mejlapp. Dealett får varken adressen du anger där eller dina markeringar i checklistan.</p>
+    <p id="checklist-privacy">Du kan använda checklistan utan att ange en mejladress. Om du mejlar den till dig själv öppnas ett utkast i din egen mejlapp. Dealett får inte dina markeringar eller din adress via utkastet.</p>
     <h3>Skydd och lagring</h3>
     <p>Cloudflare hanterar driften och behandlar bland annat IP-adresser för att leverera och skydda tjänsten. För att begränsa missbruk används en kod baserad på IP-adressen som byts varje timme. Själva IP-adressen sparas inte i enkätdatabasen.</p>
     <p>Enkätuppgifterna sparas så länge de behövs för undersökningen och uppföljningen. De raderas manuellt när behovet upphör. Vi behandlar uppgifterna utifrån vårt berättigade intresse av att undersöka efterfrågan och förebygga missbruk.</p>

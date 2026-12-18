@@ -63,8 +63,8 @@ async function configure() {
         (contact ? ' Du når oss på ' + contact + '.' : '')
       automaticChecklist = checklistEmail === true
       if (automaticChecklist) {
-        $('#checklist-info').textContent = 'Vi mejlar dig checklistan med dina markeringar. Du anmäls inte till andra utskick.'
-        $('#checklist-privacy').textContent = 'Du kan använda checklistan utan att ange en mejladress. När du väljer Skicka samtycker du till att vi skickar ett mejl via Resend. Resend behandlar din adress och checklistan med dina markeringar och sparar mejluppgifterna i 30 dagar. Dina enkätsvar skickas inte till Resend. Vi sparar ingen mejladress för checklistan i enkätdatabasen. För att begränsa upprepade utskick använder vi tillfälliga koder som byts varje timme.'
+        $('#checklist-info').textContent = 'Mejla mig checklistan med mina markeringar'
+        $('#checklist-privacy').textContent = 'Du kan använda checklistan utan att ange en mejladress. När du beställer checklistan på mejl samtycker du till att vi skickar den via Resend. Resend behandlar din adress och checklistan med dina markeringar och sparar mejluppgifterna i 30 dagar. Dina enkätsvar skickas inte till Resend. Vi sparar ingen mejladress för checklistan i enkätdatabasen. För att begränsa upprepade utskick använder vi tillfälliga koder som byts varje timme.'
       }
       mode = 'live'
     }
@@ -318,89 +318,68 @@ function showCompletion() {
   renderChecklist()
   if (mode === 'preview') {
     $('.test-end').hidden = false
-    $('#launch-info').textContent = 'Frivilligt. Testa med en exempeladress. Ingen adress sparas och inget mejl skickas.'
-    $('#launch-email').autocomplete = 'off'
-    $('#checklist-info').textContent = 'Skicka öppnar normalt ett utkast i din mejlapp. I förhandsvisningen kan du testa med en exempeladress utan att appen öppnas.'
-    $('#checklist-email').autocomplete = 'off'
+    $('#mail-info').textContent = 'Testa med en exempeladress. Ingen adress sparas och inget mejl skickas.'
+    $('#mail-email').autocomplete = 'off'
   }
-  signup.hidden = false
-  show('#done, #checklist', $('#done h1'))
+  show('#done')
 }
 
-const delivery = $('#checklist-form')
-delivery.onsubmit = async event => {
+const mail = $('#mail')
+const sendChecklist = $('#send-checklist')
+const notifyLaunch = $('#notify-launch')
+const mailStatus = $('#mail-status')
+
+mail.onsubmit = async event => {
   event.preventDefault()
-  const button = delivery.querySelector('button')
-  if ($('#checklist').hidden || delivery.hidden || button.disabled || !delivery.reportValidity()) return
-  const status = $('#checklist-status')
+  const button = mail.querySelector('button')
+  if ($('#done').hidden || mail.hidden || button.disabled) return
+  const options = [sendChecklist, notifyLaunch].filter(choice => !choice.closest('label').hidden)
+  const choices = options.filter(choice => choice.checked)
+  if (!choices.length) {
+    mailStatus.textContent = 'Välj vad du vill få på mejl.'
+    options[0].focus()
+    return
+  }
+  if (!mail.reportValidity()) return
   if (mode === 'preview') {
-    delivery.reset()
-    status.textContent = 'Testet är klart. Ingen adress har sparats och inget mejl har skickats.'
+    mail.reset()
+    mailStatus.textContent = 'Testet är klart. Ingen adress har sparats och inget mejl har skickats.'
     return
   }
   if (mode !== 'live') return
-  const field = $('#checklist-email')
-  const adult = $('#checklist-adult')
-  const email = field.value.trim()
+  const email = $('#mail-email').value.trim()
+  const data = { id, email, adult: $('#mail-adult').checked, consent: true }
   const boxes = [...document.querySelectorAll('#checklist-items input')]
   const checked = boxes.map(box => box.checked)
-  if (!automaticChecklist) {
-    const draft = checklistDraft(email, checked)
-    status.textContent = 'Skicka utkastet i din mejlapp. Om den inte öppnas, kontrollera att du har valt en standardapp för mejl.'
-    window.location.href = draft
-    return
-  }
-  const controls = [button, field, adult, ...boxes]
+  const controls = [...mail.elements, ...boxes]
   controls.forEach(control => { control.disabled = true })
-  status.textContent = 'Skickar checklistan…'
-  try {
-    await request('checklist', { id, email, checked, adult: adult.checked, consent: true })
-    delivery.reset()
-    delivery.hidden = true
-    status.textContent = 'Checklistan är skickad! Kolla skräpposten om mejlet inte dyker upp.'
-  } catch (reason) {
-    if (reason.message === 'invalid') {
-      status.textContent = 'Kontrollera din mejladress och försök igen.'
-      field.disabled = false
-      field.focus()
-      return
+  mailStatus.textContent = 'Skickar…'
+  const messages = await Promise.all(choices.map(async choice => {
+    const isChecklist = choice === sendChecklist
+    if (isChecklist && !automaticChecklist) {
+      window.location.href = checklistDraft(email, checked)
+      return 'Skicka utkastet i din mejlapp. Om den inte öppnas, kontrollera att du har valt en standardapp för mejl.'
     }
-    automaticChecklist = false
-    $('#checklist-action').textContent = 'Öppna mejlappen'
-    $('#checklist-info').textContent = 'Du kan skicka checklistan till dig själv från din egen mejlapp.'
-    status.textContent = reason.message === 'rate_limit' ? 'Gränsen för utskick är nådd.' : 'Vi kunde inte bekräfta utskicket.'
-  } finally {
-    controls.forEach(control => { control.disabled = false })
-  }
-}
-
-const signup = $('#launch')
-signup.onsubmit = async event => {
-  event.preventDefault()
-  const button = signup.querySelector('button')
-  if (signup.hidden || button.disabled || !signup.reportValidity()) return
-  const adult = $('#launch-adult')
-  const field = $('#launch-email')
-  const status = $('#launch-status')
-  if (mode === 'preview') {
-    signup.reset()
-    signup.hidden = true
-    status.textContent = 'Du har testat mejlanmälan. Ingen mejladress har sparats.'
-    return
-  }
-  if (mode !== 'live') return
-  button.disabled = adult.disabled = field.disabled = true
-  status.textContent = 'Sparar…'
-  try {
-    await request('launch', { id, email: field.value.trim(), consent: true, adult: adult.checked })
-    signup.reset()
-    signup.hidden = true
-    status.textContent = 'Tack! Vi mejlar dig när Dealett öppnar.'
-  } catch (reason) {
-    status.textContent = reason.message === 'invalid' ? 'Kontrollera mejladressen och försök igen.' :
-      'Dina enkätsvar är sparade. Kunde inte bekräfta mejlanmälan. Försök igen senare.'
-    button.disabled = adult.disabled = field.disabled = false
-    field.focus()
+    try {
+      if (isChecklist) await request('checklist', { ...data, checked })
+      else await request('launch', data)
+      choice.checked = false
+      choice.closest('label').hidden = true
+      return isChecklist ? 'Checklistan är skickad!' : 'Vi mejlar dig när Dealett öppnar.'
+    } catch (reason) {
+      if (reason.message === 'invalid') return 'Kontrollera din mejladress och försök igen.'
+      if (!isChecklist) return 'Vi kunde inte bekräfta mejlanmälan. Försök igen senare.'
+      automaticChecklist = false
+      $('#checklist-info').textContent = 'Öppna checklistan med mina markeringar i min mejlapp'
+      return 'Vi kunde inte bekräfta utskicket av checklistan. Välj Skicka igen för att öppna ett utkast i din mejlapp.'
+    }
+  }))
+  controls.forEach(control => { control.disabled = false })
+  mailStatus.textContent = [...new Set(messages)].join(' ')
+  if (choices.some(choice => !choice.checked)) $('#mail-info').hidden = true
+  if (choices.every(choice => !choice.checked)) {
+    mail.reset()
+    mail.hidden = true
   }
 }
 
