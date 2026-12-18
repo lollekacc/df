@@ -2,6 +2,8 @@
   * { transition: none }
 }
 @media (prefers-reduced-motion: no-preference) {
+  ::highlight(idea-pending) { color: transparent }
+  ::highlight(idea-cursor) { color: transparent; background-color: var(--blue) }
   .reflection::before { animation: reflections 10s ease-in-out infinite }
   .reflection::after { animation: gleam 10s ease-in-out infinite }
   em svg { animation: ink .58s .25s var(--ease) backwards }

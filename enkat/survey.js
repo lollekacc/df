@@ -162,6 +162,36 @@ function choices(q) {
   return group
 }
 
+function typeIntroduction() {
+  if (!CSS.highlights || !matchMedia('(prefers-reduced-motion: no-preference)').matches) return
+  const paragraph = $('#idea p')
+  const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT)
+  const letters = []
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    for (let i = 0; i < node.length; i++) letters.push([node, i])
+  }
+  const pending = document.createRange()
+  pending.selectNodeContents(paragraph)
+  const cursor = document.createRange()
+  CSS.highlights.set('idea-pending', new Highlight(pending))
+  CSS.highlights.set('idea-cursor', new Highlight(cursor))
+  const start = performance.now()
+  function type() {
+    const letter = letters[Math.floor((performance.now() - start) / 22)]
+    if (!letter || current !== 1) {
+      CSS.highlights.delete('idea-pending')
+      CSS.highlights.delete('idea-cursor')
+      return
+    }
+    const [node, offset] = letter
+    pending.setStart(node, offset)
+    cursor.setStart(node, offset)
+    cursor.setEnd(node, offset + 1)
+    requestAnimationFrame(type)
+  }
+  type()
+}
+
 function render(index) {
   const initial = current === -1
   const returning = index < current
@@ -195,6 +225,7 @@ function render(index) {
   next.textContent = index < questions.length - 1 ? 'Nästa' : mode === 'preview' ? 'Avsluta testet' : 'Skicka mina svar'
   show('#survey', initial ? null : index === 1 ? $('#idea-title') : title)
   if (index > highest) {
+    if (index === 1) typeIntroduction()
     highest = index
     if (index > 0 && mode === 'live') send('step', index + 1).catch(() => {})
   }
