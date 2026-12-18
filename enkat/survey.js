@@ -62,7 +62,7 @@ async function configure() {
         (contact ? ' Du når oss på ' + contact + '.' : '')
       if (!checklistEmail) {
         mail.hidden = true
-        mailStatus.textContent = 'Mejltjänsten är tillfälligt otillgänglig. Du kan läsa checklistan här på sidan.'
+        mailStatus.textContent = 'E-posttjänsten är tillfälligt otillgänglig. Du kan läsa checklistan här på sidan.'
       }
       mode = 'live'
     }
@@ -309,7 +309,7 @@ function showCompletion() {
   renderChecklist()
   if (mode === 'preview') {
     $('.test-end').hidden = false
-    $('#mail-info').textContent = 'Testa med en exempeladress. Ingen adress sparas och inget mejl skickas.'
+    $('#mail-info').textContent = 'Testa med en exempeladress. Ingen e-postadress sparas och ingen e-post skickas.'
     $('#mail-email').autocomplete = 'off'
   }
   show('#done')
@@ -347,7 +347,7 @@ mail.onsubmit = async event => {
   if ($('#done').hidden || mail.hidden || mailButton.disabled || !mail.reportValidity()) return
   if (mode === 'preview') {
     mail.reset()
-    mailStatus.textContent = 'Testet är klart. Ingen adress har sparats och inget mejl har skickats.'
+    mailStatus.textContent = 'Testet är klart. Ingen e-postadress har sparats och ingen e-post har skickats.'
     return
   }
   if (mode !== 'live') return
@@ -367,7 +367,7 @@ mail.onsubmit = async event => {
   if (launchSaved && checklistSent) {
     mail.reset()
     mail.hidden = true
-    mailStatus.textContent = 'Checklistan är på väg till din inkorg! Vi mejlar dig igen när Dealett öppnar.'
+    mailStatus.textContent = 'Checklistan är på väg till din inkorg. Du får en påminnelse via e-post när Dealett öppnar.'
   } else if (launchSaved || checklistSent) {
     mailField.readOnly = true
     domains.hidden = true
@@ -375,13 +375,13 @@ mail.onsubmit = async event => {
       ? 'Försök igen med checklistan'
       : 'Försök igen med påminnelsen'
     mailStatus.textContent = launchSaved
-      ? 'Vi mejlar dig när Dealett öppnar. ' + (delivery.reason.message === 'rate_limit'
+      ? 'Du får en påminnelse via e-post när Dealett öppnar. ' + (delivery.reason.message === 'rate_limit'
         ? 'Vänta en stund innan du försöker igen med checklistan.'
         : 'Vi kunde inte bekräfta utskicket av checklistan. Försök igen.')
       : 'Checklistan är skickad. Vi kunde inte bekräfta påminnelsen. Försök igen.'
   } else {
     mailStatus.textContent = launch.reason.message === 'invalid'
-      ? 'Kontrollera din mejladress och försök igen.'
+      ? 'Kontrollera din e-postadress och försök igen.'
       : 'Vi kunde inte bekräfta din anmälan. Försök igen senare.'
     mailField.focus()
   }

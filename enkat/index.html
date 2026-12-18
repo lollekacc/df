@@ -11,7 +11,7 @@
   <link rel="preload" href="/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/survey.css?v=delivery1">
   <link rel="stylesheet" href="/motion.css?v=check1">
-  <script type="module" src="/survey.js?v=delivery1"></script>
+  <script type="module" src="/survey.js?v=epost1"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -158,16 +158,16 @@
       </details>
       <form id="mail" class="mail-form" method="post">
         <h2>Det här vill du inte missa</h2>
-        <p id="mail-info">Vi mejlar dig checklistan direkt och påminner dig när Dealett öppnar.</p>
-        <input id="mail-email" type="email" placeholder="Din mejladress" aria-label="Din mejladress" aria-describedby="mail-info" autocomplete="email" autocapitalize="none" maxlength="254" required>
-        <div class="domains" hidden role="group" aria-label="Fyll i mejldomän">
+        <p id="mail-info">Få checklistan direkt via e-post och en påminnelse när vi öppnar.</p>
+        <input id="mail-email" type="email" placeholder="Din e-postadress" aria-label="Din e-postadress" aria-describedby="mail-info" autocomplete="email" autocapitalize="none" maxlength="254" required>
+        <div class="domains" hidden role="group" aria-label="Välj domän för din e-postadress">
           <button type="button">@gmail.com</button>
           <button type="button">@outlook.com</button>
           <button type="button">@icloud.com</button>
         </div>
         <label class="age-confirmation"><input type="checkbox" id="mail-adult" required>Jag är 18 år eller äldre.</label>
-        <button class="primary" type="submit"><span>Ja, skicka båda mejlen</span> <svg aria-hidden="true"><use href="#arrow"/></svg></button>
-        <p class="mail-privacy">Frivilligt. Vi sparar din mejladress separat från dina svar. Du kan avstå från påminnelsen när du vill.</p>
+        <button class="primary" type="submit"><span>Ja, skicka båda</span> <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <p class="mail-privacy">Frivilligt. Vi sparar din e-postadress separat från dina svar. Du kan avstå från påminnelsen när du vill.</p>
       </form>
       <p id="mail-status" role="status"></p>
     </section>
@@ -197,10 +197,10 @@
     <h3>Vad sparas?</h3>
     <p>När du väljer ditt första svar registrerar vi en slumpmässig kod, tidpunkt, vilken typ av kanal du kom via och hur långt du kommer i enkäten. Det gör att vi kan mäta hur många som slutför den. Vi använder inga analyskakor.</p>
     <p>Svaren sparas först när du skickar dem. Undvik personuppgifter i fritextfältet. Endast sammanställd statistik delas med operatörer, utan fritext.</p>
-    <h3>Mejl vid lansering</h3>
-    <p>När du beställer checklistan och påminnelsen samtycker du till ett mejl när Dealett öppnar. Vi sparar mejladressen och tidpunkten för anmälan separat från enkätsvaren. Du kan återkalla ditt samtycke genom att kontakta oss. Vi raderar adressen när du återkallar ditt samtycke eller efter utskicket.</p>
+    <h3>Påminnelse vid lansering</h3>
+    <p>När du beställer checklistan och påminnelsen samtycker du till att vi skickar en påminnelse via e-post när Dealett öppnar. Vi sparar e-postadressen och tidpunkten för anmälan separat från enkätsvaren. Du kan återkalla ditt samtycke genom att kontakta oss. Vi raderar e-postadressen när du återkallar ditt samtycke eller efter utskicket.</p>
     <h3>Din checklista</h3>
-    <p>Du kan använda checklistan utan att ange en mejladress. När du beställer checklistan på mejl samtycker du till att vi skickar den via Resend. Resend behandlar din adress och checklistan och sparar mejluppgifterna i 30 dagar. Dina enkätsvar skickas inte till Resend. Vi sparar ingen mejladress för checklistan i enkätdatabasen. För att begränsa upprepade utskick använder vi tillfälliga koder som byts varje timme.</p>
+    <p>Du kan använda checklistan utan att ange en e-postadress. När du beställer checklistan via e-post samtycker du till att vi skickar den via Resend. Resend behandlar din e-postadress och checklistan och sparar uppgifterna i 30 dagar. Dina enkätsvar skickas inte till Resend. Vi sparar ingen e-postadress för checklistan i enkätdatabasen. För att begränsa upprepade utskick använder vi tillfälliga koder som byts varje timme.</p>
     <h3>Skydd och lagring</h3>
     <p>Cloudflare hanterar driften och behandlar bland annat IP-adresser för att leverera och skydda tjänsten. För att begränsa missbruk används en kod baserad på IP-adressen som byts varje timme. Själva IP-adressen sparas inte i enkätdatabasen.</p>
     <p>Enkätuppgifterna sparas så länge de behövs för undersökningen och uppföljningen. De raderas manuellt när behovet upphör. Vi behandlar uppgifterna utifrån vårt berättigade intresse av att undersöka efterfrågan och förebygga missbruk.</p>

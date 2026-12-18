@@ -222,7 +222,7 @@ async function loadEmails(before) {
   const request = new AbortController()
   emailRequest = request
   const status = $('#email-status')
-  status.textContent = 'Hämtar mejladresser…'
+  status.textContent = 'Hämtar e-postadresser…'
   moreEmails.hidden = true
   try {
     const result = await fetch('/api/launch' + (before ? '?before=' + before : ''), {
