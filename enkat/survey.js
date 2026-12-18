@@ -326,19 +326,25 @@ const mailStatus = $('#mail-status')
 const mailButton = $('#mail button[type=submit]')
 let checklistSent = false
 
-for (const domain of mail.querySelectorAll('.domains button')) {
-  domain.onclick = () => {
-    const name = mailField.value.split('@')[0].trim()
+const domains = $('.domains')
+const shortcuts = domains.querySelectorAll('button')
+mailField.oninput = () => {
+  mailStatus.textContent = ''
+  const [name, prefix = '', extra] = mailField.value.split('@')
+  const suffix = '@' + prefix.toLowerCase()
+  for (const button of shortcuts) {
+    button.hidden = !button.textContent.startsWith(suffix) || button.textContent === suffix
+  }
+  domains.hidden = !name.trim() || extra !== undefined || !domains.querySelector('button:not([hidden])')
+}
+for (const button of shortcuts) {
+  button.onclick = () => {
+    mailField.value = mailField.value.split('@')[0].trim() + button.textContent
+    domains.hidden = true
     mailField.focus()
-    if (!name) {
-      mailStatus.textContent = 'Skriv delen före @ först.'
-      return
-    }
-    mailField.value = name + domain.textContent
-    mailStatus.textContent = ''
   }
 }
-mailField.oninput = () => { mailStatus.textContent = '' }
+mail.onreset = () => { domains.hidden = true }
 
 mail.onsubmit = async event => {
   event.preventDefault()
@@ -364,7 +370,7 @@ mail.onsubmit = async event => {
   if (launch.status === 'rejected') {
     if (checklistSent) {
       mailField.readOnly = true
-      $('.domains').hidden = true
+      domains.hidden = true
       $('#mail .primary span').textContent = 'Försök igen med påminnelsen'
       mailStatus.textContent = 'Checklistan är skickad. Vi kunde inte bekräfta påminnelsen. Försök igen.'
     } else {
