@@ -137,6 +137,15 @@ function choices(q) {
       if (mode !== 'offline') error.textContent = ''
       if (current === 0 && mode === 'live') begin()
     })
+    if (!q.multiple && current < questions.length - 1) {
+      label.addEventListener('click', async event => {
+        if (!event.detail || !matchMedia('(max-width: 700px), (max-width: 990px) and (pointer: coarse)').matches) return
+        await initialSetup
+        requestAnimationFrame(() => {
+          if (input.isConnected && input.checked && !advance.disabled && mode !== 'offline') form.requestSubmit()
+        })
+      })
+    }
     label.append(input, option)
     group.append(label)
   }
@@ -408,4 +417,4 @@ art.addEventListener('pointermove', event => {
 art.addEventListener('pointerleave', resetDepth)
 
 render(0)
-configure()
+const initialSetup = configure()
