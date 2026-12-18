@@ -246,10 +246,10 @@ textarea::placeholder { color: currentColor; opacity: .84 }
 .write-in textarea:focus-visible { outline: none }
 .answers input { accent-color: var(--blue); width: 1.18rem; height: 1.18rem; flex-shrink: 0; margin: 0; cursor: pointer }
 @media (forced-colors: none) {
-  :is(.answers, #checklist-items) input { appearance: none; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid #547fb1; transition: background-color .16s, border-color .16s }
-  :is(.answers, #checklist-items) input[type=checkbox] { border-radius: 5px }
-  :is(.answers, #checklist-items) input:checked { background: var(--check-color, var(--ink)); border-color: var(--check-color, var(--ink)) }
-  :is(.answers, #checklist-items) input:checked::after { content: ''; width: .75rem; height: .6rem; background: white; clip-path: polygon(0 50%, 12% 35%, 38% 69%, 88% 0, 100% 14%, 39% 100%) }
+  .answers input { appearance: none; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid #547fb1; transition: background-color .16s, border-color .16s }
+  .answers input[type=checkbox] { border-radius: 5px }
+  .answers input:checked { background: var(--ink); border-color: var(--ink) }
+  .answers input:checked::after { content: ''; width: .75rem; height: .6rem; background: white; clip-path: polygon(0 50%, 12% 35%, 38% 69%, 88% 0, 100% 14%, 39% 100%) }
 }
 @media (forced-colors: active) {
   .track progress { opacity: 1 }
@@ -323,21 +323,17 @@ textarea::placeholder { color: currentColor; opacity: .84 }
 .checklist-heading h2 { font-size: clamp(1.7rem, 3.4vw, 2.2rem); line-height: 1.08; letter-spacing: -.05em; text-wrap: balance }
 .checklist-heading em { font-size: 1.1em }
 .checklist-heading span { display: block; font-size: 1rem; font-weight: 500; line-height: 1.35; letter-spacing: -.02em; margin-top: .2rem; text-wrap: pretty }
-#checklist-items { --check-color: var(--blue); margin-top: 1rem }
-#checklist-items > * { border-top: 1px solid #132d4f1c }
-#checklist-items label {
-  display: flex;
-  gap: .85rem;
-  padding: .8rem 0;
-  min-height: 44px;
-  cursor: pointer;
+#checklist-items { margin: 1rem 0 0; padding-left: 1.65rem }
+#checklist-items li {
+  border-top: 1px solid #132d4f1c;
+  padding: .8rem 0 .8rem .25rem;
   font-size: .94rem;
   line-height: 1.4;
   color: var(--muted);
   text-wrap: pretty;
 }
-#checklist-items input { flex: none; width: 1.2rem; height: 1.2rem; margin: .125rem 0 0; cursor: pointer; accent-color: var(--blue) }
-#checklist-items strong, #checklist-items h3 {
+#checklist-items li::marker { color: var(--blue); font-size: 1.05rem; font-weight: 700 }
+#checklist-items strong {
   display: block;
   color: var(--ink);
   font-size: 1.05rem;
@@ -345,11 +341,6 @@ textarea::placeholder { color: currentColor; opacity: .84 }
   letter-spacing: -.018em;
   margin-bottom: .12rem;
 }
-#checklist-items input:checked + span strong { color: var(--blue) }
-#checklist-items h3 { margin-top: .8rem }
-#checklist-items [role=group] label { margin-left: 1rem; padding: .45rem 0 }
-#checklist-items [role=group] strong { font-size: .96rem }
-#checklist-items [role=group] { padding-bottom: .35rem }
 dialog { width: min(570px,92%); border: none; border-radius: 24px; padding: 2.4rem; color: var(--ink); max-height: 85svh; overscroll-behavior: contain }
 dialog::backdrop { background: #0c203f66 }
 dialog h2 { font-size: 1.8rem; letter-spacing: -.04em; padding-right: 36px }

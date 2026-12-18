@@ -1,8 +1,7 @@
 import { questions as legacyQuestions } from '../../enkat/admin/legacy-questions.js'
 import { questions as shortQuestions } from '../../enkat/questions.js'
-import { checklist, checklistMessage } from '../../enkat/checklist.js'
+import { checklistMessage } from '../../enkat/checklist.js'
 
-const checklistSize = checklist.reduce((size, item) => size + (item.items?.length ?? 1), 0)
 const sources = ['google', 'facebook', 'instagram', 'linkedin', 'tiktok', 'email', 'qr', 'direct', 'other']
 const hour = 3600000
 const day = 24 * hour
@@ -189,8 +188,7 @@ async function sendChecklist(request, db, now, bucket, key) {
   if (!ip || request.headers.get('Origin') !== new URL(request.url).origin) return invalid()
   const body = await readEvent(request).catch(() => null)
   const email = optInEmail(body)
-  if (!email || body.website || !Array.isArray(body.checked) || body.checked.length !== checklistSize ||
-    body.checked.some(item => typeof item !== 'boolean')) return invalid()
+  if (!email || body.website) return invalid()
   await prepare(db, bucket)
   const done = await db.prepare('SELECT 1 FROM survey_short WHERE id = ? AND completed >= ?')
     .bind(body.id, now - day).first()
@@ -212,7 +210,7 @@ async function sendChecklist(request, db, now, bucket, key) {
     body: JSON.stringify({
       from: 'Dealett <checklista@dealett.se>',
       to: [email],
-      ...checklistMessage(body.checked)
+      ...checklistMessage()
     }),
     redirect: 'error',
     signal: AbortSignal.timeout(6000)

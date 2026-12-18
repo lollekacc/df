@@ -1,5 +1,5 @@
 import { questions } from './questions.js?v=short4'
-import { checklist, checklistDraft } from './checklist.js?v=2'
+import { checklist, checklistDraft } from './checklist.js?v=3'
 
 const $ = selector => document.querySelector(selector)
 const form = $('form')
@@ -63,8 +63,8 @@ async function configure() {
         (contact ? ' Du når oss på ' + contact + '.' : '')
       automaticChecklist = checklistEmail === true
       if (automaticChecklist) {
-        $('#checklist-info').textContent = 'Mejla mig checklistan med mina markeringar'
-        $('#checklist-privacy').textContent = 'Du kan använda checklistan utan att ange en mejladress. När du beställer checklistan på mejl samtycker du till att vi skickar den via Resend. Resend behandlar din adress och checklistan med dina markeringar och sparar mejluppgifterna i 30 dagar. Dina enkätsvar skickas inte till Resend. Vi sparar ingen mejladress för checklistan i enkätdatabasen. För att begränsa upprepade utskick använder vi tillfälliga koder som byts varje timme.'
+        $('#checklist-info').textContent = 'Mejla mig checklistan'
+        $('#checklist-privacy').textContent = 'Du kan använda checklistan utan att ange en mejladress. När du beställer checklistan på mejl samtycker du till att vi skickar den via Resend. Resend behandlar din adress och checklistan och sparar mejluppgifterna i 30 dagar. Dina enkätsvar skickas inte till Resend. Vi sparar ingen mejladress för checklistan i enkätdatabasen. För att begränsa upprepade utskick använder vi tillfälliga koder som byts varje timme.'
       }
       mode = 'live'
     }
@@ -296,24 +296,11 @@ form.onsubmit = async event => {
   changeStage(showCompletion)
 }
 
-function checklistRow({ title, question }) {
-  const label = element('label')
-  const checkbox = element('input')
-  checkbox.type = 'checkbox'
-  const text = element('span')
-  text.append(element('strong', title), question)
-  label.append(checkbox, text)
-  return label
-}
-
 function renderChecklist() {
-  const rows = checklist.map(item => {
-    if (!item.items) return checklistRow(item)
-    const group = element('div')
-    group.setAttribute('role', 'group')
-    group.setAttribute('aria-label', item.title)
-    group.append(element('h3', item.title), ...item.items.map(checklistRow))
-    return group
+  const rows = checklist.map(({ title, question }) => {
+    const row = element('li')
+    row.append(element('strong', title), question)
+    return row
   })
   $('#checklist-items').replaceChildren(...rows)
 }
@@ -355,20 +342,17 @@ mail.onsubmit = async event => {
   if (mode !== 'live') return
   const email = $('#mail-email').value.trim()
   const data = { id, email, adult: $('#mail-adult').checked, consent: true }
-  const boxes = [...document.querySelectorAll('#checklist-items input')]
-  const checked = boxes.map(box => box.checked)
-  const controls = [...mail.elements, ...boxes]
+  const controls = [...mail.elements]
   controls.forEach(control => { control.disabled = true })
   mailStatus.textContent = 'Skickar…'
   const messages = await Promise.all(choices.map(async choice => {
     const isChecklist = choice === sendChecklist
     if (isChecklist && !automaticChecklist) {
-      window.location.href = checklistDraft(email, checked)
+      window.location.href = checklistDraft(email)
       return 'Skicka utkastet i din mejlapp. Om den inte öppnas, kontrollera att du har valt en standardapp för mejl.'
     }
     try {
-      if (isChecklist) await request('checklist', { ...data, checked })
-      else await request('launch', data)
+      await request(isChecklist ? 'checklist' : 'launch', data)
       choice.checked = false
       choice.closest('label').hidden = true
       return isChecklist ? 'Checklistan är skickad!' : 'Vi mejlar dig när Dealett öppnar.'
@@ -376,7 +360,7 @@ mail.onsubmit = async event => {
       if (reason.message === 'invalid') return 'Kontrollera din mejladress och försök igen.'
       if (!isChecklist) return 'Vi kunde inte bekräfta mejlanmälan. Försök igen senare.'
       automaticChecklist = false
-      $('#checklist-info').textContent = 'Öppna checklistan med mina markeringar i min mejlapp'
+      $('#checklist-info').textContent = 'Öppna checklistan i min mejlapp'
       return 'Vi kunde inte bekräfta utskicket av checklistan. Välj Skicka igen för att öppna ett utkast i din mejlapp.'
     }
   }))
