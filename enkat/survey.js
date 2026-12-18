@@ -1,5 +1,4 @@
 import { questions } from './questions.js?v=short4'
-import { checklist } from './checklist.js?v=4'
 
 const $ = selector => document.querySelector(selector)
 const form = $('form')
@@ -62,7 +61,7 @@ async function configure() {
         (contact ? ' Du når oss på ' + contact + '.' : '')
       if (!checklistEmail) {
         mail.hidden = true
-        mailStatus.textContent = 'E-posttjänsten är tillfälligt otillgänglig. Du kan läsa checklistan här på sidan.'
+        mailStatus.textContent = 'E-posttjänsten är tillfälligt otillgänglig.'
       }
       mode = 'live'
     }
@@ -294,19 +293,9 @@ form.onsubmit = async event => {
   changeStage(showCompletion)
 }
 
-function renderChecklist() {
-  const rows = checklist.map(({ title, question }) => {
-    const row = element('li')
-    row.append(element('strong', title), question)
-    return row
-  })
-  $('#checklist-items').replaceChildren(...rows)
-}
-
 function showCompletion() {
   $('#question').replaceChildren()
   for (const key of Object.keys(answers)) delete answers[key]
-  renderChecklist()
   if (mode === 'preview') {
     $('.test-end').hidden = false
     $('#mail-info').textContent = 'Testa med en exempeladress. Ingen e-postadress sparas och ingen e-post skickas.'

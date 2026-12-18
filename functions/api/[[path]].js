@@ -1,6 +1,6 @@
 import { questions as legacyQuestions } from '../../enkat/admin/legacy-questions.js'
 import { questions as shortQuestions } from '../../enkat/questions.js'
-import { checklistMessage } from '../../enkat/checklist.js'
+import { checklistMessage } from '../../survey-email/checklist.js'
 
 const sources = ['google', 'facebook', 'instagram', 'linkedin', 'tiktok', 'email', 'qr', 'direct', 'other']
 const hour = 3600000
