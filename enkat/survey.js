@@ -6,6 +6,21 @@ const advance = $('.controls .primary')
 const back = $('#back')
 const next = $('#next')
 const error = $('#error')
+const mobile = matchMedia('(max-width: 700px), (max-width: 990px) and (pointer: coarse)')
+let advanceTimer
+
+function positionControls() {
+  clearTimeout(advanceTimer)
+  const target = mobile.matches ? $('.step-bar') : $('.controls')
+  target.prepend(back)
+  form.classList.toggle('tap-through', mobile.matches)
+  const field = $('#question textarea')
+  if (field) field.enterKeyHint = mobile.matches ? 'done' : ''
+}
+
+mobile.addEventListener('change', positionControls)
+positionControls()
+
 const answers = {}
 const source = trafficSource()
 let id
@@ -108,6 +123,14 @@ function choices(q) {
   if (!q.multiple) group.setAttribute('aria-required', 'true')
   group.setAttribute('aria-describedby', q.hint ? 'hint error' : 'error')
   const field = q.writeIn && element('textarea')
+  function scheduleAdvance() {
+    clearTimeout(advanceTimer)
+    if (!mobile.matches || !answers[q.id]?.length || document.activeElement === field) return
+    advanceTimer = setTimeout(() => {
+      if (group.isConnected && mobile.matches && !document.querySelector('dialog[open]')) form.requestSubmit()
+    }, 1600)
+  }
+
   function updateMultiple() {
     answers[q.id] = Array.from(group.querySelectorAll('input:checked'), input => input.value)
     if (field?.value.trim()) {
@@ -129,18 +152,32 @@ function choices(q) {
     input.required = !q.multiple
     input.checked = q.multiple ? answers[q.id]?.includes(option) : answers[q.id] === option
     input.addEventListener('change', () => {
-      if (q.multiple) return updateMultiple()
+      if (q.multiple) {
+        updateMultiple()
+        scheduleAdvance()
+        return
+      }
       answers[q.id] = option
       if (mode !== 'offline') error.textContent = ''
       if (current === 0 && mode === 'live') begin()
     })
-    if (!q.multiple && current < questions.length - 1) {
-      label.addEventListener('click', async event => {
-        if (!event.detail || !matchMedia('(max-width: 700px), (max-width: 990px) and (pointer: coarse)').matches) return
+    if (!q.multiple) {
+      input.addEventListener('click', async () => {
+        if (!mobile.matches) return
         await initialSetup
-        requestAnimationFrame(() => {
-          if (input.isConnected && input.checked && !advance.disabled && mode !== 'offline') form.requestSubmit()
-        })
+        clearTimeout(advanceTimer)
+        advanceTimer = setTimeout(() => {
+          if (mobile.matches && input.isConnected && input.checked && mode !== 'offline' &&
+              !document.querySelector('dialog[open]')) form.requestSubmit()
+        }, 160)
+      })
+      input.addEventListener('keydown', event => {
+        if (mobile.matches && event.key.startsWith('Arrow')) {
+          event.preventDefault()
+          const radios = [...group.querySelectorAll('input')]
+          const step = ['ArrowUp', 'ArrowLeft'].includes(event.key) ? -1 : 1
+          radios[(radios.indexOf(input) + step + radios.length) % radios.length].focus()
+        }
       })
     }
     label.append(input, option)
@@ -152,7 +189,16 @@ function choices(q) {
     field.maxLength = 200
     field.placeholder = 'Skriv en eller flera operatörer'
     field.value = answers.feedback || ''
+    if (mobile.matches) field.enterKeyHint = 'done'
     field.oninput = updateMultiple
+    field.onfocus = () => clearTimeout(advanceTimer)
+    field.onblur = scheduleAdvance
+    field.onkeydown = event => {
+      if (mobile.matches && event.key === 'Enter' && !event.isComposing && !event.shiftKey) {
+        event.preventDefault()
+        field.blur()
+      }
+    }
     label.append(field)
     group.append(label)
   }
@@ -202,6 +248,9 @@ function render(index) {
   title.tabIndex = -1
   title.setAttribute('aria-describedby', 'counter')
   panel.append(title)
+  if (index === questions.length - 1 && mode !== 'preview') {
+    panel.append(element('p', 'När du väljer ett alternativ skickas dina svar.', 'tap-notice hint'))
+  }
   if (q.hint) {
     const hint = element('p', q.hint, 'hint')
     hint.id = 'hint'
@@ -255,10 +304,12 @@ function changeStage(update) {
 }
 
 back.onclick = () => {
+  clearTimeout(advanceTimer)
   if (!transitioning && current > 0) changeStage(() => render(current - 1))
 }
 form.onsubmit = async event => {
   event.preventDefault()
+  clearTimeout(advanceTimer)
   if (busy || transitioning || mode === 'checking') return
   if (mode === 'offline') return configure()
   const q = questions[current]
@@ -284,7 +335,7 @@ form.onsubmit = async event => {
       await send('submit', questions.length)
     } catch (reason) {
       controls.forEach(control => { control.disabled = false })
-      next.textContent = 'Skicka mina svar'
+      next.textContent = mobile.matches ? 'Försök igen' : 'Skicka mina svar'
       error.textContent = failure(reason)
       busy = false
       return

@@ -260,6 +260,11 @@ textarea::placeholder { color: currentColor; opacity: .84 }
 .controls { margin-top: 1.4rem; flex-wrap: wrap; gap: 10px }
 .controls .primary { margin-left: auto }
 #back svg { transform: rotate(180deg) }
+.tap-through #error:empty + .controls, .tap-through #back span, form:not(.tap-through) .tap-notice { display: none }
+.tap-through #back { width: 44px; margin: -9px .25rem -9px -8px; border-radius: 50%; color: var(--ink) }
+.tap-through #back svg { width: 24px; height: 24px }
+.tap-through #counter { margin-right: auto }
+.tap-notice { color: var(--muted); font-size: .94rem }
 #error { margin-top: .85rem; font-size: .98rem; font-weight: 600; color: #9c2c22 }
 #done { text-align: center }
 .flight { width: 104px; height: 66px; stroke: var(--ink); stroke-width: 2.4; overflow: visible }
