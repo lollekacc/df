@@ -12,14 +12,18 @@ export const checklist = [
   { title: 'Samtal inom familjen', question: 'Kan ni ringa varandra utan extra kostnad?' }
 ]
 
-export function checklistDraft(email, checked) {
+export function checklistMessage(checked) {
   const subject = 'Din checklista inför nästa abonnemangsköp'
   let index = 0
   const line = item => (checked[index++] ? '☑ ' : '☐ ') + item.title + ' – ' + item.question
   const rows = checklist.map(item => item.items
     ? [item.title, ...item.items.map(line)].join('\r\n')
     : line(item))
-  const body = [subject, ...rows, 'Dealett'].join('\r\n\r\n')
+  return { subject, text: [subject, ...rows, 'Dealett'].join('\r\n\r\n') }
+}
+
+export function checklistDraft(email, checked) {
+  const { subject, text } = checklistMessage(checked)
   const recipient = encodeURIComponent(email).replace('%40', '@')
-  return 'mailto:' + recipient + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body)
+  return 'mailto:' + recipient + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text)
 }

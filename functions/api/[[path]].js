@@ -1,6 +1,8 @@
 import { questions as legacyQuestions } from '../../enkat/admin/legacy-questions.js'
 import { questions as shortQuestions } from '../../enkat/questions.js'
+import { checklist, checklistMessage } from '../../enkat/checklist.js'
 
+const checklistSize = checklist.reduce((size, item) => size + (item.items?.length ?? 1), 0)
 const sources = ['google', 'facebook', 'instagram', 'linkedin', 'tiktok', 'email', 'qr', 'direct', 'other']
 const hour = 3600000
 const day = 24 * hour
@@ -39,18 +41,18 @@ async function prepare(db, bucket) {
   ])
 }
 
-async function withinLimit(db, ip, bucket) {
-  if (!ip) return true
+async function withinLimit(db, value, bucket, limit = 600) {
+  if (!value) return true
   const [, result] = await db.batch([
     db.prepare('INSERT OR IGNORE INTO hourly_keys VALUES (?, ?)').bind(bucket, crypto.randomUUID()),
     db.prepare('SELECT secret FROM hourly_keys WHERE bucket = ?').bind(bucket)
   ])
   const key = await crypto.subtle.importKey('raw', encode(result.results[0].secret),
     { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
-  const digest = new Uint8Array(await crypto.subtle.sign('HMAC', key, encode(ip)))
+  const digest = new Uint8Array(await crypto.subtle.sign('HMAC', key, encode(value)))
   const accepted = await db.prepare(`INSERT INTO hourly_counts VALUES (?, ?, 1)
-    ON CONFLICT(bucket, digest) DO UPDATE SET n = n + 1 WHERE n < 600 RETURNING n`)
-    .bind(bucket, btoa(String.fromCharCode(...digest))).first()
+    ON CONFLICT(bucket, digest) DO UPDATE SET n = n + 1 WHERE n < ? RETURNING n`)
+    .bind(bucket, btoa(String.fromCharCode(...digest)), limit).first()
   return !!accepted
 }
 
@@ -153,15 +155,21 @@ async function prepareLaunch(db) {
   )`).run()
 }
 
-async function register(request, db, now, bucket) {
-  const body = await readEvent(request).catch(() => null)
-  if (body?.consent !== true || body.adult !== true || typeof body.email !== 'string' || typeof body.id !== 'string') return invalid()
+function optInEmail(body) {
+  if (body?.consent !== true || body.adult !== true || typeof body.email !== 'string' || typeof body.id !== 'string') return null
   const email = body.email.trim()
   const [name, domain, extra] = email.split('@')
   if (email.length > 254 || !name || name.length > 64 || extra !== undefined ||
     !/^[a-z0-9.!#$%&'*+/=?^_{|}~-]+$/i.test(name) || /^\.|\.\.|\.$/.test(name) ||
     !domain || !domain.includes('.') || !domain.split('.').every(part =>
-      /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(part))) return invalid()
+      /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(part))) return null
+  return email
+}
+
+async function register(request, db, now, bucket) {
+  const body = await readEvent(request).catch(() => null)
+  const email = optInEmail(body)
+  if (!email) return invalid()
   await prepare(db, bucket)
   if (!await withinLimit(db, request.headers.get('CF-Connecting-IP'), bucket)) {
     return response({ ok: false, error: 'rate_limit' }, 429)
@@ -173,6 +181,45 @@ async function register(request, db, now, bucket) {
   await db.prepare('INSERT INTO launch_emails (email, consented) VALUES (?, ?) ON CONFLICT(email) DO NOTHING')
     .bind(email, now).run()
   return response({ ok: true })
+}
+
+async function sendChecklist(request, db, now, bucket, key) {
+  if (!key) return unavailable()
+  const ip = request.headers.get('CF-Connecting-IP')
+  if (!ip || request.headers.get('Origin') !== new URL(request.url).origin) return invalid()
+  const body = await readEvent(request).catch(() => null)
+  const email = optInEmail(body)
+  if (!email || body.website || !Array.isArray(body.checked) || body.checked.length !== checklistSize ||
+    body.checked.some(item => typeof item !== 'boolean')) return invalid()
+  await prepare(db, bucket)
+  const done = await db.prepare('SELECT 1 FROM survey_short WHERE id = ? AND completed >= ?')
+    .bind(body.id, now - day).first()
+  if (!done) return unavailable()
+  if (!await withinLimit(db, 'checklist-ip:' + ip, bucket, 5) ||
+      !await withinLimit(db, 'checklist-id:' + body.id, bucket, 1) ||
+      !await withinLimit(db, 'checklist-email:' + email.toLowerCase(), bucket, 1)) {
+    return response({ ok: false, error: 'rate_limit' }, 429)
+  }
+  const digest = await crypto.subtle.digest('SHA-256', encode('checklist:' + body.id))
+  const result = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      'Authorization': 'Bearer ' + key,
+      'User-Agent': 'Dealett-Checklist/1.0',
+      'Content-Type': 'application/json',
+      'Idempotency-Key': 'checklist-' + btoa(String.fromCharCode(...new Uint8Array(digest)))
+    },
+    body: JSON.stringify({
+      from: 'Dealett <checklista@dealett.se>',
+      to: [email],
+      ...checklistMessage(body.checked)
+    }),
+    redirect: 'error',
+    signal: AbortSignal.timeout(6000)
+  })
+  if (!result.ok) return unavailable()
+  const { id } = await result.json()
+  return typeof id === 'string' && id ? response({ ok: true }) : unavailable()
 }
 
 async function launchList(db, params) {
@@ -273,11 +320,15 @@ export async function onRequest({ request, env }) {
       if (pathname === '/api/health' && request.method === 'GET') return response({ ok: true, preview: true })
       return unavailable()
     }
+    const resendKey = production && env.RESEND_API_KEY?.trim()
     if (pathname === '/api/health' && request.method === 'GET') {
       await prepare(db, bucket)
       const email = env.PRIVACY_CONTACT?.trim()
       const contact = email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : undefined
-      return response({ ok: true, controller, contact })
+      return response({ ok: true, controller, contact, checklistEmail: !!resendKey })
+    }
+    if (pathname === '/api/checklist' && request.method === 'POST') {
+      return await sendChecklist(request, db, now, bucket, resendKey)
     }
     if (pathname === '/api/launch' && request.method === 'POST') {
       return await register(request, db, now, bucket)

@@ -11,7 +11,7 @@
   <link rel="preload" href="/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/survey.css?v=ice1">
   <link rel="stylesheet" href="/motion.css?v=clear1">
-  <script type="module" src="/survey.js?v=checklist1"></script>
+  <script type="module" src="/survey.js?v=mail1"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -170,7 +170,7 @@
         <label class="age-confirmation"><input type="checkbox" id="checklist-adult" required>Jag är 18 år eller äldre.</label>
         <div>
           <input id="checklist-email" type="email" placeholder="Din mejladress" autocomplete="email" maxlength="254" required aria-describedby="checklist-info">
-          <button class="primary" type="submit">Skicka <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <button class="primary" type="submit"><span id="checklist-action">Skicka</span> <svg aria-hidden="true"><use href="#arrow"/></svg></button>
         </div>
       </form>
       <p id="checklist-status" role="status"></p>
@@ -204,7 +204,7 @@
     <h3>Mejl vid lansering</h3>
     <p>Efter enkäten kan du samtycka till ett mejl när Dealett öppnar. Vi sparar mejladressen och tidpunkten för anmälan separat från enkätsvaren. Du kan återkalla ditt samtycke genom att kontakta oss. Vi raderar adressen när du återkallar ditt samtycke eller efter utskicket.</p>
     <h3>Din checklista</h3>
-    <p>Du kan använda checklistan utan att ange en mejladress. Om du mejlar den till dig själv öppnas ett utkast i din egen mejlapp. Dealett får varken adressen du anger där eller dina markeringar i checklistan.</p>
+    <p id="checklist-privacy">Du kan använda checklistan utan att ange en mejladress. Om du mejlar den till dig själv öppnas ett utkast i din egen mejlapp. Dealett får varken adressen du anger där eller dina markeringar i checklistan.</p>
     <h3>Skydd och lagring</h3>
     <p>Cloudflare hanterar driften och behandlar bland annat IP-adresser för att leverera och skydda tjänsten. För att begränsa missbruk används en kod baserad på IP-adressen som byts varje timme. Själva IP-adressen sparas inte i enkätdatabasen.</p>
     <p>Enkätuppgifterna sparas så länge de behövs för undersökningen och uppföljningen. De raderas manuellt när behovet upphör. Vi behandlar uppgifterna utifrån vårt berättigade intresse av att undersöka efterfrågan och förebygga missbruk.</p>
