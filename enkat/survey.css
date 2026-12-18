@@ -284,7 +284,6 @@ textarea::placeholder { color: currentColor; opacity: .84 }
 }
 .domains button:hover { background: #dceaff; border-color: var(--blue) }
 .mail-form .mail-privacy { font-size: .83rem; margin-bottom: 0 }
-#mail-draft { display: inline-block; color: var(--blue); margin-top: .5rem }
 .mail-form p { text-wrap: balance; font-size: .96rem; margin: .55rem auto 1rem; max-width: 48ch }
 .mail-form .age-confirmation { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; margin: .25rem auto .4rem; width: fit-content; font-size: .875rem; font-weight: 500; cursor: pointer }
 .mail-form input[type=checkbox] { flex: none; width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--blue); cursor: pointer }

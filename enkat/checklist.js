@@ -15,9 +15,3 @@ export function checklistMessage() {
   const rows = checklist.map(({ title, question }, index) => (index + 1) + '. ' + title + ' – ' + question)
   return { subject, text: [subject, ...rows, 'Dealett'].join('\r\n\r\n') }
 }
-
-export function checklistDraft(email) {
-  const { subject, text } = checklistMessage()
-  const recipient = encodeURIComponent(email).replace('%40', '@')
-  return 'mailto:' + recipient + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text)
-}

@@ -49,10 +49,11 @@ async function withinLimit(db, value, bucket, limit = 600) {
   const key = await crypto.subtle.importKey('raw', encode(result.results[0].secret),
     { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
   const digest = new Uint8Array(await crypto.subtle.sign('HMAC', key, encode(value)))
+  const token = btoa(String.fromCharCode(...digest))
   const accepted = await db.prepare(`INSERT INTO hourly_counts VALUES (?, ?, 1)
     ON CONFLICT(bucket, digest) DO UPDATE SET n = n + 1 WHERE n < ? RETURNING n`)
-    .bind(bucket, btoa(String.fromCharCode(...digest)), limit).first()
-  return !!accepted
+    .bind(bucket, token, limit).first()
+  return accepted && token
 }
 
 function validateAnswers(input, questions) {
@@ -193,31 +194,50 @@ async function sendChecklist(request, db, now, bucket, key) {
   const done = await db.prepare('SELECT 1 FROM survey_short WHERE id = ? AND completed >= ?')
     .bind(body.id, now - day).first()
   if (!done) return unavailable()
-  if (!await withinLimit(db, 'checklist-ip:' + ip, bucket, 5) ||
-      !await withinLimit(db, 'checklist-id:' + body.id, bucket, 1) ||
-      !await withinLimit(db, 'checklist-email:' + email.toLowerCase(), bucket, 1)) {
-    return response({ ok: false, error: 'rate_limit' }, 429)
+  const limited = () => response({ ok: false, error: 'rate_limit' }, 429)
+  if (!await withinLimit(db, 'checklist-ip:' + ip, bucket, 5)) return limited()
+  const reservation = await withinLimit(db, 'checklist-id:' + body.id, bucket, 1)
+  if (!reservation) return limited()
+  let recipient
+  let sent = false
+  try {
+    recipient = await withinLimit(db, 'checklist-email:' + email.toLowerCase(), bucket, 1)
+    if (!recipient) return limited()
+    const digest = await crypto.subtle.digest('SHA-256', encode('checklist:' + body.id))
+    const result = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + key,
+        'User-Agent': 'Dealett-Checklist/1.0',
+        'Content-Type': 'application/json',
+        'Idempotency-Key': 'checklist-' + btoa(String.fromCharCode(...new Uint8Array(digest)))
+      },
+      body: JSON.stringify({
+        from: 'Dealett <checklista@dealett.se>',
+        to: [email],
+        ...checklistMessage()
+      }),
+      redirect: 'error',
+      signal: AbortSignal.timeout(8000)
+    })
+    const payload = await result.json().catch(() => null)
+    sent = result.ok && typeof payload?.id === 'string' && !!payload.id
+    if (sent) return response({ ok: true })
+    if (result.status === 403 && /domain.*not verified/i.test(payload?.message)) {
+      return response({ ok: false, error: 'unverified_domain' }, 503)
+    }
+    const reason = ['invalid_api_key', 'restricted_api_key', 'validation_error', 'rate_limit_exceeded',
+      'invalid_idempotent_request', 'missing_api_key', 'invalid_from_address'].includes(payload?.name)
+      ? payload.name : 'delivery_failed'
+    return response({ ok: false, error: reason, status: result.status }, 503)
+  } catch (error) {
+    return response({ ok: false, error: error.name === 'TimeoutError' ? 'timeout' : 'delivery_failed' }, 503)
+  } finally {
+    if (!sent) {
+      await db.prepare('DELETE FROM hourly_counts WHERE bucket = ? AND digest IN (?, ?)')
+        .bind(bucket, reservation, recipient || reservation).run()
+    }
   }
-  const digest = await crypto.subtle.digest('SHA-256', encode('checklist:' + body.id))
-  const result = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      'Authorization': 'Bearer ' + key,
-      'User-Agent': 'Dealett-Checklist/1.0',
-      'Content-Type': 'application/json',
-      'Idempotency-Key': 'checklist-' + btoa(String.fromCharCode(...new Uint8Array(digest)))
-    },
-    body: JSON.stringify({
-      from: 'Dealett <checklista@dealett.se>',
-      to: [email],
-      ...checklistMessage()
-    }),
-    redirect: 'error',
-    signal: AbortSignal.timeout(6000)
-  })
-  if (!result.ok) return unavailable()
-  const { id } = await result.json()
-  return typeof id === 'string' && id ? response({ ok: true }) : unavailable()
 }
 
 async function launchList(db, params) {
