@@ -167,6 +167,7 @@ function render(index) {
   const returning = index < current
   current = index
   error.textContent = ''
+  for (const paragraph of document.querySelectorAll('#intro .copy p + p')) paragraph.hidden = index !== 0
   $('#idea').hidden = index !== 1
   $('#about-dealett').hidden = index < 1
   back.hidden = index === 0
