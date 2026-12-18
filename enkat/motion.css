@@ -55,13 +55,14 @@
   ::view-transition-new(answers) { animation: stage-out .25s .16s ease-in reverse both }
   #question { animation: step .26s var(--ease) }
   #question.returning { --offset: -14px }
-  input[type=radio]:checked::after { animation: ink .18s .04s ease-out backwards }
+  .answers input[type=radio]:checked::after { animation: check-in .12s ease-out }
   dialog[open], #done h1, #done p { animation: enter .28s var(--ease) backwards }
   #done p { animation-delay: .08s }
   .trail { stroke-dasharray: 220; animation: trace .78s ease-in-out }
   .plane { transform-origin: 110px 85px; animation: fly .88s both }
   .flourish { transform-origin: 110px 70px; animation: reveal .4s .64s var(--ease) backwards }
 }
+@keyframes check-in { from { transform: scale(.85) } }
 @keyframes ink {
   from { clip-path: inset(0 100% 0 0) }
   to { clip-path: inset(0) }
