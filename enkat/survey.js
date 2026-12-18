@@ -251,12 +251,23 @@ function begin() {
   return starting
 }
 
+let transitioning = false
+function changeStage(update) {
+  if (!document.startViewTransition || !matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    update()
+    return
+  }
+  transitioning = true
+  const transition = document.startViewTransition(update)
+  transition.finished.finally(() => { transitioning = false })
+}
+
 back.onclick = () => {
-  if (current > 0) render(current - 1)
+  if (!transitioning && current > 0) changeStage(() => render(current - 1))
 }
 form.onsubmit = async event => {
   event.preventDefault()
-  if (busy || mode === 'checking') return
+  if (busy || transitioning || mode === 'checking') return
   if (mode === 'offline') return configure()
   const q = questions[current]
   if (!answers[q.id]?.length) {
@@ -270,7 +281,7 @@ form.onsubmit = async event => {
     busy = advance.disabled = false
     if (!ready) return
   }
-  if (current < questions.length - 1) return render(current + 1)
+  if (current < questions.length - 1) return changeStage(() => render(current + 1))
   if (mode === 'live') {
     busy = true
     const controls = [...form.elements]
@@ -287,7 +298,7 @@ form.onsubmit = async event => {
       return
     }
   }
-  showCompletion()
+  changeStage(showCompletion)
 }
 
 function checklistRow({ title, question }) {

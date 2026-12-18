@@ -10,8 +10,8 @@
   <link rel="preload" href="/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/survey.css?v=ending1">
-  <link rel="stylesheet" href="/motion.css?v=typing1">
-  <script type="module" src="/survey.js?v=typing2"></script>
+  <link rel="stylesheet" href="/motion.css?v=flow2">
+  <script type="module" src="/survey.js?v=flow2"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -79,36 +79,36 @@
     <noscript>Du behöver aktivera JavaScript för att svara på enkäten.</noscript>
     <section id="survey" class="glass" hidden>
       <div class="reflection" aria-hidden="true"></div>
-      <div class="step-bar">
-        <span id="counter"></span>
-        <span class="time"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.5 2"/></svg>ca 1 min</span>
-      </div>
-      <p id="test-flag" hidden>Förhandsvisning · svar sparas inte</p>
-      <div class="track">
-        <progress id="progress" aria-labelledby="counter"></progress>
-        <span aria-hidden="true"><svg viewBox="-20 -27 40 54"><use href="/coast.svg?v=2#star"/></svg></span>
-      </div>
-      <section id="idea" hidden aria-labelledby="idea-title">
-        <svg viewBox="0 0 120 108" aria-hidden="true">
-          <circle cx="60" cy="54" r="48" fill="#c6e1ff" stroke="none"/>
-          <g stroke-width="2.8">
-            <g transform="rotate(-10 41 45)">
-              <rect x="10" y="16" width="61" height="55" rx="8" fill="#ffca48"/>
-              <path d="M20 28h23"/>
-            </g>
-            <g transform="rotate(7 67 52)">
-              <rect x="32" y="26" width="70" height="55" rx="9" fill="white"/>
-              <path d="M44 40h29M44 51h44M44 62h21"/>
-            </g>
-            <path fill="#2854dc" d="M73 60h27a13 13 0 0 1 13 13v6a13 13 0 0 1-13 13h-4l-1 10-13-10h-9a13 13 0 0 1-13-13v-6a13 13 0 0 1 13-13Z"/>
-            <path stroke="white" stroke-width="6" d="M75 76h.1M86 76h.1M97 76h.1"/>
-            <path fill="#ffca48" d="M99 4q1 11 11 13-10 2-11 13-2-11-11-13 9-2 11-13Z"/>
-          </g>
-        </svg>
-        <h2 id="idea-title" tabindex="-1">Idén bakom <em>Dealett</em></h2>
-        <p>Antingen jämför du själv eller så tar du hjälp av vår professionella AI-guide. Den ställer frågor om dina behov och förklarar vilka alternativ som passar dig och varför. <strong>Du väljer själv.</strong></p>
-      </section>
       <form novalidate>
+        <div class="step-bar">
+          <span id="counter"></span>
+          <span class="time"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.5 2"/></svg>ca 1 min</span>
+        </div>
+        <p id="test-flag" hidden>Förhandsvisning · svar sparas inte</p>
+        <div class="track">
+          <progress id="progress" aria-labelledby="counter"></progress>
+          <span aria-hidden="true"><svg viewBox="-20 -27 40 54"><use href="/coast.svg?v=2#star"/></svg></span>
+        </div>
+        <section id="idea" hidden aria-labelledby="idea-title">
+          <svg viewBox="0 0 120 108" aria-hidden="true">
+            <circle cx="60" cy="54" r="48" fill="#c6e1ff" stroke="none"/>
+            <g stroke-width="2.8">
+              <g transform="rotate(-10 41 45)">
+                <rect x="10" y="16" width="61" height="55" rx="8" fill="#ffca48"/>
+                <path d="M20 28h23"/>
+              </g>
+              <g transform="rotate(7 67 52)">
+                <rect x="32" y="26" width="70" height="55" rx="9" fill="white"/>
+                <path d="M44 40h29M44 51h44M44 62h21"/>
+              </g>
+              <path fill="#2854dc" d="M73 60h27a13 13 0 0 1 13 13v6a13 13 0 0 1-13 13h-4l-1 10-13-10h-9a13 13 0 0 1-13-13v-6a13 13 0 0 1 13-13Z"/>
+              <path stroke="white" stroke-width="6" d="M75 76h.1M86 76h.1M97 76h.1"/>
+              <path fill="#ffca48" d="M99 4q1 11 11 13-10 2-11 13-2-11-11-13 9-2 11-13Z"/>
+            </g>
+          </svg>
+          <h2 id="idea-title" tabindex="-1">Idén bakom <em>Dealett</em></h2>
+          <p>Antingen jämför du själv eller så tar du hjälp av vår professionella AI-guide. Den ställer frågor om dina behov och förklarar vilka alternativ som passar dig och varför. <strong>Du väljer själv.</strong></p>
+        </section>
         <div id="question"></div>
         <label class="trap" aria-hidden="true">Webbplats<input name="website" type="text" autocomplete="off" tabindex="-1"></label>
         <p id="error" role="alert"></p>

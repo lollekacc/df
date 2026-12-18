@@ -37,6 +37,23 @@
   .track::before, .track span { transition: transform .46s var(--ease) }
   .track::before { animation: start-line .48s var(--ease) }
   .track span { animation: start-spark .48s var(--ease) }
+  .headline { view-transition-name: headline }
+  .art { view-transition-name: artwork }
+  #survey { view-transition-name: panel }
+  #survey form { view-transition-name: answers }
+  ::view-transition-group(*) {
+    animation-duration: .42s;
+    animation-timing-function: cubic-bezier(.33, 0, .2, 1);
+  }
+  ::view-transition-old(panel), ::view-transition-new(panel) { height: 100% }
+  ::view-transition-image-pair(answers) { overflow: clip; overflow-clip-margin: 6px }
+  ::view-transition-old(answers), ::view-transition-new(answers) {
+    height: 100%;
+    object-fit: none;
+    object-position: top left;
+  }
+  ::view-transition-old(answers) { animation: stage-out .2s ease-in both }
+  ::view-transition-new(answers) { animation: stage-out .25s .16s ease-in reverse both }
   #question { animation: step .26s var(--ease) }
   #question.returning { --offset: -14px }
   input[type=radio]:checked::after { animation: ink .18s .04s ease-out backwards }
@@ -123,3 +140,5 @@
   31% { transform: translateY(-18%) }
   68% { transform: translateY(18%) }
 }
+
+@keyframes stage-out { from { opacity: 1 } to { opacity: 0 } }
