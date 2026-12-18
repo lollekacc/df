@@ -2,14 +2,14 @@ import { questions } from './questions.js?v=short4'
 
 const $ = selector => document.querySelector(selector)
 const form = $('form')
-const start = $('#start')
+const advance = $('.controls .primary')
 const back = $('#back')
 const next = $('#next')
-const test = $('#test-info')
 const error = $('#error')
 const answers = {}
 const source = trafficSource()
 let id
+let starting
 let current = -1
 let highest = -1
 let busy = false
@@ -44,14 +44,15 @@ async function request(path, data) {
 }
 
 async function configure() {
-  start.disabled = true
+  mode = 'checking'
+  advance.disabled = true
+  next.textContent = 'Nästa'
   $('#contact').textContent = 'Kontrollerar enkätens tillgänglighet…'
-  $('#entry-error').textContent = ''
+  error.textContent = ''
   try {
     const { controller, contact, preview } = await request('health')
     if (preview) {
       mode = 'preview'
-      test.hidden = false
       $('#test-flag').hidden = false
       $('#contact').textContent = 'Det här är ett test. Inga svar eller enkätsteg skickas till Dealett. Informationen nedan gäller när enkäten öppnas för svar.'
     } else {
@@ -62,12 +63,12 @@ async function configure() {
     }
   } catch {
     mode = 'offline'
-    start.firstChild.textContent = 'Försök igen '
+    next.textContent = 'Försök igen'
     $('#contact').textContent = 'Enkäten är inte tillgänglig just nu.'
-    $('#entry-error').textContent = 'Kunde inte ansluta till enkäten. Kontrollera din uppkoppling och försök igen.'
+    error.textContent = 'Kunde inte ansluta till enkäten. Kontrollera din uppkoppling och försök igen.'
   }
-  if (mode !== 'offline') start.firstChild.textContent = 'Starta enkäten '
-  start.disabled = false
+  advance.disabled = false
+  if (mode === 'live' && answers[questions[0].id]) begin()
 }
 
 function send(event, step) {
@@ -81,8 +82,12 @@ function show(selector, heading = $(selector + ' h1')) {
   for (const section of document.querySelectorAll('main > section')) {
     section.hidden = !section.matches(selector)
   }
-  heading.focus({ preventScroll: true })
-  window.scrollTo(0, 0)
+  if (heading) {
+    heading.focus({ preventScroll: true })
+    const panel = $(selector).getBoundingClientRect()
+    const top = panel.top + window.scrollY
+    window.scrollTo(0, top + panel.height > window.innerHeight + 10 ? Math.max(0, top - 12) : 0)
+  }
 }
 
 function element(tag, text, className) {
@@ -131,7 +136,8 @@ function choices(q) {
     input.addEventListener('change', () => {
       if (q.multiple) return updateMultiple(input)
       answers[q.id] = option
-      error.textContent = ''
+      if (mode !== 'offline') error.textContent = ''
+      if (current === 0 && mode === 'live') begin()
     })
     label.append(input, option)
     group.append(label)
@@ -150,16 +156,13 @@ function choices(q) {
 }
 
 function render(index) {
+  const initial = current === -1
   const returning = index < current
   current = index
   error.textContent = ''
   $('#idea').hidden = index !== 1
   $('#about-dealett').hidden = index < 1
-  if (index < 0) {
-    show('#intro')
-    start.firstChild.textContent = 'Fortsätt enkäten '
-    return
-  }
+  back.hidden = index === 0
   const q = questions[index]
   const panel = element('div')
   panel.id = 'question'
@@ -182,7 +185,7 @@ function render(index) {
   progress.value = index + 1
   progress.parentElement.style.setProperty('--fraction', progress.position)
   next.textContent = index < questions.length - 1 ? 'Nästa' : mode === 'preview' ? 'Avsluta testet' : 'Skicka mina svar'
-  show('#survey', index === 1 ? $('#idea-title') : title)
+  show('#survey', initial ? null : index === 1 ? $('#idea-title') : title)
   if (index > highest) {
     highest = index
     if (index > 0 && mode === 'live') send('step', index + 1).catch(() => {})
@@ -195,40 +198,41 @@ function failure(reason) {
   return 'Vi kunde inte bekräfta att det gick fram. Kontrollera anslutningen och försök igen.'
 }
 
-start.onclick = async () => {
-  if (mode === 'offline') return configure()
-  if (mode === 'live' && highest === -1) {
-    start.disabled = true
-    $('#entry-error').textContent = ''
-    start.firstChild.textContent = 'Startar… '
-    try {
-      id ||= crypto.randomUUID()
-      await send('start', 1)
-    } catch (reason) {
-      $('#entry-error').textContent = failure(reason)
-      return
-    } finally {
-      start.firstChild.textContent = 'Starta enkäten '
-      start.disabled = false
-    }
-  }
-  render(0)
+function begin() {
+  if (starting) return starting
+  id ||= crypto.randomUUID()
+  error.textContent = ''
+  next.textContent = 'Nästa'
+  starting = send('start', 1).catch(reason => {
+    starting = null
+    next.textContent = 'Försök igen'
+    error.textContent = failure(reason)
+    return null
+  })
+  return starting
 }
 
-back.onclick = () => render(current - 1)
+back.onclick = () => {
+  if (current > 0) render(current - 1)
+}
 form.onsubmit = async event => {
   event.preventDefault()
-  if (busy) return
+  if (busy || mode === 'checking') return
+  if (mode === 'offline') return configure()
   const q = questions[current]
   if (!answers[q.id]?.length) {
     error.textContent = q.multiple ? 'Välj minst ett alternativ för att fortsätta.' : 'Välj ett alternativ för att fortsätta.'
     $('#question input').focus()
     return
   }
+  if (current === 0 && mode === 'live') {
+    busy = advance.disabled = true
+    const ready = await begin()
+    busy = advance.disabled = false
+    if (!ready) return
+  }
   if (current < questions.length - 1) return render(current + 1)
-  if (mode === 'preview') {
-    $('.test-end').hidden = false
-  } else {
+  if (mode === 'live') {
     busy = true
     const controls = [...form.elements]
     controls.forEach(control => { control.disabled = true })
@@ -244,9 +248,18 @@ form.onsubmit = async event => {
       return
     }
   }
+  showCompletion()
+}
+
+function showCompletion() {
   $('#question').replaceChildren()
   for (const key of Object.keys(answers)) delete answers[key]
-  $('#launch').hidden = mode !== 'live'
+  if (mode === 'preview') {
+    $('.test-end').hidden = false
+    $('#launch-info').textContent = 'Frivilligt. Testa med en exempeladress. Ingen adress sparas och inget mejl skickas.'
+    $('#launch-email').autocomplete = 'off'
+  }
+  signup.hidden = false
   show('#done')
 }
 
@@ -254,11 +267,17 @@ const signup = $('#launch')
 signup.onsubmit = async event => {
   event.preventDefault()
   const button = signup.querySelector('button')
-  if (mode !== 'live' || signup.hidden || button.disabled) return
+  if (signup.hidden || button.disabled || !signup.reportValidity()) return
   const adult = $('#launch-adult')
-  if (!adult.reportValidity()) return
   const field = $('#launch-email')
   const status = $('#launch-status')
+  if (mode === 'preview') {
+    signup.reset()
+    signup.hidden = true
+    status.textContent = 'Du har testat mejlanmälan. Ingen mejladress har sparats.'
+    return
+  }
+  if (mode !== 'live') return
   button.disabled = adult.disabled = field.disabled = true
   status.textContent = 'Sparar…'
   try {
@@ -301,4 +320,5 @@ art.addEventListener('pointermove', event => {
 })
 art.addEventListener('pointerleave', resetDepth)
 
+render(0)
 configure()

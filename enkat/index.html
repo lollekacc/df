@@ -9,9 +9,9 @@
   <link rel="icon" href="/favicon.png">
   <link rel="preload" href="/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/survey.css?v=operator1">
-  <link rel="stylesheet" href="/motion.css?v=wave3">
-  <script type="module" src="/survey.js?v=operator1"></script>
+  <link rel="stylesheet" href="/survey.css?v=clear1">
+  <link rel="stylesheet" href="/motion.css?v=clear1">
+  <script type="module" src="/survey.js?v=glass2"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -27,17 +27,10 @@
     </button>
   </header>
   <main class="wrap">
-    <section id="intro">
+    <div id="intro">
       <div class="copy">
-        <h1 tabindex="-1">Hur jämför du <br><em><span>mobilabonnemang?<svg viewBox="0 0 180 22" preserveAspectRatio="none" aria-hidden="true"><path d="M2 17Q76 -6 172 6Q183 8 175 11C121 7 54 12 6 21Z"/></svg></span></em></h1>
-        <p>vi på dealett vill förstå hur du jämför mobilabonnemang och vad du tycker är viktigt när du väljer.</p>
-        <div class="actions">
-          <button type="button" class="primary" id="start" disabled>Starta enkäten <svg aria-hidden="true"><use href="#arrow"/></svg></button>
-          <span class="time"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.5 2"/></svg>3 frågor · ca 1 min</span>
-        </div>
-        <noscript>Du behöver aktivera JavaScript för att svara på enkäten.</noscript>
-        <p id="test-info" hidden>Förhandsvisning · Inga svar sparas.</p>
-        <p id="entry-error" role="alert"></p>
+        <p class="headline">Hur jämför du <br><em><span>mobilabonnemang?<svg viewBox="0 0 180 22" preserveAspectRatio="none" aria-hidden="true"><path d="M2 17Q76 -6 172 6Q183 8 175 11C121 7 54 12 6 21Z"/></svg></span></em></p>
+        <p>Vi på Dealett vill förstå hur du jämför mobilabonnemang och vad du tycker är viktigt när du väljer.</p>
       </div>
       <div class="art">
         <svg class="coast" viewBox="0 0 640 580" width="640" height="580" aria-hidden="true">
@@ -78,13 +71,16 @@
           <g transform="translate(495 446) scale(.59)"><use class="spark" href="/coast.svg?v=2#star"/></g>
         </svg>
       </div>
-    </section>
+    </div>
 
-    <section id="survey" hidden>
+    <noscript>Du behöver aktivera JavaScript för att svara på enkäten.</noscript>
+    <section id="survey" class="glass" hidden>
+      <div class="reflection" aria-hidden="true"></div>
       <div class="step-bar">
         <span id="counter"></span>
-        <span id="test-flag" hidden>Förhandsvisning · svar sparas inte</span>
+        <span class="time"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.5 2"/></svg>ca 1 min</span>
       </div>
+      <p id="test-flag" hidden>Förhandsvisning · svar sparas inte</p>
       <div class="track">
         <progress id="progress" aria-labelledby="counter"></progress>
         <span aria-hidden="true"><svg viewBox="-20 -27 40 54"><use href="/coast.svg?v=2#star"/></svg></span>
@@ -121,7 +117,8 @@
       </form>
     </section>
 
-    <section id="done" hidden>
+    <section id="done" class="glass" hidden>
+      <div class="reflection" aria-hidden="true"></div>
       <svg class="flight" viewBox="0 0 220 140" aria-hidden="true">
         <use class="trail" href="/sent.svg?v=2#trail"/>
         <use class="plane" href="/sent.svg?v=2#plane"/>
@@ -165,7 +162,7 @@
     <p id="contact"></p>
     <p>Syftet är att undersöka intresset för Dealett. Deltagandet är frivilligt och innebär varken köp, avtal, utskick eller ersättning.</p>
     <h3>Vad sparas?</h3>
-    <p>När du startar registrerar vi en slumpmässig kod, tidpunkt, vilken typ av kanal du kom via och hur långt du kommer i enkäten. Det gör att vi kan mäta hur många som slutför den. Vi använder inga analyskakor.</p>
+    <p>När du väljer ditt första svar registrerar vi en slumpmässig kod, tidpunkt, vilken typ av kanal du kom via och hur långt du kommer i enkäten. Det gör att vi kan mäta hur många som slutför den. Vi använder inga analyskakor.</p>
     <p>Svaren sparas först när du skickar dem. Undvik personuppgifter i fritextfältet. Endast sammanställd statistik delas med operatörer, utan fritext.</p>
     <h3>Mejl vid lansering</h3>
     <p>Efter enkäten kan du samtycka till ett mejl när Dealett öppnar. Vi sparar mejladressen och tidpunkten för anmälan separat från enkätsvaren. Du kan återkalla ditt samtycke genom att kontakta oss. Vi raderar adressen när du återkallar ditt samtycke eller efter utskicket.</p>
