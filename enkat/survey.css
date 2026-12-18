@@ -107,10 +107,10 @@ footer button { font-weight: 520 }
   -webkit-backdrop-filter: blur(7px);
   backdrop-filter: blur(7px);
   box-shadow:
-    0 0 0 1px #232b3621,
-    0 2px 3px #31394524,
-    0 10px 16px -6px #3439431f,
-    0 26px 48px -16px #222b3b33;
+    0 0 0 1px #5b9de040,
+    0 2px 3px #437ac52b,
+    0 10px 16px -6px #549ee639,
+    0 26px 48px -16px #367ecd38;
 }
 .glass::before, .glass::after, .reflection, .reflection::before, .reflection::after {
   content: "";
@@ -123,8 +123,8 @@ footer button { font-weight: 520 }
     inset: 0;
     padding: 3px;
     background: conic-gradient(from 25deg,
-      white, #858b92 6%, #fff 9% 12%, #83888e80 19%, white 29%, #767e8c99 35%,
-      white 43% 51%, #9498a2 56%, #fff 60% 65%, #838992a1 72%, white 80% 87%, #bbc2c690 91%, white);
+      white, #76b8fa 6%, #fff 9% 12%, #84cbffac 19%, white 29%, #5398e5ad 35%,
+      white 43% 51%, #80bdff 56%, #fff 60% 65%, #65adf4b0 72%, white 80% 87%, #b4e1ffbd 91%, white);
     -webkit-mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
     -webkit-mask-composite: xor;
     mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
@@ -137,29 +137,29 @@ footer button { font-weight: 520 }
   overflow: hidden;
   box-shadow:
     inset 0 0 0 2px white,
-    inset 0 5px 5px 1px #30394432,
-    inset 0 -5px 4px 1px #35405140,
+    inset 0 5px 5px 1px #509cfe42,
+    inset 0 -5px 4px 1px #387ed457,
     inset 0 -10px 5px 1px #ffffffdb,
-    inset 0 0 13px 5px #77818e48,
+    inset 0 0 13px 5px #79c3ff80,
     inset 0 0 29px 11px #fff;
-  background: linear-gradient(160deg, #fff4, #77869919 68%, #ffffff59);
+  background: linear-gradient(160deg, #e1f4ff99, #f8fcffab 36%, #b4dcff7a 78%, #f5fcff99);
 }
 .reflection::before {
   inset: 0 -70%;
   background:
     radial-gradient(ellipse 20% 5% at 38% 0%, #fff 14%, transparent 90%),
-    radial-gradient(ellipse 20% 6% at 57% 0%, #555e693b, transparent 90%),
+    radial-gradient(ellipse 20% 6% at 57% 0%, #4aa9ff63, transparent 90%),
     radial-gradient(ellipse 17% 4% at 55% 100%, #fff 25%, transparent 85%),
-    radial-gradient(ellipse 15% 4% at 36% 100%, #60697840, transparent),
+    radial-gradient(ellipse 15% 4% at 36% 100%, #529ff861, transparent),
     linear-gradient(120deg, transparent 37%, #ffffffa8 43%, #ffffff70 48%, #ffffff10 48.5% 49%, #ffffff79 49.4%, transparent 58%);
 }
 .reflection::after {
   inset: -50% 0;
   background:
     radial-gradient(ellipse 3% 15% at 1% 43%, #fffe, transparent 91%),
-    radial-gradient(ellipse 3% 18% at 0% 57%, #424b5438, transparent),
+    radial-gradient(ellipse 3% 18% at 0% 57%, #489af057, transparent),
     radial-gradient(ellipse 2% 15% at 99% 57%, #fff, transparent 96%),
-    radial-gradient(ellipse 3% 14% at 100% 37%, #474f5b38, transparent);
+    radial-gradient(ellipse 3% 14% at 100% 37%, #469bf657, transparent);
 }
 .glass::after {
   z-index: -1;
@@ -188,7 +188,7 @@ footer button { font-weight: 520 }
 .primary:disabled { opacity: .8 }
 #counter { font-weight: 650; font-size: 1rem }
 #test-flag { font-size: .81rem; margin-top: .25rem }
-.track { position: relative; height: 5px; border-radius: 8px; background: #132d4f1a; margin: 13px 0 24px }
+.track { position: relative; height: 5px; border-radius: 8px; background: #c4e2ff; margin: 13px 0 24px }
 .track progress { position: absolute; opacity: 0; width: 100%; height: 100% }
 .track::before, .track span { position: absolute; inset: 0 }
 .track::before { content: ''; background: var(--ink); border-radius: inherit; transform: scaleX(var(--fraction)); transform-origin: left }
@@ -212,15 +212,15 @@ footer button { font-weight: 520 }
   cursor: pointer;
   min-height: 48px;
   font-weight: 510;
-  border: 1px solid #182a422b;
+  border: 1px solid #70abeb66;
   border-radius: 15px;
   padding: .64rem .95rem;
   background: linear-gradient(175deg, #ffffffa6, #ffffff52);
-  box-shadow: inset 0 1px 1px white, 0 1px 2px #14263d09;
+  box-shadow: inset 0 1px 1px white, 0 1px 2px #447fbd12;
   transition: border-color .15s, background-color .2s, color .2s, box-shadow .2s;
 }
 @media (hover: hover) {
-  .answers label:hover { border-color: #617185; background-color: #fff9 }
+  .answers label:hover { border-color: #5294dd; background-color: #fff9 }
 }
 .answers label:has(:checked), .answers .write-in:focus-within {
   background: #ffffffcf;
@@ -234,10 +234,10 @@ textarea::placeholder { color: currentColor; opacity: .84 }
 .write-in textarea:focus-visible { outline: none }
 .answers input { accent-color: var(--blue); width: 1.18rem; height: 1.18rem; flex-shrink: 0; margin: 0; cursor: pointer }
 @media (forced-colors: none) {
-  .answers input { appearance: none; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid #718095; transition: background-color .16s, border-color .16s }
-  .answers input[type=checkbox] { border-radius: 5px }
-  .answers input:checked { background: var(--ink); border-color: var(--ink) }
-  .answers input:checked::after { content: ''; width: .75rem; height: .6rem; background: white; clip-path: polygon(0 50%, 12% 35%, 38% 69%, 88% 0, 100% 14%, 39% 100%) }
+  :is(.answers, #checklist-items) input { appearance: none; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid #547fb1; transition: background-color .16s, border-color .16s }
+  :is(.answers, #checklist-items) input[type=checkbox] { border-radius: 5px }
+  :is(.answers, #checklist-items) input:checked { background: var(--check-color, var(--ink)); border-color: var(--check-color, var(--ink)) }
+  :is(.answers, #checklist-items) input:checked::after { content: ''; width: .75rem; height: .6rem; background: white; clip-path: polygon(0 50%, 12% 35%, 38% 69%, 88% 0, 100% 14%, 39% 100%) }
 }
 @media (forced-colors: active) {
   .track progress { opacity: 1 }
@@ -252,17 +252,52 @@ textarea::placeholder { color: currentColor; opacity: .84 }
 #done { text-align: center }
 .flight { width: 180px; height: 114px; stroke: var(--ink); stroke-width: 2.4; overflow: visible }
 #done h1 { font-size: clamp(2rem, 3.8vw, 2.6rem); margin: .6em 0 .4em; line-height: 1.07; letter-spacing: -.045em }
-#done p { font-size: 1.08rem; text-wrap: balance }
-#launch { margin: 1.6rem auto 0; padding-top: 1.5rem; border-top: 1px solid #132d4f26 }
-#launch label { font-size: 1.25rem; font-weight: 650; text-wrap: balance; display: block }
-#launch #launch-info { font-size: .96rem; margin: .55rem auto 1rem; max-width: 48ch }
-#launch div { display: flex; gap: .6rem; flex-wrap: wrap }
-#launch .age-confirmation { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; margin: -.6rem auto .5rem; width: fit-content; font-size: .875rem; font-weight: 500; cursor: pointer }
-#launch-adult { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--blue); cursor: pointer }
-#launch-email { color: var(--ink); flex: 2 1 15rem; min-width: 0; min-height: 50px; border: 1px solid #aeb9ca; border-radius: 30px; padding: 0 1.2rem }
-#launch button { flex: 1 0 auto }
-#launch-status:not(:empty) { margin-top: 1rem; font-weight: 600 }
+#done > p { font-size: 1.08rem; text-wrap: balance }
+.mail-form { text-align: center; margin: 1.6rem auto 0; padding-top: 1.5rem; border-top: 1px solid #132d4f26 }
+.mail-form label { font-size: 1.25rem; font-weight: 650; text-wrap: balance; display: block }
+.mail-form p { text-wrap: balance; font-size: .96rem; margin: .55rem auto 1rem; max-width: 48ch }
+.mail-form div { display: flex; gap: .6rem; flex-wrap: wrap }
+.mail-form .age-confirmation { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; margin: -.6rem auto .5rem; width: fit-content; font-size: .875rem; font-weight: 500; cursor: pointer }
+.mail-form input[type=checkbox] { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--blue); cursor: pointer }
+.mail-form input[type=email] { color: var(--ink); flex: 2 1 15rem; min-width: 0; min-height: 50px; border: 1px solid #aeb9ca; border-radius: 30px; padding: 0 1.2rem }
+.mail-form button { flex: 1 0 auto }
+.mail-form + [role=status]:not(:empty) { margin-top: 1rem; font-weight: 600 }
 #done .test-end { font-size: .9rem; margin-top: 1rem }
+#checklist { margin-top: 1.5rem }
+.checklist-heading { display: flex; align-items: center; justify-content: space-between; gap: .6rem }
+.checklist-heading svg { width: min(21%, 92px); height: auto }
+.checklist-heading h2 { font-size: clamp(1.7rem, 3.4vw, 2.2rem); line-height: 1.08; letter-spacing: -.05em; text-wrap: balance }
+.checklist-heading em { font-size: 1.1em }
+.checklist-heading span { display: block; font-size: 1rem; font-weight: 500; line-height: 1.35; letter-spacing: -.02em; margin-top: .2rem; text-wrap: pretty }
+#checklist-items { --check-color: var(--blue); margin-top: 1rem }
+#checklist-items > * { border-top: 1px solid #132d4f1c }
+#checklist-items label {
+  display: flex;
+  gap: .85rem;
+  padding: .8rem 0;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: .94rem;
+  line-height: 1.4;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+#checklist-items input { flex: none; width: 1.2rem; height: 1.2rem; margin: .125rem 0 0; cursor: pointer; accent-color: var(--blue) }
+#checklist-items strong, #checklist-items h3 {
+  display: block;
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -.018em;
+  margin-bottom: .12rem;
+}
+#checklist-items input:checked + span strong { color: var(--blue) }
+#checklist-items h3 { margin-top: .8rem }
+#checklist-items [role=group] label { margin-left: 1rem; padding: .45rem 0 }
+#checklist-items [role=group] strong { font-size: .96rem }
+#checklist-items [role=group] { padding-bottom: .35rem }
+#checklist-form { margin-top: 0 }
+#checklist-status { text-align: center }
 dialog { width: min(570px,92%); border: none; border-radius: 24px; padding: 2.4rem; color: var(--ink); max-height: 85svh; overscroll-behavior: contain }
 dialog::backdrop { background: #0c203f66 }
 dialog h2 { font-size: 1.8rem; letter-spacing: -.04em; padding-right: 36px }
@@ -283,6 +318,7 @@ dialog p { margin-top: .75rem; overflow-wrap: anywhere }
   .controls .primary { min-height: 46px }
 }
 @media (min-width: 991px) {
+  #checklist { grid-area: 2 / 2 }
   #survey:has(#idea:not([hidden])) { padding-block: 39px 33px }
   #idea { margin-bottom: .85rem; padding-bottom: .8rem }
   #idea p { font-size: .94rem; line-height: 1.4 }
@@ -349,6 +385,7 @@ dialog p { margin-top: .75rem; overflow-wrap: anywhere }
   .answers { gap: .24rem; margin-top: .68rem }
 }
 @media (max-width: 380px) {
+  .checklist-heading h2 { font-size: max(1.35rem, 6.9vw) }
   .controls .primary { padding-inline: .85rem; gap: .3rem; font-size: .9rem }
   .controls { gap: 6px; font-size: .88rem }
   .answers label { padding: .5rem .65rem; min-height: 44px; font-size: .91rem }

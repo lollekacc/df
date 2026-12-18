@@ -1,4 +1,5 @@
 import { questions } from './questions.js?v=short4'
+import { checklist, checklistDraft } from './checklist.js?v=1'
 
 const $ = selector => document.querySelector(selector)
 const form = $('form')
@@ -251,16 +252,58 @@ form.onsubmit = async event => {
   showCompletion()
 }
 
+function checklistRow({ title, question }) {
+  const label = element('label')
+  const checkbox = element('input')
+  checkbox.type = 'checkbox'
+  const text = element('span')
+  text.append(element('strong', title), question)
+  label.append(checkbox, text)
+  return label
+}
+
+function renderChecklist() {
+  const rows = checklist.map(item => {
+    if (!item.items) return checklistRow(item)
+    const group = element('div')
+    group.setAttribute('role', 'group')
+    group.setAttribute('aria-label', item.title)
+    group.append(element('h3', item.title), ...item.items.map(checklistRow))
+    return group
+  })
+  $('#checklist-items').replaceChildren(...rows)
+}
+
 function showCompletion() {
   $('#question').replaceChildren()
   for (const key of Object.keys(answers)) delete answers[key]
+  renderChecklist()
   if (mode === 'preview') {
     $('.test-end').hidden = false
     $('#launch-info').textContent = 'Frivilligt. Testa med en exempeladress. Ingen adress sparas och inget mejl skickas.'
     $('#launch-email').autocomplete = 'off'
+    $('#checklist-info').textContent = 'Skicka öppnar normalt ett utkast i din mejlapp. I förhandsvisningen kan du testa med en exempeladress utan att appen öppnas.'
+    $('#checklist-email').autocomplete = 'off'
   }
   signup.hidden = false
-  show('#done')
+  show('#done, #checklist', $('#done h1'))
+}
+
+const delivery = $('#checklist-form')
+delivery.onsubmit = event => {
+  event.preventDefault()
+  if ($('#checklist').hidden || !delivery.reportValidity()) return
+  const status = $('#checklist-status')
+  if (mode === 'preview') {
+    delivery.reset()
+    status.textContent = 'Testet är klart. Ingen adress har sparats och inget mejl har skickats.'
+    return
+  }
+  if (mode !== 'live') return
+  const checked = Array.from(document.querySelectorAll('#checklist-items input'), box => box.checked)
+  const draft = checklistDraft($('#checklist-email').value.trim(), checked)
+  status.textContent = 'Skicka utkastet i din mejlapp. Om den inte öppnas, kontrollera att du har valt en standardapp för mejl.'
+  window.location.href = draft
 }
 
 const signup = $('#launch')
