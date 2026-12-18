@@ -9,7 +9,7 @@
   <link rel="icon" href="/favicon.png">
   <link rel="preload" href="/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/survey.css?v=operators2">
+  <link rel="stylesheet" href="/survey.css?v=compact1">
   <link rel="stylesheet" href="/motion.css?v=flow2">
   <script type="module" src="/survey.js?v=operators2"></script>
 </head>
@@ -129,7 +129,11 @@
       <h1 tabindex="-1">Tack för dina svar!</h1>
       <p>Du hjälper oss att bygga en tjänst som gör det enklare att jämföra mobilabonnemang.</p>
       <p class="test-end" hidden>Förhandsvisning · Inga svar har skickats eller sparats.</p>
-      <div id="checklist" role="group" aria-labelledby="checklist-title">
+      <details id="checklist">
+        <summary>
+          <span>Visa checklistan</span><span>Dölj checklistan</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
         <div class="checklist-heading">
           <h2 id="checklist-title">Det här måste du <em>tänka på</em> <span>inför ditt nästa abonnemangsköp</span></h2>
           <svg viewBox="0 0 116 112" aria-hidden="true" stroke-width="2.6">
@@ -151,20 +155,18 @@
           </svg>
         </div>
         <div id="checklist-items"></div>
-      </div>
+      </details>
       <form id="mail" class="mail-form" method="post">
         <fieldset>
           <legend>Vad vill du få på mejl?</legend>
           <p id="mail-info">Frivilligt. Välj ett eller båda alternativen.</p>
+          <input id="mail-email" type="email" placeholder="Din mejladress" aria-label="Din mejladress" autocomplete="email" maxlength="254" required>
           <label><input type="checkbox" id="send-checklist"><span id="checklist-info">Öppna checklistan med mina markeringar i min mejlapp</span></label>
           <label><input type="checkbox" id="notify-launch">Mejla mig när Dealett öppnar</label>
         </fieldset>
         <p>Vi sparar din mejladress separat från dina svar om du väljer ett mejl vid lanseringen.</p>
         <label class="age-confirmation"><input type="checkbox" id="mail-adult" required>Jag är 18 år eller äldre.</label>
-        <div>
-          <input id="mail-email" type="email" placeholder="Din mejladress" aria-label="Din mejladress" autocomplete="email" maxlength="254" required>
-          <button class="primary" type="submit">Skicka <svg aria-hidden="true"><use href="#arrow"/></svg></button>
-        </div>
+        <button class="primary" type="submit">Skicka <svg aria-hidden="true"><use href="#arrow"/></svg></button>
       </form>
       <p id="mail-status" role="status"></p>
     </section>

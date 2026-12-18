@@ -262,10 +262,10 @@ textarea::placeholder { color: currentColor; opacity: .84 }
 #back svg { transform: rotate(180deg) }
 #error { margin-top: .85rem; font-size: .98rem; font-weight: 600; color: #9c2c22 }
 #done { text-align: center }
-.flight { width: 180px; height: 114px; stroke: var(--ink); stroke-width: 2.4; overflow: visible }
-#done h1 { font-size: clamp(2rem, 3.8vw, 2.6rem); margin: .6em 0 .4em; line-height: 1.07; letter-spacing: -.045em }
+.flight { width: 104px; height: 66px; stroke: var(--ink); stroke-width: 2.4; overflow: visible }
+#done h1 { font-size: clamp(2rem, 3.8vw, 2.6rem); margin: .25em 0; line-height: 1.07; letter-spacing: -.045em }
 #done > p { font-size: 1.08rem; text-wrap: balance }
-.mail-form { text-align: center; margin: 1.6rem auto 0; padding-top: 1.5rem; border-top: 1px solid #132d4f26 }
+.mail-form { text-align: center; margin: 1rem auto 0; padding-top: 1rem; border-top: 1px solid #132d4f26 }
 .mail-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0 }
 .mail-form legend { font-size: 1.25rem; font-weight: 650; text-wrap: balance; margin: auto }
 .mail-form fieldset label {
@@ -283,14 +283,41 @@ textarea::placeholder { color: currentColor; opacity: .84 }
 }
 .mail-form fieldset label:has(:checked) { background: #e6efff; border-color: var(--blue); color: #153879 }
 .mail-form p { text-wrap: balance; font-size: .96rem; margin: .55rem auto 1rem; max-width: 48ch }
-.mail-form div { display: flex; gap: .6rem; flex-wrap: wrap }
 .mail-form .age-confirmation { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; margin: -.6rem auto .5rem; width: fit-content; font-size: .875rem; font-weight: 500; cursor: pointer }
 .mail-form input[type=checkbox] { flex: none; width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--blue); cursor: pointer }
-.mail-form input[type=email] { color: var(--ink); flex: 2 1 15rem; min-width: 0; min-height: 50px; border: 1px solid #aeb9ca; border-radius: 30px; padding: 0 1.2rem }
-.mail-form button { flex: 1 0 auto }
+.mail-form input[type=email] { color: var(--ink); width: 100%; margin-bottom: .65rem; min-height: 50px; border: 1px solid #aeb9ca; border-radius: 30px; padding: 0 1.2rem }
+.mail-form button { width: 100% }
 .mail-form + [role=status]:not(:empty) { margin-top: 1rem; font-weight: 600 }
 #done .test-end { font-size: .9rem; margin-top: 1rem }
-#checklist { text-align: left; margin-top: 1.5rem; border-top: 1px solid #132d4f26; padding-top: 1.5rem }
+#checklist { text-align: left; margin-top: 1rem }
+#checklist summary {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .5rem;
+  min-height: 46px;
+  cursor: pointer;
+  background: #e6efff;
+  border: 1px solid #b9cde5;
+  border-radius: 14px;
+  color: #153879;
+  font-weight: 650;
+}
+#checklist summary::-webkit-details-marker { display: none }
+#checklist:not([open]) summary span:last-of-type, #checklist[open] summary span:first-of-type { display: none }
+#checklist[open] summary svg { transform: rotate(180deg) }
+#checklist[open] summary { margin-bottom: 1rem }
+@media (max-height: 680px) {
+  .flight { display: none }
+  #done h1 { font-size: 1.75rem }
+  #done > p { font-size: 1rem }
+}
+@media (max-height: 390px) {
+  #checklist { margin-top: .5rem }
+  .mail-form { margin-top: .5rem; padding-top: .5rem }
+  .mail-form #mail-info { margin: .2rem auto .5rem }
+  #done h1 { margin-top: 0 }
+}
 .checklist-heading { display: flex; align-items: center; justify-content: space-between; gap: .6rem }
 .checklist-heading svg { width: min(21%, 92px); height: auto }
 .checklist-heading h2 { font-size: clamp(1.7rem, 3.4vw, 2.2rem); line-height: 1.08; letter-spacing: -.05em; text-wrap: balance }
